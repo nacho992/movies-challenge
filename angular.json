@@ -70,19 +70,19 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "movies-challenge:build"
+            "buildTarget": "movies-challenge:build"
            
           },
           "configurations": {
             "production": {
-              "browserTarget": "movies-challenge:build:production"
+              "buildTarget": "movies-challenge:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "movies-challenge:build"
+            "buildTarget": "movies-challenge:build"
           }
         },
         "test": {
