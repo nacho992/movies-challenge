@@ -2,10 +2,14 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "paths": { 
-      "@angular/*": ["./node_modules/@angular/*"],
-      "@angular/core/*": ["./node_modules/@angular/core/*"]
-     },
+    "paths": {
+      "@angular/*": [
+        "./node_modules/@angular/*"
+      ],
+      "@angular/core/*": [
+        "./node_modules/@angular/core/*"
+      ]
+    },
     "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
@@ -14,12 +18,13 @@
     "experimentalDecorators": true,
     "moduleResolution": "node",
     "importHelpers": true,
-    "target": "es2020",
+    "target": "ES2022",
     "module": "es2020",
     "lib": [
       "es2018",
       "dom"
-    ]
+    ],
+    "useDefineForClassFields": false
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false
