@@ -8,7 +8,8 @@ import { TmdbService } from 'src/app/services/tmdb.service';
 @Component({
   selector: 'app-slides-videos',
   templateUrl: './slides-videos.component.html',
-  styleUrls: ['./slides-videos.component.scss']
+  styleUrls: ['./slides-videos.component.scss'],
+  standalone: true,
 })
 export class SlidesVideosComponent implements OnInit {
 

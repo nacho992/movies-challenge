@@ -21,13 +21,8 @@
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item navList">
           <a
-          [ngbPopover]="PeliculasContent"
           class="nav-link"
-          [autoClose]="true"
           triggers="manual"
-          #pelisContent="ngbPopover"
-  
-          (click)="pelisContent.open()"
           aria-current="page"
             >Películas</a
           >
@@ -48,13 +43,8 @@
 
         <li class="nav-item navList">
           <a
-          [ngbTooltip]="SeriesContent"
-          [ngbPopover]="SeriesContent"
           class="nav-link"
-          [autoClose]="true"
           triggers="manual"
-          #seriesContent="ngbPopover"
-          (click)="seriesContent.open()"
           aria-current="page" 
             >Series de TV</a
           >
@@ -102,12 +92,7 @@
             (click)="onHistorySearch()" 
             type="search" placeholder="Buscar..." 
             aria-label="Search"
-            
-            [ngbPopover]="HistoryContent"
-            [autoClose]="true"
             triggers="manual"
-            #HistoryList="ngbPopover"
-            (click)="HistoryList.open()"
             (keyup)="onSearchPreview(inputSearch.value)"
             >
             <button class="btn btn-outline-secondary" (click)="onSearch(inputSearch.value)" data-bs-toggle="collapse" data-bs-target=".navbar-collapse.show">Buscar</button>

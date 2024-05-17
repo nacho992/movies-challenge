@@ -6,7 +6,8 @@ import { TmdbService } from 'src/app/services/tmdb.service';
 @Component({
   selector: 'app-welcome-search',
   templateUrl: './welcome-search.component.html',
-  styleUrls: ['./welcome-search.component.scss']
+  styleUrls: ['./welcome-search.component.scss'],
+  standalone: true
 })
 export class WelcomeSearchComponent implements OnInit {
 

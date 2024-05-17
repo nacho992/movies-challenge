@@ -1,4 +1,7 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { SlidesCardsModule } from 'src/app/components/slides-cards/slides-cards.module';
 import { Movies } from 'src/app/interfaces/Movies.interface';
 import { PopularTv } from 'src/app/interfaces/PopularTv.interface';
 import { ResponseMovies } from 'src/app/interfaces/ResponseMovies.interface';
@@ -8,11 +11,25 @@ import {
   Result,
 } from 'src/app/interfaces/ResponseTrending.interface';
 import { TmdbService } from 'src/app/services/tmdb.service';
+import { HomeRoutingModule } from './home-routing.module';
+import { WelcomeSearchComponent } from 'src/app/components/welcome-search/welcome-search.component';
+import { SlidesVideosComponent } from 'src/app/components/slides-videos/slides-videos.component';
+import { FooterComponent } from 'src/app/components/footer/footer.component';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    SlidesCardsModule,
+    HomeRoutingModule,
+    RouterModule,
+    WelcomeSearchComponent,
+    SlidesVideosComponent,
+    FooterComponent,
+  ]
 })
 export class HomeComponent implements OnInit {
   constructor(private tmbdService: TmdbService) {}
