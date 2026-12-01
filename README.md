@@ -1,8 +1,8 @@
 # Movies Challenge
 
 Movies and TV explorer built with **Angular 22**, a **hexagonal architecture**, and an in-house
-**SCSS design system**. Data comes from [TMDB](https://www.themoviedb.org/), which is proxied by a
-serverless function so the API token never reaches the browser.
+**SCSS design system**. Data comes from [TMDB](https://www.themoviedb.org/), proxied by a Netlify
+Function so the API credential never reaches the browser.
 
 Features: home feed with a clickable hero carousel, movie/TV grids with infinite scroll, details
 with cast and trailers, search with history, and a **person filmography** page at `/person/:id`
@@ -36,8 +36,8 @@ src/app/
   app.config.ts      # composition root
   app.routes.ts      # lazy standalone routes
 src/styles/          # design system: abstracts, base, components, layout
-functions/           # shared proxy handler + Firebase Function
 netlify/functions/   # Netlify Function adapter
+netlify/shared/      # framework-agnostic TMDB proxy handler
 ```
 
 Dependency rule: `domain ← application ← infrastructure / presentation`. TMDB DTOs (`snake_case`)
@@ -74,8 +74,8 @@ bundle, and `.env` is gitignored.
 
 ## Serverless proxy
 
-The frontend only calls `/api/tmdb/*`. Both adapters share the same framework-agnostic handler in
-`functions/src/shared/tmdb-proxy.ts`, which:
+The frontend only calls `/api/tmdb/*`. The Netlify Function (`netlify/functions/tmdb.ts`) delegates
+to the framework-agnostic handler in `netlify/shared/tmdb-proxy.ts`, which:
 
 - validates the path (no absolute URLs, no `..`),
 - uses `TMDB_TOKEN` as `Authorization: Bearer` when present, otherwise `TMDB_API_KEY` as `?api_key=`,
@@ -83,18 +83,9 @@ The frontend only calls `/api/tmdb/*`. Both adapters share the same framework-ag
 - forwards the query string and response,
 - returns `500` when no credential is configured and `502` when TMDB is unreachable.
 
-Adapters:
-
-- **Netlify** — `netlify/functions/tmdb.ts`, routed with `config.path = '/api/tmdb/*'`.
-- **Firebase** — `functions/src/index.ts`, exposed as the `tmdb` function and rewritten in
-  `firebase.json`.
-
-Set the credential in each platform:
-
-- **Netlify**: site settings → Environment variables → `TMDB_API_KEY` (v3 key). Scope it to
-  Functions (and Builds if you run the function locally with `netlify dev`).
-- **Firebase**: `firebase functions:secrets:set TMDB_API_KEY`, then deploy. The function declares
-  the secret, so a missing value fails the deploy instead of leaking a broken proxy.
+Set `TMDB_API_KEY` (v3 key) in Netlify → **Site configuration → Environment variables**, scoped to
+**Functions** and **All deploy contexts**. `TMDB_TOKEN` (v4 Bearer) is optional and takes precedence
+when present.
 
 Keep `.env` out of git; it only exists for local development.
 
@@ -102,8 +93,8 @@ Keep `.env` out of git; it only exists for local development.
 
 - Netlify: build `npm run build`, publish `dist/movies-challenge/browser`.
   The function lives in `netlify/functions/tmdb.ts` and is routed by its `config.path`.
-- Firebase: `npm --prefix functions run build` then `firebase deploy`.
-  Cloud Functions requires the Blaze plan.
+  Deploy Previews are built automatically for pull requests; merging to the production branch
+  publishes the site.
 
 ## Tests
 
