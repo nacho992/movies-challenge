@@ -63,3 +63,4 @@ Thumbs.db
 .atl/
 # Local agent planning docs
 /.opencode/
+/.codegraph/

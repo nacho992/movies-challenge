@@ -9,6 +9,7 @@ import {
 import type { PersonCredit, PersonDetails } from '../../../domain/models/person.model';
 import { BackButtonComponent } from '../../shared/ui/back-button/back-button.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
+import { PageSkeletonComponent } from '../../shared/ui/page-skeleton/page-skeleton.component';
 import { TabItemDirective } from '../../shared/ui/tabs/tab-item.directive';
 import { TabsComponent } from '../../shared/ui/tabs/tabs.component';
 import { hasArtwork } from '../../shared/util/has-artwork';
@@ -24,6 +25,7 @@ type CreditTab = 'all' | 'movie' | 'tv';
     DatePipe,
     BackButtonComponent,
     EmptyStateComponent,
+    PageSkeletonComponent,
     TabsComponent,
     TabItemDirective,
     PersonCreditsComponent,

@@ -57,14 +57,7 @@
       </app-tabs>
     </section>
   } @else if (person.isLoading()) {
-    <div class="person-header person-header--skeleton" aria-hidden="true">
-      <div class="skeleton person-header__photo"></div>
-      <div class="person-header__info">
-        <div class="skeleton person-header__line"></div>
-        <div class="skeleton person-header__line person-header__line--short"></div>
-        <div class="skeleton person-header__line"></div>
-      </div>
-    </div>
+    <app-page-skeleton />
   } @else if (person.error() || !personId()) {
     <app-empty-state
       title="No pudimos cargar el perfil"

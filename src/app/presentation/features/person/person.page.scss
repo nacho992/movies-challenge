@@ -61,19 +61,6 @@
   margin-top: var(--space-8);
 }
 
-.person-header--skeleton {
-  align-items: stretch;
-}
-
-.person-header__line {
-  height: 1rem;
-  margin-bottom: var(--space-3);
-}
-
-.person-header__line--short {
-  width: 45%;
-}
-
 @include media-down($bp-md) {
   .person-header {
     grid-template-columns: minmax(0, 1fr);
