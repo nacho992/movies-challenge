@@ -1,4 +1,4 @@
-import { createTmdbProxy } from '../../functions/src/shared/tmdb-proxy';
+import { createTmdbProxy } from '../shared/tmdb-proxy';
 
 const proxy = createTmdbProxy(() => ({
   apiKey: process.env.TMDB_API_KEY,

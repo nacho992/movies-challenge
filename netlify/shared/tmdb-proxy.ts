@@ -1,8 +1,8 @@
 /**
  * Framework-agnostic TMDB proxy.
  *
- * Keeps TMDB credentials on the server. Both the Netlify and the Firebase
- * adapters call into this handler with the request path and query string.
+ * Keeps TMDB credentials on the server. The Netlify Function adapter
+ * (`netlify/functions/tmdb.ts`) calls into this handler.
  *
  * Credentials can be either a v4 read access token (Bearer) or a v3 API key
  * sent as the `api_key` query parameter.

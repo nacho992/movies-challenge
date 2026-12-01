@@ -16,8 +16,7 @@ is the short version every session loads. Keep both in sync when the architectur
 | E2E smoke tests (Playwright, Chromium)         | `npx playwright install chromium` once, `npm run e2e`      |
 | Format                                         | `npm run format` (write) · `npm run format:check` (verify) |
 
-- Node 24 (`.nvmrc`). `functions/` is a separate npm package — build it with
-  `npm --prefix functions run build`.
+- Node 24 (`.nvmrc`).
 - Playwright starts the dev server itself (`webServer.command: npm start`) and reuses an
   already-running one outside CI. E2E specs live in `e2e/` (`smoke.spec.ts`, `details.spec.ts`,
   `person.spec.ts`, `ui.spec.ts`).
@@ -44,8 +43,8 @@ src/app/
   app.config.ts      # composition root
   app.routes.ts      # lazy standalone routes
 src/styles/          # in-house SCSS design system: abstracts → base → components → layout
-functions/           # shared proxy handler + Firebase Function (own package)
 netlify/functions/   # Netlify Function adapter
+netlify/shared/      # framework-agnostic TMDB proxy handler
 ```
 
 Dependency rule: `domain ← application ← infrastructure / presentation`.
@@ -70,8 +69,8 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 ## TMDB proxy — security boundary
 
 - The browser only calls `/api/tmdb/*`. Credentials never reach the client bundle.
-- One shared handler: `functions/src/shared/tmdb-proxy.ts`. Adapters:
-  `netlify/functions/tmdb.ts` (Netlify) and `functions/src/index.ts` (Firebase).
+- One shared handler: `netlify/shared/tmdb-proxy.ts`; the adapter is
+  `netlify/functions/tmdb.ts` (Netlify).
 - Local dev: `proxy.conf.cjs` reads `.env` (copy from `.env.example`, set `TMDB_API_KEY` or
   `TMDB_TOKEN`). `.env` is gitignored — never commit, echo, or print it.
 - A historical TMDB key exists in old commits (see README). Never copy credentials from
@@ -79,11 +78,10 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 
 ## Deploy
 
-- Netlify: publish `dist/movies-challenge/browser`; env vars in site settings.
-- Firebase: build functions first, then `firebase deploy`; secrets via
-  `firebase functions:secrets:set`.
+- Netlify: publish `dist/movies-challenge/browser`; env vars in site settings (scope Functions,
+  all deploy contexts). Deploy Previews run automatically for pull requests.
 - Platform-specific env scoping and details: see README ("Serverless proxy", "Deploy").
 
 ## Generated files — never edit
 
-`dist/`, `functions/lib/`, `node_modules/`, `functions/node_modules/`, `.angular/` (cache).
+`dist/`, `node_modules/`, `.angular/` (cache), `.netlify/`.
