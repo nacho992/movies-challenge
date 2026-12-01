@@ -8,6 +8,8 @@
   position: relative;
   min-height: clamp(26rem, 62vh, 40rem);
   overflow: hidden;
+  /* Let vertical pans scroll the page and keep pinch-zoom; the component owns horizontal. */
+  touch-action: pan-y pinch-zoom;
 }
 
 .hero__slide {
@@ -111,29 +113,40 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-top: var(--space-7);
   pointer-events: auto;
 }
 
-.hero__dots {
-  display: flex;
-  gap: var(--space-2);
+/* Arrows must never shrink or get pushed out by the dot strip. */
+.hero__controls .btn {
+  flex: 0 0 auto;
 }
 
+.hero__dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+/* The pager shows seven slots; the active one is always the middle. */
 .hero__dot {
+  flex: 0 0 auto;
   width: 0.5rem;
   height: 0.5rem;
+  padding: 0;
   border-radius: var(--radius-pill);
   background: var(--color-border-strong);
   transition:
-    width var(--transition),
+    transform var(--transition),
     background-color var(--transition);
 }
 
+/* Scale, not width: keeps every step exactly 8px dot + 8px gap. */
 .hero__dot--active {
-  width: 1.5rem;
   background: var(--color-primary);
+  transform: scale(1.4);
 }
 
 .hero-enter {
@@ -172,5 +185,11 @@
 
   .hero__controls {
     margin-top: var(--space-5);
+  }
+
+  /* Seven slots become five on phones; the middle one is still the active dot. */
+  .hero__dots--wide > :first-child,
+  .hero__dots--wide > :last-child {
+    display: none;
   }
 }

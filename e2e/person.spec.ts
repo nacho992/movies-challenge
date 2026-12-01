@@ -106,6 +106,26 @@ test('person page lists movies and series and filters by type', async ({ page })
   await expect(page).toHaveURL(/\/movies-details\/438631$/);
 });
 
+test('person page shows the shared page skeleton while loading', async ({ page }) => {
+  await page.route('**/api/tmdb/**', async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace('/api/tmdb/', '');
+
+    if (path === 'person/1') {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return route.fulfill({ json: person });
+    }
+
+    return route.fulfill({
+      json: { page: 1, total_pages: 1, total_results: 0, results: [] },
+    });
+  });
+
+  await page.goto('/person/1');
+
+  await expect(page.locator('app-page-skeleton')).toBeVisible();
+});
+
 test('invalid person ids show a friendly error', async ({ page }) => {
   await mockPersonApi(page);
   await page.goto('/person/not-a-number');

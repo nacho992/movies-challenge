@@ -6,6 +6,9 @@
   (mouseleave)="paused.set(false)"
   (focusin)="paused.set(true)"
   (focusout)="paused.set(false)"
+  (pointerdown)="onPointerDown($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerCancel()"
 >
   @if (loading()) {
     <div class="hero__skeleton skeleton" aria-hidden="true"></div>
@@ -16,6 +19,7 @@
           class="hero__link"
           [routerLink]="slide.route"
           [attr.aria-label]="'Ver ' + slide.media.title"
+          draggable="false"
         ></a>
 
         <div class="hero__media" [style.--hero-image]="slide.image" aria-hidden="true"></div>
@@ -44,16 +48,24 @@
                 ←
               </button>
 
-              <div class="hero__dots" role="tablist" aria-label="Elegir estreno">
-                @for (item of items(); track item.id; let i = $index) {
+              <div
+                #dotStrip
+                class="hero__dots"
+                [class.hero__dots--wide]="dots().length === 7"
+                role="tablist"
+                aria-label="Elegir estreno"
+              >
+                @for (dot of dots(); track dot.position) {
                   <button
                     type="button"
                     role="tab"
                     class="hero__dot"
-                    [class.hero__dot--active]="i === index()"
-                    [attr.aria-selected]="i === index()"
-                    [attr.aria-label]="'Ver ' + item.title"
-                    (click)="go(i)"
+                    [class.hero__dot--active]="dot.index === index()"
+                    [attr.aria-selected]="dot.index === index()"
+                    [attr.aria-label]="'Ver ' + dot.item.title"
+                    [attr.aria-posinset]="dot.index + 1"
+                    [attr.aria-setsize]="items().length"
+                    (click)="go(dot.index)"
                   ></button>
                 }
               </div>

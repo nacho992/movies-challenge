@@ -178,6 +178,25 @@ test('home renders data from the API', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Dune' }).first()).toBeVisible();
 });
 
+test('details page shows the shared page skeleton while loading', async ({ page }) => {
+  await page.route('**/api/tmdb/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+
+    if (path === 'movie/438631') {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return route.fulfill({ json: movieDetails });
+    }
+
+    return route.fulfill({
+      json: { page: 1, total_pages: 1, total_results: 0, results: [] },
+    });
+  });
+
+  await page.goto('/movies-details/438631');
+
+  await expect(page.locator('app-page-skeleton')).toBeVisible();
+});
+
 test('details page renders metadata, tabs and the trailer dialog', async ({ page }) => {
   await mockTmdb(page);
   await page.goto('/movies-details/438631');

@@ -23,12 +23,13 @@ import type {
 } from '../../../domain/models/media.model';
 import { ToastService } from '../../core/toast/toast.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
+import { PageSkeletonComponent } from '../../shared/ui/page-skeleton/page-skeleton.component';
 import { MediaDetailsViewComponent } from './media-details.component';
 
 @Component({
   selector: 'app-details-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MediaDetailsViewComponent, EmptyStateComponent],
+  imports: [MediaDetailsViewComponent, EmptyStateComponent, PageSkeletonComponent],
   templateUrl: './details.page.html',
   styleUrl: './details.page.scss',
 })
