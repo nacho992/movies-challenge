@@ -36,6 +36,7 @@ src/app/
   app.config.ts      # composition root
   app.routes.ts      # lazy standalone routes
 src/styles/          # design system: abstracts, base, components, layout
+docs/design.md       # design language: tokens, glass levels, motion, rules
 netlify/functions/   # Netlify Function adapter
 netlify/shared/      # framework-agnostic TMDB proxy handler
 ```

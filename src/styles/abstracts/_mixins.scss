@@ -48,9 +48,56 @@ $bp-xl: 80rem; // 1280px
 @mixin interactive {
   cursor: pointer;
   transition:
-    transform var(--transition),
-    box-shadow var(--transition),
+    transform var(--duration-base) var(--ease-spring),
+    box-shadow var(--duration-base) var(--ease-out),
     background-color var(--transition),
     color var(--transition),
     border-color var(--transition);
+}
+
+/**
+ * Translucent chrome surface.
+ *
+ * Keep this on chrome only: nav, popovers, dialogs, toasts. Applying
+ * backdrop-filter to every card in a poster grid destroys the mobile GPU budget.
+ */
+@mixin glass($bg: var(--glass-bg), $blur: var(--glass-blur)) {
+  background: $bg;
+  -webkit-backdrop-filter: blur($blur) saturate(140%);
+  backdrop-filter: blur($blur) saturate(140%);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--glass-bg-strong);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/** Static chromatic aberration. Display headings only, never body copy. */
+@mixin chromatic-text($strength: 1px) {
+  text-shadow:
+    $strength 0 rgba(255, 56, 168, 0.5),
+    (-$strength) 0 rgba(74, 212, 255, 0.5);
+}
+
+@mixin iridescent-underline($height: 2px) {
+  background-image: var(--gradient-iridescent);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% $height;
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% $height;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
 }
