@@ -1,0 +1,105 @@
+<article class="details">
+  <div
+    class="details__backdrop"
+    [style.background-image]="backdrop() ? 'url(' + backdrop() + ')' : 'none'"
+    aria-hidden="true"
+  ></div>
+  <div class="details__shade" aria-hidden="true"></div>
+
+  <div class="container details__content">
+    <app-back-button />
+
+    <div class="details__grid">
+      <img class="details__poster" [src]="poster()" [alt]="details().title" />
+
+      <div class="details__info">
+        <h1 class="details__title">{{ details().title }}</h1>
+
+        @if (details().tagline) {
+          <p class="details__tagline">{{ details().tagline }}</p>
+        }
+
+        <ul class="details__meta">
+          @if (details().releaseDate) {
+            <li>{{ details().releaseDate | date: 'y' }}</li>
+          }
+          @if (details().endDate) {
+            <li>hasta {{ details().endDate | date: 'y' }}</li>
+          }
+          @if (details().runtimeMinutes) {
+            <li>{{ details().runtimeMinutes }} min</li>
+          }
+          @if (details().seasons) {
+            <li>{{ details().seasons }} temporadas</li>
+          }
+          @if (details().episodes) {
+            <li>{{ details().episodes }} episodios</li>
+          }
+        </ul>
+
+        <div class="details__rating">
+          <app-rating-badge [value]="details().voteAverage" />
+          <span class="details__score">{{ details().voteAverage | number: '1.1-1' }}/10</span>
+          <span class="text-muted">({{ details().voteCount }} votos)</span>
+        </div>
+
+        <ul class="details__genres">
+          @for (genre of details().genres; track genre.id) {
+            <li>{{ genre.name }}</li>
+          }
+        </ul>
+
+        <app-tabs [active]="tab()" (activeChange)="tab.set($event)">
+          <ng-template appTab="synopsis" label="Sinopsis">
+            <p class="prose">{{ details().overview || 'Sin sinopsis disponible.' }}</p>
+          </ng-template>
+
+          <ng-template appTab="trailers" label="Tráilers">
+            @if (videosLoading()) {
+              <div class="details__trailers" aria-hidden="true">
+                @for (item of trailerSkeletons; track item) {
+                  <div class="skeleton details__trailer-skeleton"></div>
+                }
+              </div>
+            } @else if (youtubeVideos().length) {
+              <ul class="details__trailers">
+                @for (video of youtubeVideos(); track video.id) {
+                  <li>
+                    <button type="button" class="details__trailer" (click)="openTrailer(video)">
+                      <span class="details__play" aria-hidden="true">▶</span>
+                      {{ video.name }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-muted">No hay tráilers disponibles.</p>
+            }
+          </ng-template>
+
+          <ng-template appTab="cast" label="Elenco">
+            @if (castLoading()) {
+              <app-horizontal-scroller [showNav]="false">
+                @for (item of castSkeletons; track item) {
+                  <div class="cast-row__item">
+                    <div class="skeleton skeleton--card"></div>
+                  </div>
+                }
+              </app-horizontal-scroller>
+            } @else if (cast().length) {
+              <app-horizontal-scroller>
+                @for (member of cast(); track member.id) {
+                  <div class="cast-row__item">
+                    <app-person-card [person]="member" />
+                  </div>
+                }
+              </app-horizontal-scroller>
+            } @else {
+              <p class="text-muted">Sin elenco disponible.</p>
+            }
+          </ng-template>
+        </app-tabs>
+      </div>
+    </div>
+  </div>
+</article>

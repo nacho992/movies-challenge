@@ -1,0 +1,24 @@
+@if (loading()) {
+  <div class="skeleton-grid">
+    <app-skeleton [count]="12" />
+  </div>
+} @else if (error()) {
+  <app-empty-state
+    title="No pudimos cargar la filmografía"
+    message="Intentá de nuevo en unos minutos."
+  />
+} @else if (credits().length) {
+  <div class="grid">
+    @for (credit of visible(); track credit.media.type + ':' + credit.media.id) {
+      <app-media-card [media]="credit.media" />
+    }
+  </div>
+
+  @if (hasMore()) {
+    <div class="person-credits__more">
+      <button type="button" class="btn btn--outline" (click)="showMore()">Mostrar más</button>
+    </div>
+  }
+} @else {
+  <app-empty-state title="Sin créditos" message="No hay películas o series registradas." />
+}

@@ -1,0 +1,94 @@
+import { DestroyRef, computed, signal, type Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, type Observable, type Subscription } from 'rxjs';
+
+import type { Paged } from '../../../domain/models/media.model';
+
+export interface PagedFeedOptions<T> {
+  filter?: (item: T) => boolean;
+  key?: (item: T) => string | number;
+}
+
+/**
+ * Signal-based incremental list. Loads page 1 on `reset()` and appends each
+ * subsequent page. Owns its subscriptions and cancels them on destroy/reset.
+ */
+export class PagedFeed<T> {
+  private readonly itemsSignal = signal<readonly T[]>([]);
+  private readonly pageSignal = signal(0);
+  private readonly totalPagesSignal = signal(0);
+  private readonly loadingSignal = signal(false);
+  private readonly doneSignal = signal(false);
+  private readonly errorSignal = signal<string | null>(null);
+
+  readonly items: Signal<readonly T[]> = this.itemsSignal.asReadonly();
+  readonly page: Signal<number> = this.pageSignal.asReadonly();
+  readonly totalPages: Signal<number> = this.totalPagesSignal.asReadonly();
+  readonly loading: Signal<boolean> = this.loadingSignal.asReadonly();
+  readonly done: Signal<boolean> = this.doneSignal.asReadonly();
+  readonly error: Signal<string | null> = this.errorSignal.asReadonly();
+  readonly hasMore = computed(() => !this.doneSignal());
+
+  private inFlight?: Subscription;
+  private readonly seen = new Set<string | number>();
+
+  constructor(
+    private readonly loader: (page: number) => Observable<Paged<T>>,
+    private readonly destroyRef: DestroyRef,
+    private readonly options: PagedFeedOptions<T> = {},
+  ) {}
+
+  reset(): void {
+    this.inFlight?.unsubscribe();
+    this.itemsSignal.set([]);
+    this.pageSignal.set(0);
+    this.totalPagesSignal.set(0);
+    this.loadingSignal.set(false);
+    this.doneSignal.set(false);
+    this.errorSignal.set(null);
+    this.seen.clear();
+    this.loadNext();
+  }
+
+  loadNext(): void {
+    if (this.loadingSignal() || this.doneSignal()) {
+      return;
+    }
+
+    const nextPage = this.pageSignal() + 1;
+    this.loadingSignal.set(true);
+    this.errorSignal.set(null);
+
+    this.inFlight = this.loader(nextPage)
+      .pipe(
+        finalize(() => this.loadingSignal.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (paged) => this.append(paged),
+        error: () => this.errorSignal.set('No pudimos cargar el contenido. Intentá de nuevo.'),
+      });
+  }
+
+  private append(paged: Paged<T>): void {
+    const filtered = paged.items.filter((item) => this.options.filter?.(item) ?? true);
+    const fresh = this.options.key
+      ? filtered.filter((item) => {
+          const key = this.options.key!(item);
+          if (this.seen.has(key)) {
+            return false;
+          }
+          this.seen.add(key);
+          return true;
+        })
+      : filtered;
+
+    this.itemsSignal.update((current) => [...current, ...fresh]);
+    this.pageSignal.set(paged.page);
+    this.totalPagesSignal.set(paged.totalPages);
+
+    if (paged.items.length === 0 || paged.totalPages <= paged.page) {
+      this.doneSignal.set(true);
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<div class="horizontal-scroller">
+  <div
+    class="horizontal-scroller__track"
+    [class.horizontal-scroller__track--snap]="snap()"
+    #track
+    (scroll)="updateEdges()"
+  >
+    <ng-content />
+  </div>
+
+  @if (showNav() && overflowing()) {
+    <app-scroll-nav
+      class="horizontal-scroller__nav"
+      [previousDisabled]="!canScrollPrevious()"
+      [nextDisabled]="!canScrollNext()"
+      [previousLabel]="previousLabel()"
+      [nextLabel]="nextLabel()"
+      (previous)="scroll(-1)"
+      (next)="scroll(1)"
+    />
+  }
+</div>

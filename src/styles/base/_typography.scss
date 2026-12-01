@@ -1,0 +1,58 @@
+@use '../abstracts' as *;
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--font-size-3xl);
+}
+
+h2 {
+  font-size: var(--font-size-2xl);
+}
+
+h3 {
+  font-size: var(--font-size-xl);
+}
+
+p {
+  color: var(--color-text-muted);
+}
+
+strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-xl);
+
+  &::before {
+    content: '';
+    width: 0.25rem;
+    height: 1.4em;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+  }
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.prose {
+  color: var(--color-text-muted);
+  line-height: 1.75;
+  max-width: 65ch;
+}

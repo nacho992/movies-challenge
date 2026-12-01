@@ -1,0 +1,35 @@
+<app-welcome-hero [items]="nowPlayingItems()" [loading]="nowPlaying.isLoading()" />
+
+<section class="container section">
+  <h2 class="section-title">Lo más popular</h2>
+
+  <app-tabs [active]="popularTab()" (activeChange)="setPopularTab($event)">
+    <ng-template appTab="tv" label="En televisión">
+      <app-slides-row [items]="popularItems()" [loading]="popular.isLoading()" />
+    </ng-template>
+    <ng-template appTab="movie" label="En cine">
+      <app-slides-row [items]="popularItems()" [loading]="popular.isLoading()" />
+    </ng-template>
+  </app-tabs>
+</section>
+
+<section class="container section">
+  <h2 class="section-title">Últimos avances</h2>
+  <app-slides-videos [items]="latestItems()" [loading]="latest.isLoading()" />
+</section>
+
+<section class="container section">
+  <h2 class="section-title">Tendencias</h2>
+
+  <app-tabs [active]="trendingTab()" (activeChange)="setTrendingTab($event)">
+    <ng-template appTab="all" label="Todas">
+      <app-slides-row [items]="trendingItems()" [loading]="trending.isLoading()" />
+    </ng-template>
+    <ng-template appTab="movie" label="Películas">
+      <app-slides-row [items]="trendingItems()" [loading]="trending.isLoading()" />
+    </ng-template>
+    <ng-template appTab="tv" label="Series">
+      <app-slides-row [items]="trendingItems()" [loading]="trending.isLoading()" />
+    </ng-template>
+  </app-tabs>
+</section>

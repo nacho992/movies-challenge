@@ -1,0 +1,9 @@
+dist
+node_modules
+.angular
+out-tsc
+coverage
+functions/lib
+package-lock.json
+playwright-report
+test-results
