@@ -4,7 +4,7 @@
 
 .popover {
   display: block;
-  animation: popover-in 160ms ease;
+  animation: popover-in var(--duration-fast) var(--ease-out);
 }
 
 @keyframes popover-in {

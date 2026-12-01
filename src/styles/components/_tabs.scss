@@ -13,9 +13,9 @@
   width: fit-content;
   max-width: 100%;
   padding: var(--space-1);
-  border: 1px solid var(--color-border);
+  @include glass(var(--glass-bg-soft), var(--glass-blur));
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
 }
 
 .tabs__tab {
@@ -28,18 +28,18 @@
 
   &:hover {
     color: var(--color-text);
-    background: var(--color-surface-2);
+    background: rgb(255 255 255 / 0.06);
   }
 
   &[aria-selected='true'] {
     background: var(--color-primary);
     color: var(--color-primary-contrast);
-    box-shadow: var(--shadow-primary);
+    box-shadow: var(--shadow-primary), var(--glass-sheen);
   }
 }
 
 .tabs__panel {
-  animation: tabs-fade 220ms ease;
+  animation: tabs-fade var(--duration-base) var(--ease-out);
 }
 
 @keyframes tabs-fade {

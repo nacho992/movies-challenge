@@ -63,7 +63,8 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 - TypeScript 6 with strict templates.
 - Styling: use the design system in `src/styles/` (tokens and mixins in `abstracts`,
   component classes in `components`). Prefer its classes and mixins over ad-hoc CSS;
-  component-specific SCSS lives next to its component.
+  component-specific SCSS lives next to its component. The visual language, glass levels and
+  motion rules live in `docs/design.md`; extend `_tokens.scss` instead of adding raw hex values.
 - Dumb/presentational UI goes in `presentation/shared`; pages in `presentation/features`.
 
 ## TMDB proxy — security boundary

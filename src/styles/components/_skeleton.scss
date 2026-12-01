@@ -3,9 +3,10 @@
 .skeleton {
   position: relative;
   overflow: hidden;
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  animation: skeleton-fade-in 220ms ease;
+  animation: skeleton-fade-in var(--duration-base) var(--ease-out);
 
   &::after {
     content: '';

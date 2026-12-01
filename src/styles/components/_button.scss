@@ -22,7 +22,7 @@
   &--primary {
     background: var(--color-primary);
     color: var(--color-primary-contrast);
-    box-shadow: var(--shadow-primary);
+    box-shadow: var(--shadow-primary), var(--glass-sheen);
 
     &:hover:not(:disabled) {
       background: var(--color-primary-strong);
@@ -35,7 +35,7 @@
     color: var(--color-bg);
 
     &:hover:not(:disabled) {
-      background: #ffffff;
+      background: var(--color-primary-contrast);
       transform: translateY(-1px);
     }
   }
@@ -55,9 +55,14 @@
     color: var(--color-text-muted);
 
     &:hover:not(:disabled) {
-      background: var(--color-surface-2);
+      background: rgb(255 255 255 / 0.06);
       color: var(--color-text);
     }
+  }
+
+  /* Tactile press: after the variants so it wins the cascade. */
+  &:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
   &--sm {
