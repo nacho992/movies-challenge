@@ -1,0 +1,48 @@
+@use '../abstracts' as *;
+
+.cdk-overlay-container {
+  z-index: var(--z-overlay);
+}
+
+.cdk-overlay-dark-backdrop {
+  background: rgba(10, 6, 14, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.trailer-dialog {
+  .cdk-dialog-container,
+  .cdk-overlay-pane {
+    max-width: 100%;
+  }
+}
+
+.trailer-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-soft);
+  box-shadow: var(--shadow-lg);
+}
+
+.trailer-dialog__frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: #000;
+}
+
+.trailer-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.trailer-dialog__title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}

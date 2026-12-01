@@ -1,0 +1,263 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const movieSummary = {
+  id: 438631,
+  title: 'Dune',
+  original_title: 'Dune',
+  overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
+  poster_path: '/poster.jpg',
+  backdrop_path: '/backdrop.jpg',
+  release_date: '2021-10-22',
+  vote_average: 8.1,
+  vote_count: 1000,
+  popularity: 50,
+  genre_ids: [878],
+  adult: false,
+};
+
+const movieDetails = {
+  id: 438631,
+  title: 'Dune',
+  overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
+  poster_path: '/poster.jpg',
+  backdrop_path: '/backdrop.jpg',
+  vote_average: 8.1,
+  vote_count: 1000,
+  runtime: 155,
+  status: 'Released',
+  tagline: 'El miedo es el asesino de la mente.',
+  release_date: '2021-10-22',
+  genres: [{ id: 878, name: 'Ciencia ficción' }],
+};
+
+const tvDetails = {
+  id: 84773,
+  name: 'Serie Correcta',
+  overview: 'Una serie de prueba.',
+  poster_path: '/tv-poster.jpg',
+  backdrop_path: '/tv-backdrop.jpg',
+  vote_average: 8,
+  vote_count: 100,
+  number_of_seasons: 1,
+  number_of_episodes: 8,
+  status: 'Returning Series',
+  tagline: null,
+  first_air_date: '2022-09-01',
+  last_air_date: '2024-08-29',
+  genres: [{ id: 10765, name: 'Sci-Fi & Fantasy' }],
+};
+
+const paged = (results: unknown[]) => ({
+  page: 1,
+  total_pages: 1,
+  total_results: results.length,
+  results,
+});
+
+async function mockTmdb(page: Page): Promise<void> {
+  await page.route('**/api/tmdb/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+
+    if (path.startsWith('movie/438631/videos')) {
+      return route.fulfill({
+        json: {
+          results: [
+            {
+              id: 'v1',
+              key: 'abc123',
+              name: 'Trailer oficial',
+              site: 'YouTube',
+              type: 'Trailer',
+              official: true,
+              iso_639_1: 'es',
+            },
+          ],
+        },
+      });
+    }
+
+    if (path.startsWith('movie/438631/credits')) {
+      return route.fulfill({
+        json: {
+          cast: Array.from({ length: 12 }, (_, index) => ({
+            id: index + 1,
+            name: `Actor ${index + 1}`,
+            character: `Personaje ${index + 1}`,
+            profile_path: `/profile-${index + 1}.jpg`,
+            order: index,
+          })),
+        },
+      });
+    }
+
+    if (path === 'person/1/combined_credits') {
+      return route.fulfill({
+        json: {
+          cast: [
+            {
+              id: 438631,
+              media_type: 'movie',
+              title: 'Dune',
+              release_date: '2021-10-22',
+              poster_path: '/poster.jpg',
+              vote_average: 8.1,
+              popularity: 50,
+              genre_ids: [878],
+              character: 'Paul Atreides',
+            },
+            {
+              id: 1399,
+              media_type: 'tv',
+              name: 'Serie Uno',
+              first_air_date: '2020-01-01',
+              poster_path: '/tv.jpg',
+              vote_average: 7.5,
+              popularity: 20,
+              genre_ids: [18],
+              character: 'Rol',
+            },
+          ],
+        },
+      });
+    }
+
+    if (path === 'person/1') {
+      return route.fulfill({
+        json: {
+          id: 1,
+          name: 'Actor 1',
+          biography: 'Actor de prueba.',
+          profile_path: '/actor-1.jpg',
+          birthday: '1990-01-01',
+          deathday: null,
+          place_of_birth: 'Madrid',
+          known_for_department: 'Acting',
+        },
+      });
+    }
+
+    if (path.startsWith('tv/84773/videos')) {
+      return route.fulfill({ json: { results: [] } });
+    }
+
+    if (path.startsWith('tv/84773/credits')) {
+      return route.fulfill({ json: { cast: [] } });
+    }
+
+    if (path === 'tv/84773') {
+      return route.fulfill({ json: tvDetails });
+    }
+
+    if (path === 'movie/84773') {
+      return route.fulfill({
+        json: { ...movieDetails, id: 84773, title: 'Película Incorrecta' },
+      });
+    }
+
+    if (path === 'movie/438631') {
+      return route.fulfill({ json: movieDetails });
+    }
+
+    if (path.startsWith('trending/all/day')) {
+      return route.fulfill({ json: paged([{ ...movieSummary, media_type: 'movie' }]) });
+    }
+
+    if (path.startsWith('movie/')) {
+      return route.fulfill({ json: paged([movieSummary]) });
+    }
+
+    return route.fulfill({ json: paged([]) });
+  });
+}
+
+test('home renders data from the API', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/home');
+
+  await expect(page.getByRole('heading', { name: 'Dune' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Dune' }).first()).toBeVisible();
+});
+
+test('details page renders metadata, tabs and the trailer dialog', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/movies-details/438631');
+
+  await expect(page.getByRole('heading', { name: 'Dune' })).toBeVisible();
+  await expect(page.getByText('Ciencia ficción')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Sinopsis' })).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Tráilers' }).click();
+  await page.getByRole('button', { name: /Trailer oficial/ }).click();
+
+  await expect(page.locator('iframe.trailer-dialog__frame')).toBeVisible();
+});
+
+test('cast panel exposes horizontal scroll controls', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/movies-details/438631');
+
+  await page.getByRole('tab', { name: 'Elenco' }).click();
+
+  const track = page.locator('.horizontal-scroller__track');
+  const next = page.getByRole('button', { name: 'Ver siguientes' });
+
+  await expect(track).toBeVisible();
+  await expect(next).toBeVisible();
+
+  const start = await track.evaluate((element) => element.scrollLeft);
+  await next.click();
+
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(start);
+});
+
+test('the hero content navigates to the featured title', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/home');
+
+  await page.getByRole('link', { name: 'Ver Dune' }).click();
+
+  await expect(page).toHaveURL(/\/movies-details\/438631$/);
+});
+
+test('clicking a cast member opens their filmography', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/movies-details/438631');
+
+  await page.getByRole('tab', { name: 'Elenco' }).click();
+  await page.getByRole('link', { name: 'Ver filmografía de Actor 1', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/person\/1$/);
+  await expect(page.getByRole('heading', { name: 'Actor 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Filmografía' })).toBeVisible();
+});
+
+test('tv details use the tv endpoint', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/series-details/84773');
+
+  await expect(page.getByRole('heading', { name: 'Serie Correcta' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Película Incorrecta' })).toHaveCount(0);
+});
+
+test('back button returns to the previous page from details', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/home');
+
+  await page.getByRole('link', { name: 'Dune' }).first().click();
+  await expect(page).toHaveURL(/\/movies-details\/438631$/);
+
+  await page.getByRole('button', { name: 'Regresar' }).click();
+  await expect(page).toHaveURL(/\/home$/);
+});
+
+test('back button returns to the details page from a person profile', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/movies-details/438631');
+
+  await page.getByRole('tab', { name: 'Elenco' }).click();
+  await page.getByRole('link', { name: 'Ver filmografía de Actor 1', exact: true }).click();
+  await expect(page).toHaveURL(/\/person\/1$/);
+
+  await page.getByRole('button', { name: 'Regresar' }).click();
+  await expect(page).toHaveURL(/\/movies-details\/438631$/);
+});

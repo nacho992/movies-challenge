@@ -1,0 +1,182 @@
+<header class="nav" [class.nav--stuck]="stuck()">
+  <div class="nav__inner container">
+    <a
+      class="nav__brand"
+      routerLink="/home"
+      (click)="closeMobile()"
+      aria-label="Movies Challenge, ir al inicio"
+    >
+      <img src="assets/logo.jpg" alt="" width="36" height="36" />
+      <span>TMDB</span>
+    </a>
+
+    <button
+      type="button"
+      class="nav__toggle btn btn--ghost btn--icon"
+      (click)="mobileOpen.set(!mobileOpen())"
+      [attr.aria-expanded]="mobileOpen()"
+      aria-controls="primary-nav"
+      aria-label="Abrir menú"
+    >
+      <span aria-hidden="true">☰</span>
+    </button>
+
+    <nav
+      id="primary-nav"
+      class="nav__nav"
+      [class.nav__nav--open]="mobileOpen()"
+      aria-label="Navegación principal"
+    >
+      <button
+        #moviesTrigger
+        type="button"
+        class="nav__link"
+        (click)="toggleMenu('movies')"
+        [attr.aria-expanded]="menu() === 'movies'"
+        aria-haspopup="menu"
+      >
+        Películas
+      </button>
+
+      <button
+        #tvTrigger
+        type="button"
+        class="nav__link"
+        (click)="toggleMenu('tv')"
+        [attr.aria-expanded]="menu() === 'tv'"
+        aria-haspopup="menu"
+      >
+        Series
+      </button>
+    </nav>
+
+    <div class="nav__search" #searchTrigger>
+      <div class="field">
+        <span class="field__icon" aria-hidden="true">⌕</span>
+        <input
+          class="field__input"
+          type="search"
+          placeholder="Buscar..."
+          [value]="query()"
+          (input)="onInput($event)"
+          (focus)="openSearch()"
+          (keydown.enter)="submitSearch()"
+          [attr.aria-expanded]="searchOpen()"
+          aria-haspopup="dialog"
+          aria-label="Buscar películas y series"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+  </div>
+</header>
+
+<ng-template #moviesMenu>
+  <div class="nav-menu" role="menu" aria-label="Películas">
+    <a role="menuitem" routerLink="/movies/popular" (click)="closeMenus(); closeMobile()">
+      Populares
+    </a>
+    <a role="menuitem" routerLink="/movies/upcoming" (click)="closeMenus(); closeMobile()">
+      Próximos estrenos
+    </a>
+    <a role="menuitem" routerLink="/movies/top-rate" (click)="closeMenus(); closeMobile()">
+      Mejor calificadas
+    </a>
+  </div>
+</ng-template>
+
+<ng-template #tvMenu>
+  <div class="nav-menu" role="menu" aria-label="Series">
+    <a role="menuitem" routerLink="/tv-series/popular" (click)="closeMenus(); closeMobile()">
+      Populares
+    </a>
+    <a role="menuitem" routerLink="/tv-series/airing-today" (click)="closeMenus(); closeMobile()">
+      Transmitiendo hoy
+    </a>
+    <a role="menuitem" routerLink="/tv-series/top-rate" (click)="closeMenus(); closeMobile()">
+      Mejor calificadas
+    </a>
+  </div>
+</ng-template>
+
+<ng-template #searchPanel>
+  <div class="search-panel" role="dialog" aria-label="Buscador">
+    @if (query().trim().length >= 2) {
+      <p class="search-panel__label">Sugerencias</p>
+
+      @if (suggestions().length) {
+        <ul class="search-panel__list">
+          @for (item of suggestions(); track item.type + ':' + item.id) {
+            <li>
+              <button type="button" class="search-panel__item" (click)="openSuggestion(item)">
+                <img class="search-panel__thumb" [src]="thumbnail(item)" alt="" />
+                <span class="search-panel__text">{{ item.title }}</span>
+                <span class="search-panel__badge">{{
+                  item.type === 'movie' ? 'Película' : 'Serie'
+                }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="search-panel__empty">Sin resultados todavía.</p>
+      }
+    } @else {
+      <div class="search-panel__head">
+        <p class="search-panel__label">Búsquedas recientes</p>
+        @if (history().length) {
+          <button type="button" class="btn btn--ghost btn--sm" (click)="removeHistory()">
+            Limpiar
+          </button>
+        }
+      </div>
+
+      @if (history().length) {
+        <ul class="search-panel__list">
+          @for (title of history(); track title) {
+            <li>
+              <button type="button" class="search-panel__item" (click)="searchHistory(title)">
+                <span class="search-panel__text">{{ title }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="search-panel__empty">Todavía no buscaste nada.</p>
+      }
+    }
+
+    <button
+      type="button"
+      class="btn btn--primary search-panel__cta"
+      (click)="submitSearch()"
+      [disabled]="query().trim().length < 2"
+    >
+      Buscar “{{ query().trim() }}”
+    </button>
+  </div>
+</ng-template>
+
+<app-popover
+  [origin]="moviesTrigger"
+  [open]="menu() === 'movies'"
+  (openChange)="setMenu('movies', $event)"
+  [content]="moviesMenu"
+  [positions]="menuPositions"
+/>
+
+<app-popover
+  [origin]="tvTrigger"
+  [open]="menu() === 'tv'"
+  (openChange)="setMenu('tv', $event)"
+  [content]="tvMenu"
+  [positions]="menuPositions"
+/>
+
+<app-popover
+  [origin]="searchTrigger"
+  [open]="searchOpen()"
+  (openChange)="searchOpen.set($event)"
+  [content]="searchPanel"
+  [positions]="searchPositions"
+/>

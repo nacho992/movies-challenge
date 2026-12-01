@@ -1,0 +1,27 @@
+@if (loading()) {
+  <div class="video-row" aria-hidden="true">
+    @for (item of skeletons; track item) {
+      <div class="video-card video-card--skeleton skeleton"></div>
+    }
+  </div>
+} @else if (items().length) {
+  <div class="video-row">
+    @for (item of items(); track item.type + ':' + item.id) {
+      <button
+        type="button"
+        class="video-card"
+        (click)="play(item)"
+        [disabled]="loadingId() !== null"
+        [attr.aria-label]="'Ver tráiler de ' + item.title"
+      >
+        <img class="video-card__image" [src]="backdrop(item)" [alt]="item.title" loading="lazy" />
+        <span class="video-card__play" aria-hidden="true">
+          {{ loadingId() === item.id ? '…' : '▶' }}
+        </span>
+        <span class="video-card__title">{{ item.title }}</span>
+      </button>
+    }
+  </div>
+} @else {
+  <p class="text-muted">No hay avances disponibles.</p>
+}

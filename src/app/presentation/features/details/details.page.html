@@ -1,0 +1,22 @@
+@if (media(); as item) {
+  <app-media-details
+    [details]="item"
+    [cast]="cast()"
+    [videos]="trailerVideos()"
+    [castLoading]="credits.isLoading()"
+    [videosLoading]="videos.isLoading()"
+  />
+} @else if (details.isLoading()) {
+  <section class="container page">
+    <div class="skeleton details-loading"></div>
+  </section>
+} @else if (details.error()) {
+  <section class="container page">
+    <app-empty-state
+      title="No pudimos cargar los detalles"
+      message="Puede que el título ya no esté disponible en TMDB."
+      actionLabel="Volver"
+      (action)="goBack()"
+    />
+  </section>
+}

@@ -1,0 +1,20 @@
+<article class="media-card" [class.media-card--slide]="variant() === 'slide'">
+  <a class="media-card__link" [routerLink]="route()" [attr.aria-label]="media().title">
+    <div class="media-card__poster">
+      <img [src]="poster()" [alt]="media().title" loading="lazy" />
+      <app-rating-badge class="media-card__rating" [value]="media().voteAverage" />
+    </div>
+
+    <div class="media-card__body">
+      <h3 class="media-card__title">{{ media().title }}</h3>
+      @if (year()) {
+        <p class="media-card__meta">
+          {{ year() }}
+          @if (media().type === 'tv') {
+            <span> · Serie</span>
+          }
+        </p>
+      }
+    </div>
+  </a>
+</article>

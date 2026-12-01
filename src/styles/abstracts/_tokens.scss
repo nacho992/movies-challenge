@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --font-size-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem);
+  --font-size-3xl: clamp(2rem, 1.4rem + 2.6vw, 3.4rem);
+  --line-height: 1.6;
+
+  --color-bg: #1e1624;
+  --color-bg-soft: #2a2030;
+  --color-surface: #2c242c;
+  --color-surface-2: #372c3e;
+  --color-surface-hover: #443650;
+  --color-text: #f5f1f7;
+  --color-text-muted: #b8a9c2;
+  --color-text-dim: #8d7d99;
+  --color-primary: #aa0fe4;
+  --color-primary-strong: #7d0aa8;
+  --color-primary-soft: rgba(170, 15, 228, 0.16);
+  --color-primary-contrast: #ffffff;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.2);
+  --color-danger: #ff5c6c;
+  --color-warning: #ffd43b;
+  --color-success: #4ade80;
+
+  --gradient-hero: linear-gradient(
+    180deg,
+    rgba(30, 22, 36, 0) 0%,
+    rgba(30, 22, 36, 0.55) 55%,
+    var(--color-bg) 100%
+  );
+  --gradient-card: linear-gradient(180deg, rgba(30, 22, 36, 0) 35%, rgba(30, 22, 36, 0.88) 100%);
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+  --space-9: 4rem;
+  --space-10: 5rem;
+  --space-11: 6rem;
+  --space-12: 7rem;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow-primary: 0 10px 30px rgba(170, 15, 228, 0.35);
+
+  --container-max: 80rem;
+  --container-pad: clamp(1rem, 3vw, 2.5rem);
+  --header-height: 4.5rem;
+  --transition: 160ms ease;
+  --focus-ring: 0 0 0 3px rgba(193, 61, 245, 0.55);
+
+  --z-header: 100;
+  --z-overlay: 1000;
+  --z-toast: 1200;
+}

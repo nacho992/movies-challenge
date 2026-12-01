@@ -1,0 +1,17 @@
+@if (loading()) {
+  <app-horizontal-scroller [showNav]="false">
+    @for (item of skeletons; track item) {
+      <div class="slides-row__item">
+        <div class="skeleton skeleton--card"></div>
+      </div>
+    }
+  </app-horizontal-scroller>
+} @else if (items().length) {
+  <app-horizontal-scroller>
+    @for (item of items(); track item.type + ':' + item.id) {
+      <div class="slides-row__item">
+        <app-media-card [media]="item" variant="slide" />
+      </div>
+    }
+  </app-horizontal-scroller>
+}

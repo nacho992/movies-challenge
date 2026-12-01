@@ -1,0 +1,76 @@
+<section class="container page">
+  <app-back-button />
+
+  @if (personValue(); as person) {
+    <header class="person-header">
+      <img class="person-header__photo" [src]="photo(person)" [alt]="person.name" />
+
+      <div class="person-header__info">
+        <p class="person-header__eyebrow">{{ roleLabel(person.knownForDepartment) }}</p>
+        <h1 class="person-header__name">{{ person.name }}</h1>
+
+        <ul class="person-header__meta">
+          @if (person.birthday) {
+            <li>{{ person.birthday | date }}</li>
+          }
+          @if (person.placeOfBirth) {
+            <li>{{ person.placeOfBirth }}</li>
+          }
+          @if (person.deathday) {
+            <li>† {{ person.deathday | date }}</li>
+          }
+        </ul>
+
+        @if (person.biography) {
+          <p class="person-header__bio">{{ person.biography }}</p>
+        }
+      </div>
+    </header>
+
+    <section class="person-filmography">
+      <h2 class="section-title">Filmografía</h2>
+
+      <app-tabs [active]="tab()" (activeChange)="setTab($event)">
+        <ng-template appTab="all" label="Todo">
+          <app-person-credits
+            [credits]="allCredits()"
+            [loading]="credits.isLoading()"
+            [error]="creditsError()"
+          />
+        </ng-template>
+
+        <ng-template appTab="movie" label="Películas">
+          <app-person-credits
+            [credits]="movieCredits()"
+            [loading]="credits.isLoading()"
+            [error]="creditsError()"
+          />
+        </ng-template>
+
+        <ng-template appTab="tv" label="Series">
+          <app-person-credits
+            [credits]="seriesCredits()"
+            [loading]="credits.isLoading()"
+            [error]="creditsError()"
+          />
+        </ng-template>
+      </app-tabs>
+    </section>
+  } @else if (person.isLoading()) {
+    <div class="person-header person-header--skeleton" aria-hidden="true">
+      <div class="skeleton person-header__photo"></div>
+      <div class="person-header__info">
+        <div class="skeleton person-header__line"></div>
+        <div class="skeleton person-header__line person-header__line--short"></div>
+        <div class="skeleton person-header__line"></div>
+      </div>
+    </div>
+  } @else if (person.error() || !personId()) {
+    <app-empty-state
+      title="No pudimos cargar el perfil"
+      message="Puede que la persona ya no esté disponible."
+      actionLabel="Volver"
+      (action)="goBack()"
+    />
+  }
+</section>

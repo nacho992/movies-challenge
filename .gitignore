@@ -13,6 +13,18 @@
 # dependencies
 /node_modules
 
+# build / tooling
+/.angular
+/functions/lib
+/functions/node_modules
+/.netlify
+/.env
+.env.local
+
+# test output
+/playwright-report
+/test-results
+
 # profiling files
 chrome-profiler-events*.json
 speed-measure-plugin*.json
@@ -50,3 +62,5 @@ Thumbs.db
 
 # agent tooling registry (generated)
 /.atl
+# Local AI runtime state
+.atl/

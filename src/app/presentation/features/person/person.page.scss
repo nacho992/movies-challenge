@@ -1,0 +1,86 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.person-header {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  gap: var(--space-7);
+  margin-top: var(--space-6);
+  align-items: start;
+}
+
+.person-header__photo {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.person-header__eyebrow {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.person-header__name {
+  font-size: var(--font-size-3xl);
+  text-wrap: balance;
+}
+
+.person-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.person-header__meta li + li::before {
+  content: '•';
+  margin-right: var(--space-4);
+  color: var(--color-text-dim);
+}
+
+.person-header__bio {
+  @include line-clamp(6);
+  margin-top: var(--space-4);
+  max-width: 68ch;
+  color: var(--color-text-muted);
+}
+
+.person-filmography {
+  margin-top: var(--space-8);
+}
+
+.person-header--skeleton {
+  align-items: stretch;
+}
+
+.person-header__line {
+  height: 1rem;
+  margin-bottom: var(--space-3);
+}
+
+.person-header__line--short {
+  width: 45%;
+}
+
+@include media-down($bp-md) {
+  .person-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .person-header__photo {
+    max-width: 12rem;
+  }
+}

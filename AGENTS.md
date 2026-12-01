@@ -19,7 +19,8 @@ is the short version every session loads. Keep both in sync when the architectur
 - Node 24 (`.nvmrc`). `functions/` is a separate npm package — build it with
   `npm --prefix functions run build`.
 - Playwright starts the dev server itself (`webServer.command: npm start`) and reuses an
-  already-running one outside CI. E2E specs live in `e2e/` (`smoke.spec.ts`, `details.spec.ts`).
+  already-running one outside CI. E2E specs live in `e2e/` (`smoke.spec.ts`, `details.spec.ts`,
+  `person.spec.ts`, `ui.spec.ts`).
 
 ## Verify before finishing
 
@@ -39,7 +40,7 @@ src/app/
   presentation/
     core/           # shell: nav bar, footer, toast container
     shared/         # dumb UI: media card, slides row, tabs, dialog, rating
-    features/       # home, movies, tv, details, search pages
+    features/       # home, movies, tv, details, search, person pages
   app.config.ts      # composition root
   app.routes.ts      # lazy standalone routes
 src/styles/          # in-house SCSS design system: abstracts → base → components → layout
@@ -51,6 +52,8 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 
 - Ports live in `domain`, adapters in `infrastructure`. A new external service follows the
   same split.
+- TV port methods are TV-specific (`getPopularTv`, `getAiringTodayTv`, `getTopRatedTv`,
+  `getTvDetails`) so a shared adapter cannot satisfy them with movie endpoints.
 - TMDB DTOs are `snake_case` and never leave `infrastructure`; the UI only sees camelCase
   domain models. Mappers own the conversion.
 
