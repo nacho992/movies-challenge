@@ -71,4 +71,11 @@ module.exports = {
       });
     },
   },
+
+  // movies-backend (Python/FastAPI, local dev): AI review summaries.
+  '/api/ai': {
+    target: 'http://localhost:8000',
+    secure: true,
+    changeOrigin: true,
+  },
 };

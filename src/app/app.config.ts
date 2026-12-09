@@ -19,9 +19,11 @@ import { routes } from './app.routes';
 import { MediaRepository } from './domain/ports/media.repository';
 import { MovieRepository } from './domain/ports/movie.repository';
 import { PersonRepository } from './domain/ports/person.repository';
+import { ReviewSummaryRepository } from './domain/ports/review-summary.repository';
 import { SearchHistoryRepository } from './domain/ports/search-history.repository';
 import { SearchRepository } from './domain/ports/search.repository';
 import { TvRepository } from './domain/ports/tv.repository';
+import { AiHttpRepository } from './infrastructure/ai/ai-http.repository';
 import { LocalSearchHistoryRepository } from './infrastructure/storage/local-search-history.repository';
 import { TmdbHttpRepository } from './infrastructure/tmdb/tmdb-http.repository';
 
@@ -45,6 +47,7 @@ export const appConfig: ApplicationConfig = {
     { provide: SearchRepository, useClass: TmdbHttpRepository },
     { provide: MediaRepository, useClass: TmdbHttpRepository },
     { provide: PersonRepository, useClass: TmdbHttpRepository },
+    { provide: ReviewSummaryRepository, useClass: AiHttpRepository },
     { provide: SearchHistoryRepository, useClass: LocalSearchHistoryRepository },
   ],
 };

@@ -9,6 +9,7 @@ import {
   mapPaged,
   mapPersonCredit,
   mapPersonDetails,
+  mapReview,
   mapTv,
   mapTvDetails,
   mapVideo,
@@ -20,6 +21,7 @@ import type {
   TmdbMovieDetailsDto,
   TmdbMovieDto,
   TmdbPersonDetailsDto,
+  TmdbReviewDto,
   TmdbTvDetailsDto,
   TmdbTvDto,
   TmdbVideoDto,
@@ -211,5 +213,36 @@ describe('tmdb mapper', () => {
     ]);
 
     expect(deduped).toHaveLength(2);
+  });
+});
+
+describe('mapReview', () => {
+  it('maps a TMDB review to the camelCase model', () => {
+    const dto: TmdbReviewDto = {
+      id: '5b1c13b9c3a36848f2026384',
+      author: 'Goddard',
+      content: 'Pretty awesome movie.',
+      created_at: '2018-06-09T17:51:53Z',
+      author_details: { username: 'Goddard', rating: 8.5, avatar_path: '/avatar.jpg' },
+    };
+
+    expect(mapReview(dto)).toEqual({
+      id: '5b1c13b9c3a36848f2026384',
+      author: 'Goddard',
+      content: 'Pretty awesome movie.',
+      createdAt: '2018-06-09T17:51:53Z',
+      rating: 8.5,
+      avatarPath: '/avatar.jpg',
+    });
+  });
+
+  it('tolerates missing author details and dates', () => {
+    const dto: TmdbReviewDto = { id: 'r1', author: 'anon', content: 'ok' };
+
+    expect(mapReview(dto)).toMatchObject({
+      rating: null,
+      avatarPath: null,
+      createdAt: null,
+    });
   });
 });

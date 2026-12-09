@@ -99,4 +99,16 @@ describe('TmdbHttpRepository endpoints', () => {
         genres: [],
       });
   });
+
+  it('fetches reviews through the tmdb proxy without a language filter', () => {
+    repository.getReviews('movie', 550, 2).subscribe();
+    http
+      .expectOne(
+        (request) =>
+          request.url.endsWith('/api/tmdb/movie/550/reviews') &&
+          request.params.get('page') === '2' &&
+          request.params.get('language') === null,
+      )
+      .flush(pagedResponse);
+  });
 });

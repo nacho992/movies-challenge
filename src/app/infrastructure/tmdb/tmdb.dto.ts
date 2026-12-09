@@ -137,3 +137,17 @@ export interface TmdbCombinedCreditsDto {
   cast: TmdbCombinedCreditDto[];
   crew: TmdbCombinedCreditDto[];
 }
+
+export interface TmdbReviewAuthorDetailsDto {
+  username?: string;
+  rating?: number | null;
+  avatar_path?: string | null;
+}
+
+export interface TmdbReviewDto {
+  id?: string;
+  author?: string;
+  content?: string;
+  created_at?: string | null;
+  author_details?: TmdbReviewAuthorDetailsDto;
+}

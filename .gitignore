@@ -64,3 +64,5 @@ Thumbs.db
 # Local agent planning docs
 /.opencode/
 /.codegraph/
+# Working plans (local only, never for the repo)
+/.docs/plans/

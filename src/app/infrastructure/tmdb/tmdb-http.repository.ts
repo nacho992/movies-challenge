@@ -11,6 +11,7 @@ import type {
   Video,
 } from '../../domain/models/media.model';
 import type { PersonCredit, PersonDetails } from '../../domain/models/person.model';
+import type { MediaReview } from '../../domain/models/review.model';
 import { MediaRepository } from '../../domain/ports/media.repository';
 import { MovieRepository } from '../../domain/ports/movie.repository';
 import { PersonRepository } from '../../domain/ports/person.repository';
@@ -25,6 +26,7 @@ import type {
   TmdbMovieDto,
   TmdbPagedResponse,
   TmdbPersonDetailsDto,
+  TmdbReviewDto,
   TmdbTvDetailsDto,
   TmdbTvDto,
   TmdbVideosDto,
@@ -38,6 +40,7 @@ import {
   mapPaged,
   mapPersonCredit,
   mapPersonDetails,
+  mapReview,
   mapTv,
   mapTvDetails,
   mapVideo,
@@ -146,6 +149,13 @@ export class TmdbHttpRepository
         videos.length > 0 ? of(videos) : this.getVideosForLanguage(type, id, 'en-US'),
       ),
     );
+  }
+
+  getReviews(type: MediaType, id: number, page: number): Observable<Paged<MediaReview>> {
+    // No language filter: reviews arrive in whatever language their authors wrote.
+    return this.get<TmdbPagedResponse<TmdbReviewDto>>(`${type}/${id}/reviews`, {
+      page,
+    }).pipe(map((response) => mapPaged(response, mapReview)));
   }
 
   getPersonDetails(id: number): Observable<PersonDetails> {

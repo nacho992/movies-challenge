@@ -7,6 +7,7 @@ import type {
   Video,
 } from '../../domain/models/media.model';
 import type { PersonCredit, PersonDetails } from '../../domain/models/person.model';
+import type { MediaReview } from '../../domain/models/review.model';
 import type {
   TmdbCastDto,
   TmdbCombinedCreditDto,
@@ -16,6 +17,7 @@ import type {
   TmdbMovieDto,
   TmdbPagedResponse,
   TmdbPersonDetailsDto,
+  TmdbReviewDto,
   TmdbTvDetailsDto,
   TmdbTvDto,
   TmdbVideoDto,
@@ -163,6 +165,17 @@ export function mapVideo(dto: TmdbVideoDto): Video {
     type: dto.type,
     official: dto.official ?? false,
     language: dto.iso_639_1,
+  };
+}
+
+export function mapReview(dto: TmdbReviewDto): MediaReview {
+  return {
+    id: dto.id ?? '',
+    author: dto.author ?? '',
+    content: dto.content ?? '',
+    createdAt: stringOrNull(dto.created_at ?? null),
+    rating: typeof dto.author_details?.rating === 'number' ? dto.author_details.rating : null,
+    avatarPath: stringOrNull(dto.author_details?.avatar_path),
   };
 }
 
