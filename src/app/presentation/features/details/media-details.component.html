@@ -98,6 +98,33 @@
               <p class="text-muted">Sin elenco disponible.</p>
             }
           </ng-template>
+
+          <ng-template appTab="reviews" label="Comentarios">
+            @if (summaryLoading()) {
+              <div class="skeleton details__summary-skeleton" aria-hidden="true"></div>
+            } @else if (summary(); as summary) {
+              <app-review-summary [summary]="summary" />
+            }
+
+            @if (reviewsError(); as error) {
+              <p class="text-muted">{{ error }}</p>
+            } @else if (reviewsLoading() && !reviews().length) {
+              <div class="details__reviews-loading" aria-hidden="true">
+                @for (item of reviewSkeletons; track item) {
+                  <div class="skeleton details__review-skeleton"></div>
+                }
+              </div>
+            } @else if (reviews().length) {
+              <app-review-list
+                [reviews]="reviews()"
+                [hasMore]="reviewsHasMore()"
+                [loading]="reviewsLoading()"
+                (loadMore)="loadMoreReviews.emit()"
+              />
+            } @else {
+              <p class="text-muted">Sin comentarios todavía.</p>
+            }
+          </ng-template>
         </app-tabs>
       </div>
     </div>

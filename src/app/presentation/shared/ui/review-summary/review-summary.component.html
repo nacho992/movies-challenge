@@ -1,0 +1,11 @@
+<section class="review-summary" aria-label="Resumen de comentarios generado con IA">
+  <header class="review-summary__header">
+    <span class="review-summary__badge">✦ Resumen generado con IA</span>
+    <span class="review-summary__meta">
+      basado en {{ summary().reviewCount }} comentarios ·
+      {{ summary().generatedAt.slice(0, 10) }}
+    </span>
+  </header>
+
+  <p class="review-summary__content">{{ summary().content }}</p>
+</section>

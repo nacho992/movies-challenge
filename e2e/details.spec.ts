@@ -158,6 +158,41 @@ async function mockTmdb(page: Page): Promise<void> {
       return route.fulfill({ json: movieDetails });
     }
 
+    if (path.startsWith('movie/438631/reviews')) {
+      return route.fulfill({
+        json: paged([
+          {
+            id: 'r1',
+            author: 'Crítico Uno',
+            content: 'Una obra maestra del cine moderno.',
+            created_at: '2026-11-20T14:32:11Z',
+            author_details: { username: 'critico1', rating: 9, avatar_path: null },
+          },
+          {
+            id: 'r2',
+            author: 'Crítica Dos',
+            content: 'Me pareció irregular pero memorable.',
+            created_at: '2026-10-02T10:00:00Z',
+            author_details: { username: 'critica2', rating: null, avatar_path: null },
+          },
+        ]),
+      });
+    }
+
+    if (path.startsWith('tv/84773/reviews')) {
+      return route.fulfill({
+        json: paged([
+          {
+            id: 'r3',
+            author: 'Espectador',
+            content: 'Buen episodio piloto.',
+            created_at: '2026-09-15T08:00:00Z',
+            author_details: { username: 'espectador', rating: 7, avatar_path: null },
+          },
+        ]),
+      });
+    }
+
     if (path.startsWith('trending/all/day')) {
       return route.fulfill({ json: paged([{ ...movieSummary, media_type: 'movie' }]) });
     }
@@ -256,6 +291,51 @@ test('tv details use the tv endpoint', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Serie Correcta' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Película Incorrecta' })).toHaveCount(0);
+});
+
+test('comments tab shows the AI summary and the reviews behind it', async ({ page }) => {
+  await mockTmdb(page);
+  await page.route('**/api/ai/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/ai/movies/438631/summary') {
+      return route.fulfill({
+        json: {
+          movieId: 438631,
+          content: 'La audiencia elogia su propuesta visual.',
+          version: 1,
+          generatedAt: '2026-12-09T13:00:00Z',
+          reviewCount: 2,
+          model: 'gemini-3.5-flash-lite',
+        },
+      });
+    }
+    return route.fulfill({ status: 503, json: { detail: 'unavailable' } });
+  });
+
+  await page.goto('/movies-details/438631');
+  await page.getByRole('tab', { name: 'Comentarios' }).click();
+
+  await expect(page.getByText('Resumen generado con IA')).toBeVisible();
+  await expect(page.getByText('basado en 2 comentarios')).toBeVisible();
+  await expect(page.getByText('La audiencia elogia su propuesta visual.')).toBeVisible();
+  await expect(page.getByText('Crítico Uno')).toBeVisible();
+  await expect(page.getByText('Me pareció irregular pero memorable.')).toBeVisible();
+});
+
+test('tv details never call the ai backend', async ({ page }) => {
+  await mockTmdb(page);
+  let aiCalls = 0;
+  await page.route('**/api/ai/**', (route) => {
+    aiCalls += 1;
+    return route.abort();
+  });
+
+  await page.goto('/series-details/84773');
+  await page.getByRole('tab', { name: 'Comentarios' }).click();
+
+  await expect(page.getByText('Espectador')).toBeVisible();
+  await expect(page.locator('app-review-summary')).toHaveCount(0);
+  expect(aiCalls).toBe(0);
 });
 
 test('back button returns to the previous page from details', async ({ page }) => {

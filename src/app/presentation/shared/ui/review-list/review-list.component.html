@@ -1,0 +1,47 @@
+<ul class="review-list">
+  @for (review of reviews(); track review.id) {
+    <li class="review-list__item">
+      <img
+        class="review-list__avatar"
+        [src]="avatar(review)"
+        [alt]="'Avatar de ' + review.author"
+        loading="lazy"
+      />
+      <div class="review-list__body">
+        <div class="review-list__header">
+          <span class="review-list__author">{{ review.author }}</span>
+          @if (review.rating !== null) {
+            <app-rating-badge [value]="review.rating" />
+          }
+          @if (review.createdAt) {
+            <time class="review-list__date">{{ review.createdAt.slice(0, 10) }}</time>
+          }
+        </div>
+
+        <p
+          class="review-list__content"
+          [class.review-list__content--expanded]="isExpanded(review.id)"
+        >
+          {{ review.content }}
+        </p>
+
+        @if (isLong(review)) {
+          <button
+            type="button"
+            class="review-list__toggle"
+            (click)="toggle(review.id)"
+            [attr.aria-expanded]="isExpanded(review.id)"
+          >
+            {{ isExpanded(review.id) ? 'Ver menos' : 'Ver más' }}
+          </button>
+        }
+      </div>
+    </li>
+  }
+</ul>
+
+@if (hasMore()) {
+  <button type="button" class="btn btn--ghost review-list__more" (click)="loadMore.emit()">
+    {{ loading() ? 'Cargando…' : 'Cargar más comentarios' }}
+  </button>
+}

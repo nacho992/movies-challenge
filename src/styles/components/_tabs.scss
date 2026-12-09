@@ -16,6 +16,10 @@
   @include glass(var(--glass-bg-soft), var(--glass-blur));
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
+
+  @media (max-width: 600px){
+    border-radius: var(--radius-sm);
+  }
 }
 
 .tabs__tab {
@@ -35,6 +39,15 @@
     background: var(--color-primary);
     color: var(--color-primary-contrast);
     box-shadow: var(--shadow-primary), var(--glass-sheen);
+
+    @media (max-width: 600px){
+      border-radius: var(--radius-sm);
+    }
+  }
+
+  @media (max-width: 600px){
+    font-size: var(--font-size-xs);
+    padding: var(--space-1) var(--space-3);
   }
 }
 

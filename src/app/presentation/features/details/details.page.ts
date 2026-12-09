@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -15,15 +16,18 @@ import {
   GetMediaDetails,
   GetVideos,
 } from '../../../application/use-cases/media.use-cases';
+import { GetMovieReviews, GetReviewSummary } from '../../../application/use-cases/review.use-cases';
 import type {
   CastMember,
   MediaDetails,
   MediaType,
   Video,
 } from '../../../domain/models/media.model';
+import type { MediaReview, ReviewSummary } from '../../../domain/models/review.model';
 import { ToastService } from '../../core/toast/toast.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { PageSkeletonComponent } from '../../shared/ui/page-skeleton/page-skeleton.component';
+import { PagedFeed } from '../../shared/util/paged-feed';
 import { MediaDetailsViewComponent } from './media-details.component';
 
 @Component({
@@ -37,6 +41,8 @@ export class DetailsPage {
   private readonly getMediaDetails = inject(GetMediaDetails);
   private readonly getCredits = inject(GetCredits);
   private readonly getVideos = inject(GetVideos);
+  private readonly getMovieReviews = inject(GetMovieReviews);
+  private readonly getReviewSummary = inject(GetReviewSummary);
   private readonly toast = inject(ToastService);
   private readonly location = inject(Location);
 
@@ -75,11 +81,38 @@ export class DetailsPage {
     this.videos.hasValue() ? this.videos.value()! : [],
   );
 
+  /** Paginated reviews feed — same util as the grids, reset on route change. */
+  readonly reviewsFeed = new PagedFeed<MediaReview>(
+    (page) => this.getMovieReviews.execute(this.reference().type, this.reference().id, page),
+    inject(DestroyRef),
+    { key: (item) => item.id },
+  );
+
+  /**
+   * AI summary — movies only (plan D3): the backend resolves movie ids,
+   * so a tv id must never reach it. Null params leave the resource idle.
+   */
+  readonly summary = rxResource({
+    params: () => (this.mediaType() === 'movie' ? this.reference() : null),
+    stream: ({ params }) => this.getReviewSummary.execute(params!.id),
+  });
+
+  readonly reviewSummary = computed<ReviewSummary | null>(() =>
+    this.summary.hasValue() ? this.summary.value()! : null,
+  );
+
+  readonly summaryLoading = computed(() => this.summary.isLoading());
+
   constructor() {
     effect(() => {
       if (this.details.error()) {
         untracked(() => setTimeout(() => this.toast.error('No pudimos cargar los detalles.'), 0));
       }
+    });
+
+    effect(() => {
+      this.reference();
+      untracked(() => this.reviewsFeed.reset());
     });
   }
 

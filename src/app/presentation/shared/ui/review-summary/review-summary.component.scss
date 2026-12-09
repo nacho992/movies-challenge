@@ -1,0 +1,76 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.review-summary {
+  display: grid;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.review-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.review-summary__badge {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+
+  // Longhands on purpose: a var() as a top-level layer inside the
+  // `background` shorthand does not survive the Angular CSS pipeline
+  // (it compiles to empty values). Explicit longhands do — the same
+  // pattern as the iridescent-underline mixin.
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)), var(--gradient-iridescent);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  background-size:
+    100% 100%,
+    300% 100%;
+  background-position:
+    0 0,
+    0% 50%;
+
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  animation: badge-iridescence 5s linear infinite alternate;
+}
+
+.review-summary__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.review-summary__content {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+// Same iridescent gradient as nav__link's hover underline, but as the
+// badge's permanent border. The gradient bookends match (#aa0fe4), so the
+// alternate ping-pong loop is seamless by construction.
+@keyframes badge-iridescence {
+  to {
+    background-position:
+      0 0,
+      100% 50%;
+  }
+}
+
+@include reduced-motion {
+  .review-summary__badge {
+    animation: none;
+  }
+}

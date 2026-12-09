@@ -5,6 +5,13 @@
     [videos]="trailerVideos()"
     [castLoading]="credits.isLoading()"
     [videosLoading]="videos.isLoading()"
+    [summary]="reviewSummary()"
+    [summaryLoading]="summaryLoading()"
+    [reviews]="reviewsFeed.items()"
+    [reviewsLoading]="reviewsFeed.loading()"
+    [reviewsError]="reviewsFeed.error()"
+    [reviewsHasMore]="reviewsFeed.hasMore()"
+    (loadMoreReviews)="reviewsFeed.loadNext()"
   />
 } @else if (details.isLoading()) {
   <section class="container page">

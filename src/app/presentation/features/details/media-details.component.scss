@@ -149,6 +149,21 @@
   height: 3.25rem;
 }
 
+.details__reviews-loading {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.details__summary-skeleton {
+  height: 7.5rem;
+  margin-bottom: var(--space-4);
+}
+
+.details__review-skeleton {
+  height: 5.5rem;
+}
+
 .cast-row__item {
   flex: 0 0 auto;
   width: clamp(7rem, 12vw, 9rem);
