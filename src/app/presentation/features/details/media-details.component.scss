@@ -10,31 +10,43 @@
   overflow: hidden;
 }
 
+/*
+ * The still is the header, not wallpaper: full strength, faded out by an
+ * alpha mask instead of a black wash on top of it.
+ */
 .details__backdrop {
   position: absolute;
-  inset: 0;
-  background-position: center 18%;
-  background-size: cover;
-  opacity: 0.4;
-  filter: blur(2px);
-  transform: scale(1.04);
+  inset: 0 0 auto 0;
+  height: clamp(15rem, 58vw, 22rem);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
 }
 
-.details__shade {
+.details__backdrop-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transform: scale(1.03);
+}
+
+/* Contrast is paid only where the text sits; the rest of the still stays clean. */
+.details__scrim {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--color-bg-rgb) / 0.55) 0%,
-    rgb(var(--color-bg-rgb) / 0.92) 45%,
-    var(--color-bg) 100%
-  );
+  inset: 0 0 auto 0;
+  height: clamp(15rem, 58vw, 22rem);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(var(--color-bg-rgb) / 0.42) 0%, rgb(var(--color-bg-rgb) / 0) 36%),
+    linear-gradient(0deg, var(--color-bg) 0%, rgb(var(--color-bg-rgb) / 0) 42%);
 }
 
 .details__content {
   position: relative;
   z-index: 1;
-  padding-block: var(--space-6) var(--space-10);
+  padding-block: var(--space-4) var(--space-10);
 }
 
 .details__grid {
@@ -47,9 +59,7 @@
 
 .details__poster {
   width: 100%;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  background: var(--color-surface);
+  align-self: start;
 }
 
 .details__title {
@@ -168,6 +178,37 @@
   flex: 0 0 auto;
   width: clamp(7rem, 12vw, 9rem);
   scroll-snap-align: start;
+}
+
+@include media-up($bp-md) {
+  .details__backdrop,
+  .details__scrim {
+    height: min(78dvh, 46rem);
+  }
+
+  .details__backdrop {
+    mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+  }
+
+  /* Horizontal scrim protects the poster and title column, not the whole image. */
+  .details__scrim {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(var(--color-bg-rgb) / 0.92) 0%,
+        rgb(var(--color-bg-rgb) / 0.62) 40%,
+        rgb(var(--color-bg-rgb) / 0.08) 70%,
+        rgb(var(--color-bg-rgb) / 0) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(var(--color-bg-rgb) / 0.25) 0%,
+        rgb(var(--color-bg-rgb) / 0) 30%,
+        rgb(var(--color-bg-rgb) / 0.55) 56%,
+        var(--color-bg) 86%
+      );
+  }
 }
 
 @include media-down($bp-md) {

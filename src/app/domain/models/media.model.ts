@@ -22,6 +22,15 @@ export interface MediaSummary {
   adult: boolean;
 }
 
+/** A still offered by the provider; backdrops and posters share the shape. */
+export interface MediaImage {
+  path: string;
+  width: number;
+  height: number;
+  language: string | null;
+  voteAverage: number;
+}
+
 /** Normalized details for a movie or a TV show. */
 export interface MediaDetails {
   id: number;
@@ -30,6 +39,8 @@ export interface MediaDetails {
   overview: string;
   posterPath: string | null;
   backdropPath: string | null;
+  /** Hero backdrop first, then the best-rated stills. Empty when unavailable. */
+  images: readonly MediaImage[];
   voteAverage: number;
   voteCount: number;
   genres: readonly Genre[];

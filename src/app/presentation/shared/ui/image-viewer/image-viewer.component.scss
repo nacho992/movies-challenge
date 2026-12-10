@@ -1,0 +1,198 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.viewer {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Own clipping box: the media must stay free to fly back to the poster. */
+.viewer__ambient-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.viewer__ambient {
+  position: absolute;
+  inset: -12%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(38px) saturate(1.15) brightness(0.42);
+  opacity: 0.9;
+}
+
+.viewer__bar,
+.viewer__stage,
+.viewer__thumbs {
+  position: relative;
+  z-index: 1;
+}
+
+.viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--space-2);
+}
+
+.viewer__counter {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.viewer__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 10rem);
+}
+
+.viewer__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: var(--shadow-lg);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Outgoing bitmap held above the real image while it swaps its source. */
+.viewer__image--leaving {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.viewer__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  @include glass(var(--glass-bg), var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+
+  &:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &--prev {
+    left: var(--space-2);
+  }
+
+  &--next {
+    right: var(--space-2);
+  }
+}
+
+.viewer__thumbs {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.viewer__thumb {
+  display: block;
+  width: 4.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity var(--transition),
+    box-shadow var(--transition);
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.viewer__thumb--active {
+  box-shadow: 0 0 0 2px var(--color-primary);
+  opacity: 1;
+}
+
+@include media-down($bp-md) {
+  .viewer {
+    justify-content: center;
+    min-height: 100dvh;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .viewer__image {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .viewer__nav {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: var(--font-size-base);
+  }
+
+  .viewer__thumb {
+    width: 3.75rem;
+  }
+}

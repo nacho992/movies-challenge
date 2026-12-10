@@ -1,0 +1,73 @@
+<div class="viewer" #viewer>
+  <div class="viewer__ambient-clip" aria-hidden="true">
+    <div class="viewer__ambient" [style.background-image]="ambient()"></div>
+  </div>
+
+  <div class="viewer__bar" data-viewer-chrome>
+    <p class="viewer__counter" aria-live="polite">{{ index() + 1 }} / {{ images.length }}</p>
+
+    <button type="button" class="btn btn--ghost btn--icon" aria-label="Cerrar" (click)="close()">
+      ✕
+    </button>
+  </div>
+
+  <div
+    class="viewer__stage"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel()"
+    (pointerleave)="onPointerCancel()"
+  >
+    <img
+      #media
+      class="viewer__image"
+      [src]="currentUrl()"
+      [attr.srcset]="currentSrcSet()"
+      sizes="(min-width: 768px) 92vw, 100vw"
+      [alt]="label()"
+      [attr.data-flip-id]="flipId"
+      draggable="false"
+    />
+
+    @if (hasMultiple) {
+      <button
+        type="button"
+        class="viewer__nav viewer__nav--prev"
+        data-viewer-chrome
+        aria-label="Imagen anterior"
+        (click)="prev()"
+      >
+        ←
+      </button>
+
+      <button
+        type="button"
+        class="viewer__nav viewer__nav--next"
+        data-viewer-chrome
+        aria-label="Imagen siguiente"
+        (click)="next()"
+      >
+        →
+      </button>
+    }
+  </div>
+
+  @if (hasMultiple) {
+    <ul class="viewer__thumbs" data-viewer-chrome role="list">
+      @for (item of thumbs(); track item.path; let i = $index) {
+        <li>
+          <button
+            type="button"
+            class="viewer__thumb"
+            [class.viewer__thumb--active]="i === index()"
+            [attr.aria-current]="i === index() ? 'true' : null"
+            [attr.aria-label]="'Ver imagen ' + (i + 1) + ' de ' + images.length"
+            (click)="goTo(i)"
+          >
+            <img [src]="item.url" alt="" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

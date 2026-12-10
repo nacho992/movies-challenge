@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dedupePersonCredits,
   mapCast,
+  mapImages,
   mapMixed,
   mapMovie,
   mapMovieDetails,
@@ -17,6 +18,7 @@ import {
 import type {
   TmdbCastDto,
   TmdbCombinedCreditDto,
+  TmdbImageDto,
   TmdbMixedDto,
   TmdbMovieDetailsDto,
   TmdbMovieDto,
@@ -213,6 +215,51 @@ describe('tmdb mapper', () => {
     ]);
 
     expect(deduped).toHaveLength(2);
+  });
+});
+
+describe('mapImages', () => {
+  const still = (path: string | null, vote = 0): TmdbImageDto => ({
+    file_path: path,
+    width: 1920,
+    height: 1080,
+    iso_639_1: null,
+    vote_average: vote,
+    vote_count: 1,
+    aspect_ratio: 1.78,
+  });
+
+  it('puts the hero backdrop first and ranks the rest by rating', () => {
+    const images = mapImages('/b.jpg', {
+      backdrops: [still('/a.jpg', 1), still('/b.jpg', 9), still('/c.jpg', 5)],
+    });
+
+    expect(images.map((image) => image.path)).toEqual(['/b.jpg', '/c.jpg', '/a.jpg']);
+  });
+
+  it('drops empty paths and duplicates', () => {
+    const images = mapImages(null, {
+      backdrops: [still(null), still('/a.jpg'), still('/a.jpg')],
+    });
+
+    expect(images.map((image) => image.path)).toEqual(['/a.jpg']);
+  });
+
+  it('keeps a hero backdrop that is missing from the image set', () => {
+    expect(mapImages('/hero.jpg', { backdrops: [] })).toEqual([
+      { path: '/hero.jpg', width: 0, height: 0, language: null, voteAverage: 0 },
+    ]);
+  });
+
+  it('caps the deck at twelve stills', () => {
+    const backdrops = Array.from({ length: 20 }, (_, index) => still(`/s${index}.jpg`, index));
+
+    expect(mapImages(null, { backdrops })).toHaveLength(12);
+  });
+
+  it('returns an empty gallery without backdrops or a hero image', () => {
+    expect(mapImages(null, undefined)).toEqual([]);
+    expect(mapImages(null, { backdrops: [] })).toEqual([]);
   });
 });
 

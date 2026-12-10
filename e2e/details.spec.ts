@@ -28,6 +28,37 @@ const movieDetails = {
   tagline: 'El miedo es el asesino de la mente.',
   release_date: '2021-10-22',
   genres: [{ id: 878, name: 'Ciencia ficción' }],
+  images: {
+    backdrops: [
+      {
+        file_path: '/backdrop.jpg',
+        width: 1920,
+        height: 1080,
+        iso_639_1: null,
+        vote_average: 9,
+        vote_count: 12,
+        aspect_ratio: 1.78,
+      },
+      {
+        file_path: '/still-2.jpg',
+        width: 1920,
+        height: 1080,
+        iso_639_1: null,
+        vote_average: 7,
+        vote_count: 8,
+        aspect_ratio: 1.78,
+      },
+      {
+        file_path: '/still-3.jpg',
+        width: 1920,
+        height: 1080,
+        iso_639_1: 'es',
+        vote_average: 5,
+        vote_count: 3,
+        aspect_ratio: 1.78,
+      },
+    ],
+  },
 };
 
 const tvDetails = {
@@ -244,6 +275,67 @@ test('details page renders metadata, tabs and the trailer dialog', async ({ page
   await page.getByRole('button', { name: /Trailer oficial/ }).click();
 
   await expect(page.locator('iframe.trailer-dialog__frame')).toBeVisible();
+});
+
+test('poster deck opens the still viewer with keyboard navigation', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/movies-details/438631');
+
+  const deck = page.getByRole('button', { name: 'Ver 3 fotos de Dune' });
+
+  await expect(deck).toBeVisible();
+  await expect(page.locator('.poster-deck__badge')).toContainText('3 fotos');
+
+  await deck.click();
+
+  await expect(page.locator('.viewer__counter')).toHaveText('1 / 3');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.viewer__counter')).toHaveText('2 / 3');
+
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.viewer__counter')).toHaveText('1 / 3');
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.viewer')).toHaveCount(0);
+});
+
+test('a title without extra stills keeps a plain poster', async ({ page }) => {
+  await mockTmdb(page);
+  await page.goto('/series-details/84773');
+
+  await expect(page.locator('.poster-deck__image')).toBeVisible();
+  await expect(page.locator('.poster-deck__front')).toHaveCount(0);
+  await expect(page.locator('.poster-deck__badge')).toHaveCount(0);
+});
+
+test.describe('poster deck on mobile', () => {
+  test.use({ viewport: { width: 400, height: 820 } });
+
+  test('swiping the viewer moves to the next still without sideways page scroll', async ({
+    page,
+  }) => {
+    await mockTmdb(page);
+    await page.goto('/movies-details/438631');
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    await page.getByRole('button', { name: 'Ver 3 fotos de Dune' }).click();
+    await expect(page.locator('.viewer__stage')).toBeVisible();
+
+    const box = (await page.locator('.viewer__stage').boundingBox())!;
+    const y = box.y + box.height / 2;
+
+    await page.mouse.move(box.x + box.width - 40, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, y, { steps: 6 });
+    await page.mouse.up();
+
+    await expect(page.locator('.viewer__counter')).toHaveText('2 / 3');
+  });
 });
 
 test('cast panel exposes horizontal scroll controls', async ({ page }) => {

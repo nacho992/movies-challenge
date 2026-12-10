@@ -1,0 +1,39 @@
+<div class="poster-deck" #deck>
+  @for (leaf of leaves(); track leaf.key) {
+    <span
+      class="poster-deck__leaf"
+      aria-hidden="true"
+      [style.background-image]="'url(' + leaf.url + ')'"
+      [style.transform]="leafTransform(leaf.depth)"
+    ></span>
+  }
+
+  @if (hasGallery()) {
+    <button
+      type="button"
+      class="poster-deck__front"
+      [attr.aria-label]="'Ver ' + images().length + ' fotos de ' + title()"
+      (click)="requestOpen($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerleave)="onPointerLeave($event)"
+    >
+      <img
+        class="poster-deck__image"
+        [src]="poster()"
+        [alt]="title()"
+        [attr.data-flip-id]="flipId"
+        draggable="false"
+      />
+
+      <span class="poster-deck__badge">
+        <svg class="poster-deck__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="6" y="2" width="8" height="8" rx="2" />
+          <rect x="2" y="6" width="8" height="8" rx="2" />
+        </svg>
+        {{ images().length }} fotos
+      </span>
+    </button>
+  } @else {
+    <img class="poster-deck__image" [src]="poster()" [alt]="title()" />
+  }
+</div>

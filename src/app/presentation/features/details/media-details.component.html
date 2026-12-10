@@ -1,16 +1,30 @@
 <article class="details">
-  <div
-    class="details__backdrop"
-    [style.background-image]="backdrop() ? 'url(' + backdrop() + ')' : 'none'"
-    aria-hidden="true"
-  ></div>
-  <div class="details__shade" aria-hidden="true"></div>
+  <div class="details__backdrop" aria-hidden="true">
+    @if (backdrop()) {
+      <img
+        class="details__backdrop-image"
+        [src]="backdrop()"
+        [attr.srcset]="backdropSrcSet()"
+        sizes="100vw"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+    }
+  </div>
+  <div class="details__scrim" aria-hidden="true"></div>
 
   <div class="container details__content">
     <app-back-button />
 
     <div class="details__grid">
-      <img class="details__poster" [src]="poster()" [alt]="details().title" />
+      <app-poster-deck
+        class="details__poster"
+        [poster]="poster()"
+        [title]="details().title"
+        [images]="details().images"
+        (openGallery)="openGallery($event)"
+      />
 
       <div class="details__info">
         <h1 class="details__title">{{ details().title }}</h1>

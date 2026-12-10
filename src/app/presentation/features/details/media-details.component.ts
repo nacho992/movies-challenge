@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -12,16 +13,20 @@ import {
 
 import type { CastMember, MediaDetails, Video } from '../../../domain/models/media.model';
 import type { MediaReview, ReviewSummary } from '../../../domain/models/review.model';
+import { Flip, prefersReducedMotion } from '../../shared/anim/gsap';
 import { BackButtonComponent } from '../../shared/ui/back-button/back-button.component';
 import { HorizontalScrollerComponent } from '../../shared/ui/horizontal-scroller/horizontal-scroller.component';
+import { ImageViewerComponent } from '../../shared/ui/image-viewer/image-viewer.component';
+import type { ImageViewerData } from '../../shared/ui/image-viewer/image-viewer.model';
 import { PersonCardComponent } from '../../shared/ui/person-card/person-card.component';
+import { PosterDeckComponent } from '../../shared/ui/poster-deck/poster-deck.component';
 import { RatingBadgeComponent } from '../../shared/ui/rating-badge/rating-badge.component';
 import { ReviewListComponent } from '../../shared/ui/review-list/review-list.component';
 import { ReviewSummaryComponent } from '../../shared/ui/review-summary/review-summary.component';
 import { TabItemDirective } from '../../shared/ui/tabs/tab-item.directive';
 import { TabsComponent } from '../../shared/ui/tabs/tabs.component';
 import { TrailerDialogComponent } from '../../shared/ui/trailer-dialog/trailer-dialog.component';
-import { backdropImageUrl, imageUrl } from '../../shared/util/image-url';
+import { backdropImageUrl, imageSrcSet, imageUrl } from '../../shared/util/image-url';
 
 @Component({
   selector: 'app-media-details',
@@ -37,6 +42,7 @@ import { backdropImageUrl, imageUrl } from '../../shared/util/image-url';
     HorizontalScrollerComponent,
     ReviewSummaryComponent,
     ReviewListComponent,
+    PosterDeckComponent,
   ],
   templateUrl: './media-details.component.html',
   styleUrl: './media-details.component.scss',
@@ -65,10 +71,16 @@ export class MediaDetailsViewComponent {
   protected readonly reviewSkeletons = [0, 1, 2];
 
   private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
 
   readonly poster = computed(() => imageUrl(this.details().posterPath, 'w500'));
 
   readonly backdrop = computed(() => backdropImageUrl(this.details().backdropPath));
+
+  readonly backdropSrcSet = computed(() => {
+    const path = this.details().backdropPath;
+    return path ? imageSrcSet(path) : '';
+  });
 
   readonly youtubeVideos = computed(() =>
     this.videos().filter((video) => video.site === 'YouTube'),
@@ -80,6 +92,31 @@ export class MediaDetailsViewComponent {
       panelClass: 'trailer-dialog',
       width: 'min(960px, 94vw)',
       maxWidth: '94vw',
+    });
+  }
+
+  /** Morphs the poster card into the first still and opens the viewer. */
+  openGallery(origin: HTMLElement): void {
+    const details = this.details();
+
+    if (details.images.length < 2) {
+      return;
+    }
+
+    this.dialog.open(ImageViewerComponent, {
+      data: {
+        images: details.images,
+        title: details.title,
+        index: 0,
+        origin,
+        state: prefersReducedMotion() ? null : Flip.getState(origin),
+      } satisfies ImageViewerData,
+      panelClass: 'image-viewer-dialog',
+      width: 'min(1120px, 100vw)',
+      maxWidth: '100vw',
+      ariaLabel: `Fotos de ${details.title}`,
+      scrollStrategy: this.overlay.scrollStrategies.block(),
+      disableClose: true,
     });
   }
 }

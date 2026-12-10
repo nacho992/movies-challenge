@@ -10,3 +10,8 @@ export function imageUrl(path: string | null | undefined, size: ImageSize = 'w50
 export function backdropImageUrl(path: string | null | undefined): string {
   return path ? `${IMAGE_BASE}/w1280${path}` : '';
 }
+
+/** Responsive candidates for gallery stills; `sizes` decides which one wins. */
+export function imageSrcSet(path: string): string {
+  return `${IMAGE_BASE}/w300${path} 300w, ${IMAGE_BASE}/w780${path} 780w, ${IMAGE_BASE}/w1280${path} 1280w`;
+}

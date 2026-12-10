@@ -48,6 +48,16 @@ import {
 
 type QueryParams = Record<string, string | number | boolean>;
 
+/**
+ * Details carry their stills inline, so opening the poster deck never waits
+ * for a second round-trip. `null` in the language list keeps textless art.
+ */
+const DETAILS_PARAMS: QueryParams = {
+  language: DEFAULT_LANGUAGE,
+  append_to_response: 'images',
+  include_image_language: 'es,en,null',
+};
+
 @Injectable({ providedIn: 'root' })
 export class TmdbHttpRepository
   implements MovieRepository, TvRepository, SearchRepository, MediaRepository, PersonRepository
@@ -83,9 +93,7 @@ export class TmdbHttpRepository
   }
 
   getDetails(id: number): Observable<MediaDetails> {
-    return this.get<TmdbMovieDetailsDto>(`movie/${id}`, { language: DEFAULT_LANGUAGE }).pipe(
-      map(mapMovieDetails),
-    );
+    return this.get<TmdbMovieDetailsDto>(`movie/${id}`, DETAILS_PARAMS).pipe(map(mapMovieDetails));
   }
 
   getPopularTv(page: number): Observable<Paged<MediaSummary>> {
@@ -110,9 +118,7 @@ export class TmdbHttpRepository
   }
 
   getTvDetails(id: number): Observable<MediaDetails> {
-    return this.get<TmdbTvDetailsDto>(`tv/${id}`, { language: DEFAULT_LANGUAGE }).pipe(
-      map(mapTvDetails),
-    );
+    return this.get<TmdbTvDetailsDto>(`tv/${id}`, DETAILS_PARAMS).pipe(map(mapTvDetails));
   }
 
   search(query: string, page: number): Observable<Paged<MediaSummary>> {

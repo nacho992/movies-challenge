@@ -2,6 +2,7 @@ import type {
   CastMember,
   Genre,
   MediaDetails,
+  MediaImage,
   MediaSummary,
   Paged,
   Video,
@@ -12,6 +13,7 @@ import type {
   TmdbCastDto,
   TmdbCombinedCreditDto,
   TmdbGenreDto,
+  TmdbImageSetDto,
   TmdbMixedDto,
   TmdbMovieDetailsDto,
   TmdbMovieDto,
@@ -33,6 +35,55 @@ function numberOr(value: number | undefined, fallback: number): number {
 
 function mapGenres(genres: readonly TmdbGenreDto[] | undefined): readonly Genre[] {
   return (genres ?? []).map((genre) => ({ id: genre.id, name: genre.name }));
+}
+
+/** Keeps the deck light and the payload predictable. */
+const MAX_IMAGES = 12;
+
+/**
+ * Stills for the poster deck: the hero backdrop leads so opening the deck
+ * continues the page image, then the best-rated backdrops follow.
+ */
+export function mapImages(
+  primaryPath: string | null,
+  images: TmdbImageSetDto | undefined,
+): readonly MediaImage[] {
+  const seen = new Set<string>();
+  const stills: MediaImage[] = [];
+
+  for (const dto of images?.backdrops ?? []) {
+    const path = stringOrNull(dto.file_path);
+
+    if (!path || seen.has(path)) {
+      continue;
+    }
+
+    seen.add(path);
+    stills.push({
+      path,
+      width: numberOr(dto.width, 0),
+      height: numberOr(dto.height, 0),
+      language: stringOrNull(dto.iso_639_1),
+      voteAverage: numberOr(dto.vote_average, 0),
+    });
+  }
+
+  stills.sort((a, b) => b.voteAverage - a.voteAverage);
+
+  const ordered = primaryPath
+    ? [
+        stills.find((image) => image.path === primaryPath) ?? {
+          path: primaryPath,
+          width: 0,
+          height: 0,
+          language: null,
+          voteAverage: 0,
+        },
+        ...stills.filter((image) => image.path !== primaryPath),
+      ]
+    : stills;
+
+  return ordered.slice(0, MAX_IMAGES);
 }
 
 export function mapMovie(dto: TmdbMovieDto): MediaSummary {
@@ -112,6 +163,7 @@ export function mapMovieDetails(dto: TmdbMovieDetailsDto): MediaDetails {
     overview: dto.overview,
     posterPath: stringOrNull(dto.poster_path),
     backdropPath: stringOrNull(dto.backdrop_path),
+    images: mapImages(stringOrNull(dto.backdrop_path), dto.images),
     voteAverage: numberOr(dto.vote_average, 0),
     voteCount: numberOr(dto.vote_count, 0),
     genres: mapGenres(dto.genres),
@@ -133,6 +185,7 @@ export function mapTvDetails(dto: TmdbTvDetailsDto): MediaDetails {
     overview: dto.overview,
     posterPath: stringOrNull(dto.poster_path),
     backdropPath: stringOrNull(dto.backdrop_path),
+    images: mapImages(stringOrNull(dto.backdrop_path), dto.images),
     voteAverage: numberOr(dto.vote_average, 0),
     voteCount: numberOr(dto.vote_count, 0),
     genres: mapGenres(dto.genres),

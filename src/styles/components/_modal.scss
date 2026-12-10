@@ -17,6 +17,14 @@
   }
 }
 
+.image-viewer-dialog {
+  .cdk-dialog-container {
+    max-width: 100vw;
+    max-height: 100dvh;
+    padding: 0;
+  }
+}
+
 .trailer-dialog__panel {
   display: flex;
   flex-direction: column;

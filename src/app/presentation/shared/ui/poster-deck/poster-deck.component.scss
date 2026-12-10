@@ -1,0 +1,93 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.poster-deck {
+  position: relative;
+  /* Room for the stills peeking above the card. */
+  margin-top: var(--space-2);
+  perspective: 900px;
+}
+
+.poster-deck__leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  background-position: center;
+  background-size: cover;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.poster-deck__leaf:nth-child(2) {
+  opacity: 0.8;
+  filter: brightness(0.85);
+}
+
+.poster-deck__front {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  cursor: zoom-in;
+  transform-style: preserve-3d;
+  will-change: transform;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.poster-deck__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.poster-deck__badge {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  @include glass(var(--glass-bg-strong), var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.poster-deck__icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+@include reduced-motion {
+  .poster-deck__front {
+    will-change: auto;
+  }
+}

@@ -10,17 +10,18 @@ built from TMDB's `combined_credits` (deduped client-side).
 
 ## Stack
 
-| Layer       | Choice                                              |
-| ----------- | --------------------------------------------------- |
-| Framework   | Angular 22 (standalone, zoneless, signals)          |
-| Language    | TypeScript 6, strict templates                      |
-| Styling     | Own SCSS design system + Angular CDK primitives     |
-| State       | Signals, `rxResource`, use cases. No global store   |
-| API         | TMDB v3, proxied at `/api/tmdb/*`                   |
-| Unit tests  | Vitest (official `@angular/build:unit-test` runner) |
-| E2E         | Playwright                                          |
-| Lint/format | ESLint (`angular-eslint`) + Prettier                |
-| Runtime     | Node 24 LTS                                         |
+| Layer       | Choice                                                |
+| ----------- | ----------------------------------------------------- |
+| Framework   | Angular 22 (standalone, zoneless, signals)            |
+| Language    | TypeScript 6, strict templates                        |
+| Styling     | Own SCSS design system + Angular CDK primitives       |
+| Animation   | CSS/Web Animations for chrome; GSAP (Flip) in details |
+| State       | Signals, `rxResource`, use cases. No global store     |
+| API         | TMDB v3, proxied at `/api/tmdb/*`                     |
+| Unit tests  | Vitest (official `@angular/build:unit-test` runner)   |
+| E2E         | Playwright                                            |
+| Lint/format | ESLint (`angular-eslint`) + Prettier                  |
+| Runtime     | Node 24 LTS                                           |
 
 ## Architecture
 
@@ -101,8 +102,8 @@ Keep `.env` out of git; it only exists for local development.
 
 Unit tests cover the TMDB mappers, the paginated feed, movie use cases, and the rating badge.
 Playwright covers the shell, routes, multi-column loading skeletons, nav/search popovers (outside
-click + Escape), hero navigation, the cast scroller, person filmography, and a mocked-API run of the
-home feed, details, tabs and trailer dialog.
+click + Escape), hero navigation, the cast scroller, person filmography, the poster deck and still
+viewer, and a mocked-API run of the home feed, details, tabs and trailer dialog.
 
 ```bash
 npm test

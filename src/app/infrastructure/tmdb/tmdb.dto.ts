@@ -60,6 +60,23 @@ export interface TmdbMixedDto {
   adult?: boolean;
 }
 
+export interface TmdbImageDto {
+  file_path: string | null;
+  width: number;
+  height: number;
+  iso_639_1: string | null;
+  vote_average: number;
+  vote_count: number;
+  aspect_ratio: number;
+}
+
+/** Arrives through `append_to_response=images` on the details endpoints. */
+export interface TmdbImageSetDto {
+  backdrops?: TmdbImageDto[];
+  posters?: TmdbImageDto[];
+  logos?: TmdbImageDto[];
+}
+
 export interface TmdbMovieDetailsDto {
   id: number;
   title: string;
@@ -73,6 +90,7 @@ export interface TmdbMovieDetailsDto {
   tagline: string | null;
   release_date: string | null;
   genres: TmdbGenreDto[];
+  images?: TmdbImageSetDto;
 }
 
 export interface TmdbTvDetailsDto {
@@ -90,6 +108,7 @@ export interface TmdbTvDetailsDto {
   first_air_date: string | null;
   last_air_date: string | null;
   genres: TmdbGenreDto[];
+  images?: TmdbImageSetDto;
 }
 
 export interface TmdbCastDto {
