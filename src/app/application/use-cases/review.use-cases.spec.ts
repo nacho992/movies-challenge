@@ -9,7 +9,7 @@ import { ReviewSummaryRepository } from '../../domain/ports/review-summary.repos
 import { GetMovieReviews, GetReviewSummary } from './review.use-cases';
 
 const summary: ReviewSummary = {
-  movieId: 550,
+  mediaId: 550,
   content: 'Resumen en español.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',
@@ -24,10 +24,10 @@ describe('GetReviewSummary', () => {
       providers: [{ provide: ReviewSummaryRepository, useValue: port }],
     });
 
-    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute(550));
+    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute('movie', 550));
 
     expect(result).toEqual(summary);
-    expect(port.getSummary).toHaveBeenCalledWith(550);
+    expect(port.getSummary).toHaveBeenCalledWith('movie', 550);
   });
 
   it('degrades silently to null on any backend failure', async () => {
@@ -38,7 +38,7 @@ describe('GetReviewSummary', () => {
       providers: [{ provide: ReviewSummaryRepository, useValue: port }],
     });
 
-    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute(550));
+    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute('movie', 550));
 
     expect(result).toBeNull(); // silent degradation: no throw, no toast, no block
   });

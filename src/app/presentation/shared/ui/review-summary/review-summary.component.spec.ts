@@ -5,7 +5,7 @@ import type { ReviewSummary } from '../../../../domain/models/review.model';
 import { ReviewSummaryComponent } from './review-summary.component';
 
 const summary: ReviewSummary = {
-  movieId: 550,
+  mediaId: 550,
   content: 'Las opiniones están divididas, aunque predominan los elogios.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',

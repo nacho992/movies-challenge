@@ -300,7 +300,7 @@ test('comments tab shows the AI summary and the reviews behind it', async ({ pag
     if (path === '/api/ai/movies/438631/summary') {
       return route.fulfill({
         json: {
-          movieId: 438631,
+          mediaId: 438631,
           content: 'La audiencia elogia su propuesta visual.',
           version: 1,
           generatedAt: '2026-12-09T13:00:00Z',
@@ -344,7 +344,7 @@ test('the summary block arrives after the backend finishes an async generation',
     }
     return route.fulfill({
       json: {
-        movieId: 438631,
+        mediaId: 438631,
         content: 'La audiencia elogia su propuesta visual.',
         version: 1,
         generatedAt: '2026-12-10T13:00:00Z',
@@ -362,20 +362,32 @@ test('the summary block arrives after the backend finishes an async generation',
   expect(calls).toBe(3);
 });
 
-test('tv details never call the ai backend', async ({ page }) => {
+test('tv details summarize through the tv endpoint', async ({ page }) => {
   await mockTmdb(page);
-  let aiCalls = 0;
+  const aiPaths: string[] = [];
   await page.route('**/api/ai/**', (route) => {
-    aiCalls += 1;
-    return route.abort();
+    const path = new URL(route.request().url()).pathname;
+    aiPaths.push(path);
+    if (path === '/api/ai/tv/84773/summary') {
+      return route.fulfill({
+        json: {
+          mediaId: 84773,
+          content: 'La serie convence a la audiencia.',
+          version: 1,
+          generatedAt: '2026-12-10T13:00:00Z',
+          reviewCount: 1,
+          model: 'gemini-3.5-flash-lite',
+        },
+      });
+    }
+    return route.fulfill({ status: 404, json: { detail: 'no_reviews_for_media' } });
   });
 
   await page.goto('/series-details/84773');
   await page.getByRole('tab', { name: 'Comentarios' }).click();
 
-  await expect(page.getByText('Espectador')).toBeVisible();
-  await expect(page.locator('app-review-summary')).toHaveCount(0);
-  expect(aiCalls).toBe(0);
+  await expect(page.getByText('La serie convence a la audiencia.')).toBeVisible();
+  expect(aiPaths).toEqual(['/api/ai/tv/84773/summary']);
 });
 
 test('back button returns to the previous page from details', async ({ page }) => {

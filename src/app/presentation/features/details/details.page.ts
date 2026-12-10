@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  signal,
   untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -88,13 +89,17 @@ export class DetailsPage {
     { key: (item) => item.id },
   );
 
+  /** Active tab — owned here so the summary stays deferred until opened. */
+  readonly tab = signal('synopsis');
+
   /**
-   * AI summary — movies only (plan D3): the backend resolves movie ids,
-   * so a tv id must never reach it. Null params leave the resource idle.
+   * AI summary — fetched when the Comentarios tab opens, not on page load:
+   * a visit that never opens it costs zero TMDB/Gemini quota. Null params
+   * keep the resource idle (and cancel an in-flight poll on navigation).
    */
   readonly summary = rxResource({
-    params: () => (this.mediaType() === 'movie' ? this.reference() : null),
-    stream: ({ params }) => this.getReviewSummary.execute(params!.id),
+    params: () => (this.tab() === 'reviews' ? this.reference() : null),
+    stream: ({ params }) => this.getReviewSummary.execute(params!.type, params!.id),
   });
 
   readonly reviewSummary = computed<ReviewSummary | null>(() =>
@@ -112,7 +117,12 @@ export class DetailsPage {
 
     effect(() => {
       this.reference();
-      untracked(() => this.reviewsFeed.reset());
+      untracked(() => {
+        // The router reuses this component across ids: a tab left open
+        // must not keep the previous title's summary request alive.
+        this.tab.set('synopsis');
+        this.reviewsFeed.reset();
+      });
     });
   }
 

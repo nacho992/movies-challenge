@@ -1,14 +1,14 @@
 import type { Observable } from 'rxjs';
 
+import type { MediaType } from '../models/media.model';
 import type { ReviewSummary } from '../models/review.model';
 
 /**
  * Driven port: AI-generated review summaries (movies-backend).
  *
- * Movies only for now — the backend resolves the id against TMDB's movie
- * reviews, so calling it with a TV id would summarize the wrong title.
- * TV support lands with the backend's fase 2.
+ * The type is part of the request since fase 2 etapa 3: TMDB movie and tv
+ * ids are separate id spaces, so an id alone does not identify a title.
  */
 export abstract class ReviewSummaryRepository {
-  abstract getSummary(movieId: number): Observable<ReviewSummary | null>;
+  abstract getSummary(type: MediaType, id: number): Observable<ReviewSummary | null>;
 }

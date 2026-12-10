@@ -26,7 +26,7 @@ export class GetReviewSummary {
    * is not deployed yet — becomes null and the block simply does not
    * render. Never a toast: it is not a user error.
    */
-  execute(movieId: number): Observable<ReviewSummary | null> {
-    return this.repository.getSummary(movieId).pipe(catchError(() => of(null)));
+  execute(type: MediaType, id: number): Observable<ReviewSummary | null> {
+    return this.repository.getSummary(type, id).pipe(catchError(() => of(null)));
   }
 }

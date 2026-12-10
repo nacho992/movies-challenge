@@ -9,9 +9,9 @@ export interface MediaReview {
   avatarPath: string | null;
 }
 
-/** AI-generated summary of a movie's reviews, built by movies-backend. */
+/** AI-generated summary of a title's reviews, built by movies-backend. */
 export interface ReviewSummary {
-  movieId: number;
+  mediaId: number;
   content: string;
   version: number;
   generatedAt: string;

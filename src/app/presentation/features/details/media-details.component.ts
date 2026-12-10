@@ -6,8 +6,8 @@ import {
   computed,
   inject,
   input,
+  model,
   output,
-  signal,
 } from '@angular/core';
 
 import type { CastMember, MediaDetails, Video } from '../../../domain/models/media.model';
@@ -56,7 +56,8 @@ export class MediaDetailsViewComponent {
   readonly reviewsHasMore = input(false);
   readonly loadMoreReviews = output<void>();
 
-  readonly tab = signal('synopsis');
+  /** Activated tab — a model so DetailsPage can defer work until it opens. */
+  readonly tab = model('synopsis');
 
   protected readonly castSkeletons = [0, 1, 2, 3, 4, 5];
   protected readonly trailerSkeletons = [0, 1, 2];

@@ -7,9 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AiHttpRepository, SUMMARY_POLL_ATTEMPTS } from './ai-http.repository';
 
 const SUMMARY_URL = '/api/ai/movies/550/summary';
+const TV_SUMMARY_URL = '/api/ai/tv/550/summary';
 
 const summaryDto = {
-  movieId: 550,
+  mediaId: 550,
   content: 'Resumen en español.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',
@@ -37,7 +38,7 @@ describe('AiHttpRepository', () => {
   });
 
   it('requests the summary from the ai backend and maps the payload', async () => {
-    const pending = firstValueFrom(repository.getSummary(550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550));
     http
       .expectOne((request) => request.url === SUMMARY_URL && request.method === 'GET')
       .flush(summaryDto);
@@ -49,7 +50,7 @@ describe('AiHttpRepository', () => {
   it('polls while the backend reports the generation as pending', async () => {
     vi.useFakeTimers();
 
-    const pending = firstValueFrom(repository.getSummary(550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550));
 
     http.expectOne(SUMMARY_URL).flush(pendingBody, {
       status: 202,
@@ -76,7 +77,7 @@ describe('AiHttpRepository', () => {
   it('falls back to the default cadence when Retry-After is missing or junk', async () => {
     vi.useFakeTimers();
 
-    const pending = firstValueFrom(repository.getSummary(550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550));
 
     http.expectOne(SUMMARY_URL).flush(pendingBody, { status: 202, statusText: 'Accepted' });
     await vi.advanceTimersByTimeAsync(1999);
@@ -92,7 +93,7 @@ describe('AiHttpRepository', () => {
     vi.useFakeTimers();
 
     // Catch the rejection immediately: it may happen mid-timer-advance.
-    const settled = firstValueFrom(repository.getSummary(550)).then(
+    const settled = firstValueFrom(repository.getSummary('movie', 550)).then(
       () => ({ ok: true as const }),
       (error: unknown) => ({ ok: false as const, error }),
     );
@@ -111,5 +112,12 @@ describe('AiHttpRepository', () => {
     const outcome = await settled;
     expect(outcome.ok).toBe(false);
     expect(outcome.ok ? null : (outcome.error as Error).message).toContain('still pending');
+  });
+
+  it('hits the tv route when the title is a series', async () => {
+    const pending = firstValueFrom(repository.getSummary('tv', 550));
+    http.expectOne(TV_SUMMARY_URL).flush(summaryDto);
+
+    await expect(pending).resolves.toEqual(summaryDto);
   });
 });

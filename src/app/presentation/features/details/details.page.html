@@ -1,5 +1,6 @@
 @if (media(); as item) {
   <app-media-details
+    [(tab)]="tab"
     [details]="item"
     [cast]="cast()"
     [videos]="trailerVideos()"

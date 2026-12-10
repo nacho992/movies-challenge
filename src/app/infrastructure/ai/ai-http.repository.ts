@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { of, switchMap, throwError, timer, type Observable } from 'rxjs';
 
+import type { MediaType } from '../../domain/models/media.model';
 import type { ReviewSummary } from '../../domain/models/review.model';
 import { ReviewSummaryRepository } from '../../domain/ports/review-summary.repository';
 
 /** Wire shape of movies-backend's summary response. */
 interface ReviewSummaryDto {
-  movieId: number;
+  mediaId: number;
   content: string;
   version: number;
   generatedAt: string;
@@ -16,6 +17,12 @@ interface ReviewSummaryDto {
 }
 
 const AI_API_BASE = '/api/ai';
+
+/** The backend has literal routes per kind (its movie/tv id spaces differ). */
+const KIND_SEGMENT: Record<MediaType, string> = {
+  movie: 'movies',
+  tv: 'tv',
+};
 
 /**
  * Async generation (backend fase 2): the endpoint answers 202 + Retry-After
@@ -38,34 +45,31 @@ const PENDING_STATUS = 202;
 export class AiHttpRepository implements ReviewSummaryRepository {
   private readonly http = inject(HttpClient);
 
-  getSummary(movieId: number): Observable<ReviewSummary> {
-    return this.poll(movieId, 1);
+  getSummary(type: MediaType, id: number): Observable<ReviewSummary> {
+    const url = `${AI_API_BASE}/${KIND_SEGMENT[type]}/${id}/summary`;
+    return this.poll(url, 1);
   }
 
-  private poll(movieId: number, attempt: number): Observable<ReviewSummary> {
-    return this.http
-      .get<ReviewSummaryDto>(`${AI_API_BASE}/movies/${movieId}/summary`, {
-        observe: 'response',
-      })
-      .pipe(
-        switchMap((response) => {
-          if (response.status !== PENDING_STATUS) {
-            return response.body
-              ? of(mapSummary(response.body))
-              : throwError(() => new Error('empty summary payload'));
-          }
+  private poll(url: string, attempt: number): Observable<ReviewSummary> {
+    return this.http.get<ReviewSummaryDto>(url, { observe: 'response' }).pipe(
+      switchMap((response) => {
+        if (response.status !== PENDING_STATUS) {
+          return response.body
+            ? of(mapSummary(response.body))
+            : throwError(() => new Error('empty summary payload'));
+        }
 
-          if (attempt >= SUMMARY_POLL_ATTEMPTS) {
-            return throwError(
-              () => new Error(`summary generation still pending after ${attempt} polls`),
-            );
-          }
-
-          return timer(retryAfterMs(response.headers.get('Retry-After'))).pipe(
-            switchMap(() => this.poll(movieId, attempt + 1)),
+        if (attempt >= SUMMARY_POLL_ATTEMPTS) {
+          return throwError(
+            () => new Error(`summary generation still pending after ${attempt} polls`),
           );
-        }),
-      );
+        }
+
+        return timer(retryAfterMs(response.headers.get('Retry-After'))).pipe(
+          switchMap(() => this.poll(url, attempt + 1)),
+        );
+      }),
+    );
   }
 }
 
@@ -82,7 +86,7 @@ function retryAfterMs(header: string | null): number {
 // camelCase — adapters, never the app, decide what crosses the boundary.
 function mapSummary(dto: ReviewSummaryDto): ReviewSummary {
   return {
-    movieId: dto.movieId,
+    mediaId: dto.mediaId,
     content: dto.content,
     version: dto.version,
     generatedAt: dto.generatedAt,
