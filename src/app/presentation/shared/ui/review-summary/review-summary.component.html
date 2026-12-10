@@ -1,11 +1,53 @@
-<section class="review-summary" aria-label="Resumen de comentarios generado con IA">
+<section class="review-summary" aria-label="Análisis de la comunidad generado con IA">
   <header class="review-summary__header">
-    <span class="review-summary__badge">✦ Resumen generado con IA</span>
+    <span class="review-summary__badge">✦ Análisis de la comunidad</span>
     <span class="review-summary__meta">
-      basado en {{ summary().reviewCount }} comentarios ·
-      {{ summary().generatedAt.slice(0, 10) }}
+      basado en {{ summary().reviewCount }} comentarios · {{ summary().generatedAt.slice(0, 10) }}
     </span>
   </header>
 
-  <p class="review-summary__content">{{ summary().content }}</p>
+  @if (summary().highlights; as highlights) {
+    @for (section of sections(); track section.key) {
+      <section class="review-summary__section">
+        <h3 class="review-summary__section-title">
+          <span class="review-summary__section-icon" aria-hidden="true">{{ section.icon }}</span>
+          {{ section.title }}
+        </h3>
+
+        <ul class="review-summary__items">
+          @for (item of section.items; track $index) {
+            <li class="review-summary__item">
+              <p class="review-summary__item-text">{{ item.text }}</p>
+
+              @if (item.sources.length) {
+                <details class="review-summary__sources">
+                  <summary class="review-summary__sources-summary">
+                    {{ item.sources.length }}
+                    {{ item.sources.length === 1 ? 'fuente' : 'fuentes' }}
+                  </summary>
+                  <ul class="review-summary__sources-list">
+                    @for (source of item.sources; track $index) {
+                      <li class="review-summary__source">
+                        <strong>{{ source.author }}</strong>: “{{ source.excerpt }}”
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="review-summary__section">
+      <h3 class="review-summary__section-title">
+        <span class="review-summary__section-icon" aria-hidden="true">◆</span>
+        Conclusión
+      </h3>
+      <p class="review-summary__content">{{ summary().content }}</p>
+    </section>
+  } @else {
+    <p class="review-summary__content">{{ summary().content }}</p>
+  }
 </section>

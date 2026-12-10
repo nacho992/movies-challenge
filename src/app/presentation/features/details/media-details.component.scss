@@ -180,3 +180,14 @@
     max-width: 14rem;
   }
 }
+
+// Etapa 4: absence of material is a product answer, so it is visible —
+// unlike a technical failure, which the block degrades silently.
+.details__summary-empty {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

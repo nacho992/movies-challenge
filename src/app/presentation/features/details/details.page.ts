@@ -24,7 +24,11 @@ import type {
   MediaType,
   Video,
 } from '../../../domain/models/media.model';
-import type { MediaReview, ReviewSummary } from '../../../domain/models/review.model';
+import type {
+  MediaReview,
+  ReviewSummary,
+  ReviewSummaryState,
+} from '../../../domain/models/review.model';
 import { ToastService } from '../../core/toast/toast.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { PageSkeletonComponent } from '../../shared/ui/page-skeleton/page-skeleton.component';
@@ -102,8 +106,14 @@ export class DetailsPage {
     stream: ({ params }) => this.getReviewSummary.execute(params!.type, params!.id),
   });
 
-  readonly reviewSummary = computed<ReviewSummary | null>(() =>
-    this.summary.hasValue() ? this.summary.value()! : null,
+  readonly reviewSummary = computed<ReviewSummary | null>(() => {
+    const value: ReviewSummaryState | null = this.summary.hasValue() ? this.summary.value() : null;
+    return value && value !== 'empty' ? value : null;
+  });
+
+  /** Explicit "no material" answer: shown, not hidden (etapa 4). */
+  readonly summaryEmpty = computed(
+    () => this.summary.hasValue() && this.summary.value() === 'empty',
   );
 
   readonly summaryLoading = computed(() => this.summary.isLoading());

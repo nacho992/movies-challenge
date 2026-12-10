@@ -9,12 +9,40 @@ export interface MediaReview {
   avatarPath: string | null;
 }
 
-/** AI-generated summary of a title's reviews, built by movies-backend. */
+/** A validated citation under an analysis item (who said it + the excerpt). */
+export interface AnalysisSource {
+  author: string;
+  excerpt: string;
+}
+
+/** One claim of the community analysis, with the reviews backing it. */
+export interface AnalysisItem {
+  text: string;
+  sources: readonly AnalysisSource[];
+}
+
+/** AI-generated analysis of a title's reviews, built by movies-backend. */
 export interface ReviewSummary {
   mediaId: number;
+  /** The conclusion — kept as the legacy prose field. */
   content: string;
   version: number;
   generatedAt: string;
   reviewCount: number;
   model: string;
+  /**
+   * Etapa 4 sections. Null on versions generated before the structured
+   * analysis existed: the block then renders `content` alone.
+   */
+  highlights: readonly AnalysisItem[] | null;
+  criticisms: readonly AnalysisItem[] | null;
+  divided: readonly AnalysisItem[] | null;
 }
+
+/**
+ * What the summary endpoint can resolve to: a summary, or the backend's
+ * explicit "no material" answer (404) — which the UI shows as a message
+ * instead of hiding the block. A technical failure is NOT part of this
+ * union: the use case degrades it to null (silent, by product rule).
+ */
+export type ReviewSummaryState = ReviewSummary | 'empty';

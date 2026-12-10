@@ -104,6 +104,10 @@
               <div class="skeleton details__summary-skeleton" aria-hidden="true"></div>
             } @else if (summary(); as summary) {
               <app-review-summary [summary]="summary" />
+            } @else if (summaryEmpty()) {
+              <p class="details__summary-empty">
+                Todavía no hay suficientes comentarios para generar un análisis.
+              </p>
             }
 
             @if (reviewsError(); as error) {

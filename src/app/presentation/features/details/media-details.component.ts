@@ -49,6 +49,7 @@ export class MediaDetailsViewComponent {
   readonly videosLoading = input(false);
 
   readonly summary = input<ReviewSummary | null>(null);
+  readonly summaryEmpty = input(false);
   readonly summaryLoading = input(false);
   readonly reviews = input<readonly MediaReview[]>([]);
   readonly reviewsLoading = input(false);

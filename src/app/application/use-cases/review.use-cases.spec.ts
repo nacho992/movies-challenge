@@ -15,6 +15,9 @@ const summary: ReviewSummary = {
   generatedAt: '2026-12-09T13:00:00Z',
   reviewCount: 14,
   model: 'gemini-3.5-flash-lite',
+  highlights: null,
+  criticisms: null,
+  divided: null,
 };
 
 describe('GetReviewSummary', () => {
@@ -28,6 +31,20 @@ describe('GetReviewSummary', () => {
 
     expect(result).toEqual(summary);
     expect(port.getSummary).toHaveBeenCalledWith('movie', 550);
+  });
+
+  it("passes the backend's explicit 'empty' answer through", async () => {
+    const port = {
+      getSummary: vi.fn(() => of('empty' as const)),
+    } as unknown as ReviewSummaryRepository;
+    TestBed.configureTestingModule({
+      providers: [{ provide: ReviewSummaryRepository, useValue: port }],
+    });
+
+    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute('movie', 550));
+
+    // Absence of material is a product state the UI must show — not null.
+    expect(result).toBe('empty');
   });
 
   it('degrades silently to null on any backend failure', async () => {

@@ -1,11 +1,21 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import type { ReviewSummary } from '../../../../domain/models/review.model';
+import type { AnalysisItem, ReviewSummary } from '../../../../domain/models/review.model';
+
+interface AnalysisSection {
+  key: string;
+  title: string;
+  icon: string;
+  items: readonly AnalysisItem[];
+}
 
 /**
- * AI-generated review summary block (dumb): the glass card shown at the
- * top of the Comentarios tab. Transparency is part of the product rule —
- * the badge and the review count are always visible.
+ * AI-generated community analysis (dumb): the glass card at the top of the
+ * Comentarios tab. Renders the structured sections when the backend has
+ * them, and the legacy prose alone for older versions.
+ *
+ * Transparency is part of the product rule: the badge, the review count and
+ * the per-claim sources are always available to the reader.
  */
 @Component({
   selector: 'app-review-summary',
@@ -15,4 +25,29 @@ import type { ReviewSummary } from '../../../../domain/models/review.model';
 })
 export class ReviewSummaryComponent {
   readonly summary = input.required<ReviewSummary>();
+
+  /** Only non-empty sections render; a quiet reception shows fewer blocks. */
+  protected readonly sections = computed<readonly AnalysisSection[]>(() => {
+    const summary = this.summary();
+    return [
+      {
+        key: 'highlights',
+        title: 'Aspectos destacados',
+        icon: '✓',
+        items: summary.highlights ?? [],
+      },
+      {
+        key: 'criticisms',
+        title: 'Críticas recurrentes',
+        icon: '⚠',
+        items: summary.criticisms ?? [],
+      },
+      {
+        key: 'divided',
+        title: 'Opiniones divididas',
+        icon: '◐',
+        items: summary.divided ?? [],
+      },
+    ].filter((section) => section.items.length > 0);
+  });
 }

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, of, type Observable } from 'rxjs';
 
 import type { MediaType, Paged } from '../../domain/models/media.model';
-import type { MediaReview, ReviewSummary } from '../../domain/models/review.model';
+import type { MediaReview, ReviewSummaryState } from '../../domain/models/review.model';
 import { MediaRepository } from '../../domain/ports/media.repository';
 import { ReviewSummaryRepository } from '../../domain/ports/review-summary.repository';
 
@@ -20,13 +20,15 @@ export class GetReviewSummary {
   private readonly repository = inject(ReviewSummaryRepository);
 
   /**
-   * Silent degradation (product rule): the AI block is optional. Any
-   * failure — 503/502, timeout, an exhausted polling budget while the
-   * backend generated asynchronously, or a production where the backend
-   * is not deployed yet — becomes null and the block simply does not
-   * render. Never a toast: it is not a user error.
+   * Silent degradation (product rule): a TECHNICAL failure — 503/502,
+   * timeout, an exhausted polling budget, or a production where the
+   * backend is not deployed yet — becomes null and the block simply does
+   * not render. Never a toast: it is not a user error.
+   *
+   * "No material" (404) is NOT a failure: it passes through as 'empty' so
+   * the UI can say so instead of hiding (etapa 4 product decision).
    */
-  execute(type: MediaType, id: number): Observable<ReviewSummary | null> {
+  execute(type: MediaType, id: number): Observable<ReviewSummaryState | null> {
     return this.repository.getSummary(type, id).pipe(catchError(() => of(null)));
   }
 }

@@ -315,7 +315,7 @@ test('comments tab shows the AI summary and the reviews behind it', async ({ pag
   await page.goto('/movies-details/438631');
   await page.getByRole('tab', { name: 'Comentarios' }).click();
 
-  await expect(page.getByText('Resumen generado con IA')).toBeVisible();
+  await expect(page.getByText('Análisis de la comunidad')).toBeVisible();
   await expect(page.getByText('basado en 2 comentarios')).toBeVisible();
   await expect(page.getByText('La audiencia elogia su propuesta visual.')).toBeVisible();
   await expect(page.getByText('Crítico Uno')).toBeVisible();
@@ -357,7 +357,7 @@ test('the summary block arrives after the backend finishes an async generation',
   await page.goto('/movies-details/438631');
   await page.getByRole('tab', { name: 'Comentarios' }).click();
 
-  await expect(page.getByText('Resumen generado con IA')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Análisis de la comunidad')).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('La audiencia elogia su propuesta visual.')).toBeVisible();
   expect(calls).toBe(3);
 });
@@ -411,4 +411,63 @@ test('back button returns to the details page from a person profile', async ({ p
 
   await page.getByRole('button', { name: 'Regresar' }).click();
   await expect(page).toHaveURL(/\/movies-details\/438631$/);
+});
+
+test('the analysis renders its sections with expandable sources', async ({ page }) => {
+  await mockTmdb(page);
+  await page.route('**/api/ai/**', (route) =>
+    route.fulfill({
+      json: {
+        mediaId: 438631,
+        content: 'Recepción positiva con reparos.',
+        version: 3,
+        generatedAt: '2026-12-10T13:00:00Z',
+        reviewCount: 9,
+        model: 'gemini-3.5-flash-lite',
+        highlights: [
+          {
+            text: 'La banda sonora es lo más elogiado.',
+            sources: [{ author: 'Ana', excerpt: 'Música brillante.' }],
+          },
+        ],
+        criticisms: [
+          {
+            text: 'El ritmo decae en el segundo acto.',
+            sources: [{ author: 'Beto', excerpt: 'Demasiado larga.' }],
+          },
+        ],
+        divided: [],
+      },
+    }),
+  );
+
+  await page.goto('/movies-details/438631');
+  await page.getByRole('tab', { name: 'Comentarios' }).click();
+
+  await expect(page.getByText('Aspectos destacados')).toBeVisible();
+  await expect(page.getByText('Críticas recurrentes')).toBeVisible();
+  await expect(page.getByText('Opiniones divididas')).toHaveCount(0);
+
+  await page.getByText('1 fuente').first().click();
+  await expect(page.getByText('Música brillante.')).toBeVisible();
+});
+
+test('a title without reviews shows the empty-state message, not a hidden block', async ({
+  page,
+}) => {
+  await mockTmdb(page);
+  await page.route('**/api/ai/**', (route) =>
+    route.fulfill({
+      status: 404,
+      json: { detail: 'no_reviews_for_media' },
+    }),
+  );
+
+  await page.goto('/movies-details/438631');
+  await page.getByRole('tab', { name: 'Comentarios' }).click();
+
+  await expect(
+    page.getByText('Todavía no hay suficientes comentarios para generar un análisis.'),
+  ).toBeVisible();
+  await expect(page.locator('app-review-summary')).toHaveCount(0);
 });

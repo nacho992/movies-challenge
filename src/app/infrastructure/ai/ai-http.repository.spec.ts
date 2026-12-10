@@ -16,6 +16,9 @@ const summaryDto = {
   generatedAt: '2026-12-09T13:00:00Z',
   reviewCount: 14,
   model: 'gemini-3.5-flash-lite',
+  highlights: null,
+  criticisms: null,
+  divided: null,
 };
 
 const pendingBody = { detail: 'summary_generation_in_progress' };
@@ -112,6 +115,58 @@ describe('AiHttpRepository', () => {
     const outcome = await settled;
     expect(outcome.ok).toBe(false);
     expect(outcome.ok ? null : (outcome.error as Error).message).toContain('still pending');
+  });
+
+  it('maps the structured sections and their sources', async () => {
+    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    http.expectOne(SUMMARY_URL).flush({
+      ...summaryDto,
+      version: 3,
+      highlights: [
+        {
+          text: 'La banda sonora.',
+          sources: [{ author: 'Ana', excerpt: 'Música brillante.' }],
+        },
+      ],
+      criticisms: [],
+      divided: [],
+    });
+
+    const result = await pending;
+
+    if (result === 'empty') {
+      throw new Error('expected a summary');
+    }
+    expect(result.highlights?.[0].text).toBe('La banda sonora.');
+    expect(result.highlights?.[0].sources[0]).toEqual({
+      author: 'Ana',
+      excerpt: 'Música brillante.',
+    });
+    expect(result.criticisms).toEqual([]);
+  });
+
+  it('maps a 404 to the explicit empty state (no material is not an error)', async () => {
+    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    http
+      .expectOne(SUMMARY_URL)
+      .flush({ detail: 'no_reviews_for_media' }, { status: 404, statusText: 'Not Found' });
+
+    await expect(pending).resolves.toBe('empty');
+  });
+
+  it('keeps technical failures as errors for the silent degradation', async () => {
+    const settled = firstValueFrom(repository.getSummary('movie', 550)).then(
+      () => 'resolved',
+      (error: unknown) => error,
+    );
+    http
+      .expectOne(SUMMARY_URL)
+      .flush({ detail: 'x' }, { status: 503, statusText: 'Service Unavailable' });
+
+    const outcome = await settled;
+
+    expect(outcome).not.toBe('resolved');
+    expect(outcome).not.toBe('empty');
   });
 
   it('hits the tv route when the title is a series', async () => {
