@@ -437,6 +437,7 @@ test('the analysis renders its sections with expandable sources', async ({ page 
           },
         ],
         divided: [],
+        sources: ['tmdb'],
       },
     }),
   );
@@ -470,4 +471,29 @@ test('a title without reviews shows the empty-state message, not a hidden block'
     page.getByText('Todavía no hay suficientes comentarios para generar un análisis.'),
   ).toBeVisible();
   await expect(page.locator('app-review-summary')).toHaveCount(0);
+});
+
+test('the analysis credits Trakt when it provided the reviews', async ({ page }) => {
+  await mockTmdb(page);
+  await page.route('**/api/ai/**', (route) =>
+    route.fulfill({
+      json: {
+        mediaId: 438631,
+        content: 'Recepción positiva con reparos.',
+        version: 1,
+        generatedAt: '2026-12-10T13:00:00Z',
+        reviewCount: 4,
+        model: 'gemini-3.5-flash-lite',
+        highlights: null,
+        criticisms: null,
+        divided: null,
+        sources: ['trakt'],
+      },
+    }),
+  );
+
+  await page.goto('/movies-details/438631');
+  await page.getByRole('tab', { name: 'Comentarios' }).click();
+
+  await expect(page.getByText(/basado en 4 comentarios de Trakt/)).toBeVisible();
 });

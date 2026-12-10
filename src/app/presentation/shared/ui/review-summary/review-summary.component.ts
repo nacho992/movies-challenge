@@ -26,6 +26,15 @@ interface AnalysisSection {
 export class ReviewSummaryComponent {
   readonly summary = input.required<ReviewSummary>();
 
+  /** Honest provenance caption: Trakt only appears when it contributed. */
+  protected readonly sourcesLabel = computed(() => {
+    const sources = this.summary().sources;
+    if (sources.includes('trakt')) {
+      return sources.includes('tmdb') ? ' de TMDB y Trakt' : ' de Trakt';
+    }
+    return '';
+  });
+
   /** Only non-empty sections render; a quiet reception shows fewer blocks. */
   protected readonly sections = computed<readonly AnalysisSection[]>(() => {
     const summary = this.summary();

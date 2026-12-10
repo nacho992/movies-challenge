@@ -14,6 +14,7 @@ const legacySummary: ReviewSummary = {
   highlights: null,
   criticisms: null,
   divided: null,
+  sources: ['tmdb'],
 };
 
 const structuredSummary: ReviewSummary = {
@@ -84,5 +85,27 @@ describe('ReviewSummaryComponent', () => {
 
     expect(element.textContent).not.toContain('Aspectos destacados');
     expect(element.querySelectorAll('details')).toHaveLength(0);
+  });
+});
+
+describe('ReviewSummaryComponent provenance', () => {
+  it('names Trakt only when it actually contributed', () => {
+    const traktOnly = { ...legacySummary, sources: ['trakt'] };
+    const fixture = TestBed.createComponent(ReviewSummaryComponent);
+    fixture.componentRef.setInput('summary', traktOnly);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('de Trakt');
+    expect(fixture.nativeElement.textContent).not.toContain('TMDB y Trakt');
+  });
+
+  it('stays quiet for a TMDB-only analysis', () => {
+    const fixture = TestBed.createComponent(ReviewSummaryComponent);
+    fixture.componentRef.setInput('summary', legacySummary);
+    fixture.detectChanges();
+
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('basado en 14 comentarios');
+    expect(text).not.toContain('Trakt');
   });
 });

@@ -18,6 +18,7 @@ const summary: ReviewSummary = {
   highlights: null,
   criticisms: null,
   divided: null,
+  sources: ['tmdb'],
 };
 
 describe('GetReviewSummary', () => {

@@ -37,6 +37,8 @@ export interface ReviewSummary {
   highlights: readonly AnalysisItem[] | null;
   criticisms: readonly AnalysisItem[] | null;
   divided: readonly AnalysisItem[] | null;
+  /** Providers that fed this analysis: ['tmdb'], ['trakt'] or both. */
+  sources: readonly string[];
 }
 
 /**

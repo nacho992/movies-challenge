@@ -2,7 +2,8 @@
   <header class="review-summary__header">
     <span class="review-summary__badge">✦ Análisis de la comunidad</span>
     <span class="review-summary__meta">
-      basado en {{ summary().reviewCount }} comentarios · {{ summary().generatedAt.slice(0, 10) }}
+      basado en {{ summary().reviewCount }} comentarios{{ sourcesLabel() }} ·
+      {{ summary().generatedAt.slice(0, 10) }}
     </span>
   </header>
 

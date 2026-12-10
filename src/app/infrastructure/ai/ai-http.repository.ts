@@ -28,6 +28,7 @@ interface ReviewSummaryDto {
   highlights?: AnalysisItemDto[] | null;
   criticisms?: AnalysisItemDto[] | null;
   divided?: AnalysisItemDto[] | null;
+  sources?: string[];
 }
 
 const AI_API_BASE = '/api/ai';
@@ -119,6 +120,7 @@ function mapSummary(dto: ReviewSummaryDto): ReviewSummary {
     highlights: mapItems(dto.highlights),
     criticisms: mapItems(dto.criticisms),
     divided: mapItems(dto.divided),
+    sources: dto.sources ?? [],
   };
 }
 

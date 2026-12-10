@@ -19,6 +19,7 @@ const summaryDto = {
   highlights: null,
   criticisms: null,
   divided: null,
+  sources: ['tmdb'],
 };
 
 const pendingBody = { detail: 'summary_generation_in_progress' };
