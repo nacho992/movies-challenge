@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { of, switchMap, throwError, timer, type Observable } from 'rxjs';
 
 import type { ReviewSummary } from '../../domain/models/review.model';
 import { ReviewSummaryRepository } from '../../domain/ports/review-summary.repository';
@@ -17,15 +17,65 @@ interface ReviewSummaryDto {
 
 const AI_API_BASE = '/api/ai';
 
+/**
+ * Async generation (backend fase 2): the endpoint answers 202 + Retry-After
+ * while Gemini works server-side, then 200 once the summary is persisted.
+ * Polling lives in the adapter — the port contract stays
+ * `Observable<ReviewSummary>`: callers see one summary or one error.
+ *
+ * ~12 polls at the server's cadence (~25s with the current Retry-After: 2)
+ * covers the typical 8-35s generation. Exhaustion is an error the use case
+ * maps to the existing silent degradation — never a toast.
+ */
+export const SUMMARY_POLL_ATTEMPTS = 12;
+export const SUMMARY_DEFAULT_RETRY_AFTER_MS = 2000;
+
+const MIN_RETRY_AFTER_MS = 250;
+const MAX_RETRY_AFTER_MS = 10_000;
+const PENDING_STATUS = 202;
+
 @Injectable({ providedIn: 'root' })
 export class AiHttpRepository implements ReviewSummaryRepository {
   private readonly http = inject(HttpClient);
 
   getSummary(movieId: number): Observable<ReviewSummary> {
-    return this.http
-      .get<ReviewSummaryDto>(`${AI_API_BASE}/movies/${movieId}/summary`)
-      .pipe(map(mapSummary));
+    return this.poll(movieId, 1);
   }
+
+  private poll(movieId: number, attempt: number): Observable<ReviewSummary> {
+    return this.http
+      .get<ReviewSummaryDto>(`${AI_API_BASE}/movies/${movieId}/summary`, {
+        observe: 'response',
+      })
+      .pipe(
+        switchMap((response) => {
+          if (response.status !== PENDING_STATUS) {
+            return response.body
+              ? of(mapSummary(response.body))
+              : throwError(() => new Error('empty summary payload'));
+          }
+
+          if (attempt >= SUMMARY_POLL_ATTEMPTS) {
+            return throwError(
+              () => new Error(`summary generation still pending after ${attempt} polls`),
+            );
+          }
+
+          return timer(retryAfterMs(response.headers.get('Retry-After'))).pipe(
+            switchMap(() => this.poll(movieId, attempt + 1)),
+          );
+        }),
+      );
+  }
+}
+
+/** `Retry-After` is seconds in this API; clamp against junk and hot loops. */
+function retryAfterMs(header: string | null): number {
+  const seconds = header === null ? Number.NaN : Number(header);
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    return SUMMARY_DEFAULT_RETRY_AFTER_MS;
+  }
+  return Math.min(Math.max(seconds * 1000, MIN_RETRY_AFTER_MS), MAX_RETRY_AFTER_MS);
 }
 
 // The wire shape is owned here even though the backend already sends

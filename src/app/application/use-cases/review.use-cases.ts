@@ -21,9 +21,10 @@ export class GetReviewSummary {
 
   /**
    * Silent degradation (product rule): the AI block is optional. Any
-   * failure — 503/502, timeout, or a production where the backend is not
-   * deployed yet — becomes null and the block simply does not render.
-   * Never a toast: it is not a user error.
+   * failure — 503/502, timeout, an exhausted polling budget while the
+   * backend generated asynchronously, or a production where the backend
+   * is not deployed yet — becomes null and the block simply does not
+   * render. Never a toast: it is not a user error.
    */
   execute(movieId: number): Observable<ReviewSummary | null> {
     return this.repository.getSummary(movieId).pipe(catchError(() => of(null)));

@@ -60,12 +60,18 @@ export function createAiProxy(options: AiProxyOptions = {}): AiProxyHandler {
         signal: controller.signal,
       });
 
+      const retryAfter = upstream.headers.get('retry-after');
+
       return {
         status: upstream.status,
         headers: {
           'content-type': upstream.headers.get('content-type') ?? 'application/json; charset=utf-8',
           // Summaries mutate (regenerations); never cache them at the edge.
           'cache-control': 'no-store',
+          // Async generation: the 202 cadence is the backend's decision —
+          // dropping this header would silently pin every client to its
+          // local default.
+          ...(retryAfter ? { 'retry-after': retryAfter } : {}),
         },
         body: await upstream.text(),
       };

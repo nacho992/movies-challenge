@@ -322,6 +322,46 @@ test('comments tab shows the AI summary and the reviews behind it', async ({ pag
   await expect(page.getByText('Me pareció irregular pero memorable.')).toBeVisible();
 });
 
+test('the summary block arrives after the backend finishes an async generation', async ({
+  page,
+}) => {
+  await mockTmdb(page);
+  let calls = 0;
+  await page.route('**/api/ai/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path !== '/api/ai/movies/438631/summary') {
+      return route.fulfill({ status: 503, json: { detail: 'unavailable' } });
+    }
+    calls += 1;
+    // Two pending polls, then the persisted summary: the 202 + polling
+    // contract of fase 2 etapa 2.
+    if (calls < 3) {
+      return route.fulfill({
+        status: 202,
+        headers: { 'Retry-After': '1' },
+        json: { detail: 'summary_generation_in_progress' },
+      });
+    }
+    return route.fulfill({
+      json: {
+        movieId: 438631,
+        content: 'La audiencia elogia su propuesta visual.',
+        version: 1,
+        generatedAt: '2026-12-10T13:00:00Z',
+        reviewCount: 2,
+        model: 'gemini-3.5-flash-lite',
+      },
+    });
+  });
+
+  await page.goto('/movies-details/438631');
+  await page.getByRole('tab', { name: 'Comentarios' }).click();
+
+  await expect(page.getByText('Resumen generado con IA')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('La audiencia elogia su propuesta visual.')).toBeVisible();
+  expect(calls).toBe(3);
+});
+
 test('tv details never call the ai backend', async ({ page }) => {
   await mockTmdb(page);
   let aiCalls = 0;
