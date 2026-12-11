@@ -120,6 +120,12 @@
 .details__trailers {
   display: grid;
   gap: var(--space-2);
+
+  /* Grid items default to min-width: auto, so a non-wrapping trailer name
+     would stretch the column past the container instead of ellipsizing. */
+  li {
+    min-width: 0;
+  }
 }
 
 .details__trailer {
