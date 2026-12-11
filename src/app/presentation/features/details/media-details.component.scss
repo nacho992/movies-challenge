@@ -154,6 +154,13 @@
   font-size: 0.7rem;
 }
 
+/* Trailer names run long ("Official Trailer — subtítulos... 4K"); keep the
+   pill row single-line and ellipsize, with the full name on hover (title). */
+.details__trailer-name {
+  @include truncate;
+  min-width: 0;
+}
+
 .details__reviews-loading {
   display: grid;
   gap: var(--space-3);

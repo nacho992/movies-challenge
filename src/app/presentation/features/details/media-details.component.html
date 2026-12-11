@@ -73,9 +73,14 @@
               <ul class="details__trailers">
                 @for (video of youtubeVideos(); track video.id) {
                   <li>
-                    <button type="button" class="details__trailer" (click)="openTrailer(video)">
+                    <button
+                      type="button"
+                      class="details__trailer"
+                      (click)="openTrailer(video)"
+                      [title]="video.name"
+                    >
                       <span class="details__play" aria-hidden="true">▶</span>
-                      {{ video.name }}
+                      <span class="details__trailer-name">{{ video.name }}</span>
                     </button>
                   </li>
                 }
