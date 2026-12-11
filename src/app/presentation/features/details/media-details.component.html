@@ -69,13 +69,7 @@
           </ng-template>
 
           <ng-template appTab="trailers" label="Tráilers">
-            @if (videosLoading()) {
-              <div class="details__trailers" aria-hidden="true">
-                @for (item of trailerSkeletons; track item) {
-                  <div class="skeleton details__trailer-skeleton"></div>
-                }
-              </div>
-            } @else if (youtubeVideos().length) {
+            @if (youtubeVideos().length) {
               <ul class="details__trailers">
                 @for (video of youtubeVideos(); track video.id) {
                   <li>
@@ -92,15 +86,7 @@
           </ng-template>
 
           <ng-template appTab="cast" label="Elenco">
-            @if (castLoading()) {
-              <app-horizontal-scroller [showNav]="false">
-                @for (item of castSkeletons; track item) {
-                  <div class="cast-row__item">
-                    <div class="skeleton skeleton--card"></div>
-                  </div>
-                }
-              </app-horizontal-scroller>
-            } @else if (cast().length) {
+            @if (cast().length) {
               <app-horizontal-scroller>
                 @for (member of cast(); track member.id) {
                   <div class="cast-row__item">

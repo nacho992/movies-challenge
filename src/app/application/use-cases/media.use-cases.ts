@@ -25,15 +25,6 @@ export class GetMediaDetails {
 }
 
 @Injectable({ providedIn: 'root' })
-export class GetCredits {
-  private readonly repository = inject(MediaRepository);
-
-  execute(type: MediaType, id: number) {
-    return this.repository.getCredits(type, id);
-  }
-}
-
-@Injectable({ providedIn: 'root' })
 export class GetVideos {
   private readonly repository = inject(MediaRepository);
 

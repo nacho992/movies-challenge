@@ -12,11 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
-import {
-  GetCredits,
-  GetMediaDetails,
-  GetVideos,
-} from '../../../application/use-cases/media.use-cases';
+import { GetMediaDetails } from '../../../application/use-cases/media.use-cases';
 import { GetMovieReviews, GetReviewSummary } from '../../../application/use-cases/review.use-cases';
 import type {
   CastMember,
@@ -44,8 +40,6 @@ import { MediaDetailsViewComponent } from './media-details.component';
 })
 export class DetailsPage {
   private readonly getMediaDetails = inject(GetMediaDetails);
-  private readonly getCredits = inject(GetCredits);
-  private readonly getVideos = inject(GetVideos);
   private readonly getMovieReviews = inject(GetMovieReviews);
   private readonly getReviewSummary = inject(GetReviewSummary);
   private readonly toast = inject(ToastService);
@@ -64,27 +58,14 @@ export class DetailsPage {
     stream: ({ params }) => this.getMediaDetails.execute(params.type, params.id),
   });
 
-  readonly credits = rxResource({
-    params: () => this.reference(),
-    stream: ({ params }) => this.getCredits.execute(params.type, params.id),
-  });
-
-  readonly videos = rxResource({
-    params: () => this.reference(),
-    stream: ({ params }) => this.getVideos.execute(params.type, params.id),
-  });
-
   readonly media = computed<MediaDetails | null>(() =>
     this.details.hasValue() ? this.details.value()! : null,
   );
 
-  readonly cast = computed<readonly CastMember[]>(() =>
-    this.credits.hasValue() ? this.credits.value()! : [],
-  );
+  /** Cast and trailers arrive inside the details response (append_to_response). */
+  readonly cast = computed<readonly CastMember[]>(() => this.media()?.cast ?? []);
 
-  readonly trailerVideos = computed<readonly Video[]>(() =>
-    this.videos.hasValue() ? this.videos.value()! : [],
-  );
+  readonly trailerVideos = computed<readonly Video[]>(() => this.media()?.videos ?? []);
 
   /** Paginated reviews feed — same util as the grids, reset on route change. */
   readonly reviewsFeed = new PagedFeed<MediaReview>(

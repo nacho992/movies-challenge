@@ -18,7 +18,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 import { InfiniteScrollDirective } from '../../shared/ui/infinite-scroll/infinite-scroll.directive';
 import { MediaCardComponent } from '../../shared/ui/media-card/media-card.component';
 import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
-import { hasArtwork } from '../../shared/util/has-artwork';
+import { isBrowsable } from '../../shared/util/media-quality';
 import { PagedFeed } from '../../shared/util/paged-feed';
 
 const TITLES: Record<string, string> = {
@@ -48,7 +48,7 @@ export class MoviesGridPage {
   readonly category = input.required<string>();
 
   readonly feed = new PagedFeed<MediaSummary>((page) => this.load(page), inject(DestroyRef), {
-    filter: hasArtwork,
+    filter: isBrowsable,
     key: (item) => `${item.type}:${item.id}`,
   });
 

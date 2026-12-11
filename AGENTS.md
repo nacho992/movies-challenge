@@ -66,6 +66,13 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
   component-specific SCSS lives next to its component. The visual language, glass levels and
   motion rules live in `docs/design.md`; extend `_tokens.scss` instead of adding raw hex values.
 - Dumb/presentational UI goes in `presentation/shared`; pages in `presentation/features`.
+- Catalog quality: home rows and the movie/TV grids hide titles without a synopsis
+  (`hasSynopsis` / `isBrowsable` in `presentation/shared/util/media-quality.ts`). The
+  overview ships with every list response, so the rule costs no extra request. Search and
+  a person's filmography stay unfiltered on purpose.
+- The TMDB details response appends `images,credits,videos`: one round-trip fills the poster
+  deck, the Elenco and the Tráilers tab. Do not add separate `/credits` or `/videos` calls
+  for the details page.
 
 ## TMDB proxy — security boundary
 

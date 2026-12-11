@@ -41,6 +41,10 @@ export interface MediaDetails {
   backdropPath: string | null;
   /** Hero backdrop first, then the best-rated stills. Empty when unavailable. */
   images: readonly MediaImage[];
+  /** Leading cast with a portrait; empty when TMDB has none. */
+  cast: readonly CastMember[];
+  /** Trailers and clips, Spanish first. */
+  videos: readonly Video[];
   voteAverage: number;
   voteCount: number;
   genres: readonly Genre[];

@@ -1,9 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, of, switchMap, type Observable } from 'rxjs';
+import { catchError, map, of, shareReplay, switchMap, throwError, type Observable } from 'rxjs';
 
 import type {
-  CastMember,
   MediaDetails,
   MediaSummary,
   MediaType,
@@ -20,7 +19,6 @@ import { TvRepository } from '../../domain/ports/tv.repository';
 import { DEFAULT_LANGUAGE, TMDB_API_BASE } from './tmdb.constants';
 import type {
   TmdbCombinedCreditsDto,
-  TmdbCreditsDto,
   TmdbMixedDto,
   TmdbMovieDetailsDto,
   TmdbMovieDto,
@@ -33,7 +31,6 @@ import type {
 } from './tmdb.dto';
 import {
   dedupePersonCredits,
-  mapCast,
   mapMixed,
   mapMovie,
   mapMovieDetails,
@@ -49,20 +46,38 @@ import {
 type QueryParams = Record<string, string | number | boolean>;
 
 /**
- * Details carry their stills inline, so opening the poster deck never waits
- * for a second round-trip. `null` in the language list keeps textless art.
+ * Details carry their stills, cast and trailers inline: one round-trip fills
+ * the poster deck, the Elenco tab and the Tráilers tab. `null` in either
+ * language list keeps textless art and silent clips.
  */
 const DETAILS_PARAMS: QueryParams = {
   language: DEFAULT_LANGUAGE,
-  append_to_response: 'images',
+  append_to_response: 'images,credits,videos',
   include_image_language: 'es,en,null',
+  include_video_language: 'es,en,null',
 };
+
+/** Catalog data barely moves: 5 minutes keeps navigation instant without stale shelves. */
+const CACHE_TTL_MS = 5 * 60_000;
+
+/** Enough for a few pages of a session; the oldest request is evicted first. */
+const CACHE_MAX_ENTRIES = 40;
 
 @Injectable({ providedIn: 'root' })
 export class TmdbHttpRepository
   implements MovieRepository, TvRepository, SearchRepository, MediaRepository, PersonRepository
 {
   private readonly http = inject(HttpClient);
+
+  /**
+   * The home asks for the same list from two sections (e.g. "En cine" and
+   * "Últimos avances"), and a route revisit re-asks for details. Sharing the
+   * in-flight response keeps that to one request without a global store.
+   */
+  private readonly requests = new Map<
+    string,
+    { expiresAt: number; response$: Observable<unknown> }
+  >();
 
   getNowPlaying(): Observable<Paged<MediaSummary>> {
     return this.get<TmdbPagedResponse<TmdbMovieDto>>('movie/now_playing', {
@@ -137,14 +152,6 @@ export class TmdbHttpRepository
     }).pipe(map((response) => mapPaged(response, mapMixed)));
   }
 
-  getCredits(type: MediaType, id: number): Observable<readonly CastMember[]> {
-    return this.get<TmdbCreditsDto>(`${type}/${id}/credits`, {
-      language: DEFAULT_LANGUAGE,
-    }).pipe(
-      map((response) => (response.cast ?? []).filter((member) => member.profile_path).map(mapCast)),
-    );
-  }
-
   getVideos(
     type: MediaType,
     id: number,
@@ -195,8 +202,36 @@ export class TmdbHttpRepository
   }
 
   private get<T>(path: string, params: QueryParams = {}): Observable<T> {
-    return this.http.get<T>(`${TMDB_API_BASE}/${path}`, {
-      params: new HttpParams({ fromObject: params }),
-    });
+    const httpParams = new HttpParams({ fromObject: params });
+    const key = `${path}?${httpParams.toString()}`;
+    const cached = this.requests.get(key);
+
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.response$ as Observable<T>;
+    }
+
+    const response$ = this.http.get<T>(`${TMDB_API_BASE}/${path}`, { params: httpParams }).pipe(
+      // A failed request must not poison the shelf until the TTL expires.
+      catchError((error: unknown) => {
+        this.requests.delete(key);
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+
+    this.remember(key, response$);
+    return response$;
+  }
+
+  private remember(key: string, response$: Observable<unknown>): void {
+    if (this.requests.size >= CACHE_MAX_ENTRIES) {
+      const oldest = this.requests.keys().next().value;
+
+      if (oldest !== undefined) {
+        this.requests.delete(oldest);
+      }
+    }
+
+    this.requests.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, response$ });
   }
 }

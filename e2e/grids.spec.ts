@@ -11,7 +11,7 @@ const moviePopular = {
   id: 1,
   title: 'Peli Popular',
   original_title: 'Peli Popular',
-  overview: '',
+  overview: 'Sinopsis de prueba.',
   poster_path: '/movie-popular.jpg',
   backdrop_path: null,
   release_date: '2020-01-01',
@@ -28,7 +28,7 @@ const tvPopular = {
   id: 3,
   name: 'Serie Popular',
   original_name: 'Serie Popular',
-  overview: '',
+  overview: 'Sinopsis de prueba.',
   poster_path: '/tv-popular.jpg',
   backdrop_path: null,
   first_air_date: '2020-01-01',
@@ -81,6 +81,28 @@ test('movie and tv list routes use their own endpoints', async ({ page }) => {
 
   await page.goto('/tv-series/airing-today');
   await expect(page.getByRole('link', { name: 'Serie Airing' })).toBeVisible();
+});
+
+test('grids drop titles without a synopsis', async ({ page }) => {
+  await page.route('**/api/tmdb/**', (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+
+    if (path === 'movie/popular') {
+      return route.fulfill({
+        json: paged([
+          moviePopular,
+          { ...moviePopular, id: 9, title: 'Peli Sin Sinopsis', overview: '' },
+        ]),
+      });
+    }
+
+    return route.fulfill({ json: paged([]) });
+  });
+
+  await page.goto('/movies/popular');
+
+  await expect(page.getByRole('link', { name: 'Peli Popular' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Peli Sin Sinopsis' })).toHaveCount(0);
 });
 
 test('nav popover links load the right movie and tv lists', async ({ page }) => {

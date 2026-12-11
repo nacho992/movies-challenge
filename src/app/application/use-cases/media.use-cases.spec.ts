@@ -26,6 +26,8 @@ function details(id: number, type: 'movie' | 'tv'): MediaDetails {
     status: null,
     tagline: null,
     images: [],
+    cast: [],
+    videos: [],
   };
 }
 

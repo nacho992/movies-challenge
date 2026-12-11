@@ -12,6 +12,7 @@ import type { MediaReview } from '../../domain/models/review.model';
 import type {
   TmdbCastDto,
   TmdbCombinedCreditDto,
+  TmdbCreditsDto,
   TmdbGenreDto,
   TmdbImageSetDto,
   TmdbMixedDto,
@@ -23,6 +24,7 @@ import type {
   TmdbTvDetailsDto,
   TmdbTvDto,
   TmdbVideoDto,
+  TmdbVideosDto,
 } from './tmdb.dto';
 
 function stringOrNull(value: string | null | undefined): string | null {
@@ -155,6 +157,21 @@ export function mapPaged<TDto, TModel>(
   };
 }
 
+/**
+ * Details append `credits`, so the Elenco tab no longer needs its own call.
+ * Members without a portrait are dropped: the tab renders profile photos.
+ */
+export function mapCredits(credits: TmdbCreditsDto | undefined): readonly CastMember[] {
+  return (credits?.cast ?? []).filter((member) => member.profile_path).map(mapCast);
+}
+
+/** Spanish trailers win; English and silent clips are the fallback. */
+export function mapVideos(videos: TmdbVideosDto | undefined): readonly Video[] {
+  const all = (videos?.results ?? []).map(mapVideo);
+  const spanish = all.filter((video) => video.language === 'es');
+  return spanish.length > 0 ? spanish : all;
+}
+
 export function mapMovieDetails(dto: TmdbMovieDetailsDto): MediaDetails {
   return {
     id: dto.id,
@@ -164,6 +181,8 @@ export function mapMovieDetails(dto: TmdbMovieDetailsDto): MediaDetails {
     posterPath: stringOrNull(dto.poster_path),
     backdropPath: stringOrNull(dto.backdrop_path),
     images: mapImages(stringOrNull(dto.backdrop_path), dto.images),
+    cast: mapCredits(dto.credits),
+    videos: mapVideos(dto.videos),
     voteAverage: numberOr(dto.vote_average, 0),
     voteCount: numberOr(dto.vote_count, 0),
     genres: mapGenres(dto.genres),
@@ -186,6 +205,8 @@ export function mapTvDetails(dto: TmdbTvDetailsDto): MediaDetails {
     posterPath: stringOrNull(dto.poster_path),
     backdropPath: stringOrNull(dto.backdrop_path),
     images: mapImages(stringOrNull(dto.backdrop_path), dto.images),
+    cast: mapCredits(dto.credits),
+    videos: mapVideos(dto.videos),
     voteAverage: numberOr(dto.vote_average, 0),
     voteCount: numberOr(dto.vote_count, 0),
     genres: mapGenres(dto.genres),

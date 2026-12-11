@@ -73,7 +73,7 @@ export function createTmdbProxy(
         status: upstream.status,
         headers: {
           'content-type': upstream.headers.get('content-type') ?? 'application/json; charset=utf-8',
-          'cache-control': upstream.ok ? 'public, max-age=300' : 'no-store',
+          'cache-control': upstream.ok ? successCacheControl(path) : 'no-store',
         },
         body: await upstream.text(),
       };
@@ -83,6 +83,16 @@ export function createTmdbProxy(
       clearTimeout(timer);
     }
   };
+}
+
+/**
+ * Details are heavy and stable; lists move faster. Both windows are short
+ * enough that the catalog still feels current.
+ */
+function successCacheControl(path: string): string {
+  return /^(movie|tv)\/\d+$/.test(path)
+    ? 'public, max-age=3600, stale-while-revalidate=86400'
+    : 'public, max-age=300, stale-while-revalidate=3600';
 }
 
 /** Accepts `/api/tmdb/movie/1`, `/movie/1` or `movie/1`. Rejects anything exotic. */

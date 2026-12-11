@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dedupePersonCredits,
   mapCast,
+  mapCredits,
   mapImages,
   mapMixed,
   mapMovie,
@@ -14,6 +15,7 @@ import {
   mapTv,
   mapTvDetails,
   mapVideo,
+  mapVideos,
 } from './tmdb.mapper';
 import type {
   TmdbCastDto,
@@ -27,6 +29,7 @@ import type {
   TmdbTvDetailsDto,
   TmdbTvDto,
   TmdbVideoDto,
+  TmdbVideosDto,
 } from './tmdb.dto';
 
 const movie: TmdbMovieDto = {
@@ -111,14 +114,68 @@ describe('tmdb mapper', () => {
       tagline: 'Beyond fear.',
       release_date: '2021-10-22',
       genres: [{ id: 878, name: 'Science Fiction' }],
+      credits: {
+        cast: [
+          { id: 1, name: 'Zendaya', character: 'Chani', profile_path: '/z.jpg', order: 0 },
+          { id: 2, name: 'Extra', character: 'Aldeano', profile_path: null, order: 1 },
+        ],
+      },
+      videos: {
+        results: [
+          {
+            id: 'en',
+            key: 'en-key',
+            name: 'Trailer',
+            site: 'YouTube',
+            type: 'Trailer',
+            official: true,
+            iso_639_1: 'en',
+          },
+          {
+            id: 'es',
+            key: 'es-key',
+            name: 'Tráiler oficial',
+            site: 'YouTube',
+            type: 'Trailer',
+            official: true,
+            iso_639_1: 'es',
+          },
+        ],
+      },
     };
 
-    expect(mapMovieDetails(dto)).toMatchObject({
+    const details = mapMovieDetails(dto);
+
+    expect(details).toMatchObject({
       type: 'movie',
       runtimeMinutes: 155,
       seasons: null,
       genres: [{ id: 878, name: 'Science Fiction' }],
     });
+    // Portraits only: the Elenco tab renders profile photos.
+    expect(details.cast).toHaveLength(1);
+    expect(details.cast[0]).toMatchObject({ name: 'Zendaya' });
+    // Spanish wins when it exists.
+    expect(details.videos.map((video) => video.language)).toEqual(['es']);
+  });
+
+  it('keeps English videos when there is no Spanish trailer', () => {
+    const videos: TmdbVideosDto = {
+      results: [
+        {
+          id: 'en',
+          key: 'en-key',
+          name: 'Trailer',
+          site: 'YouTube',
+          type: 'Trailer',
+          official: true,
+          iso_639_1: 'en',
+        },
+      ],
+    };
+
+    expect(mapVideos(videos).map((video) => video.language)).toEqual(['en']);
+    expect(mapCredits(undefined)).toEqual([]);
   });
 
   it('maps tv details including seasons', () => {

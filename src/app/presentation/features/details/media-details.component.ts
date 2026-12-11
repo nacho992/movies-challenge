@@ -51,8 +51,6 @@ export class MediaDetailsViewComponent {
   readonly details = input.required<MediaDetails>();
   readonly cast = input<readonly CastMember[]>([]);
   readonly videos = input<readonly Video[]>([]);
-  readonly castLoading = input(false);
-  readonly videosLoading = input(false);
 
   readonly summary = input<ReviewSummary | null>(null);
   readonly summaryEmpty = input(false);
@@ -66,8 +64,6 @@ export class MediaDetailsViewComponent {
   /** Activated tab — a model so DetailsPage can defer work until it opens. */
   readonly tab = model('synopsis');
 
-  protected readonly castSkeletons = [0, 1, 2, 3, 4, 5];
-  protected readonly trailerSkeletons = [0, 1, 2];
   protected readonly reviewSkeletons = [0, 1, 2];
 
   private readonly dialog = inject(Dialog);

@@ -91,6 +91,8 @@ export interface TmdbMovieDetailsDto {
   release_date: string | null;
   genres: TmdbGenreDto[];
   images?: TmdbImageSetDto;
+  credits?: TmdbCreditsDto;
+  videos?: TmdbVideosDto;
 }
 
 export interface TmdbTvDetailsDto {
@@ -109,6 +111,8 @@ export interface TmdbTvDetailsDto {
   last_air_date: string | null;
   genres: TmdbGenreDto[];
   images?: TmdbImageSetDto;
+  credits?: TmdbCreditsDto;
+  videos?: TmdbVideosDto;
 }
 
 export interface TmdbCastDto {

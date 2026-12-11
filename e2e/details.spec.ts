@@ -15,6 +15,26 @@ const movieSummary = {
   adult: false,
 };
 
+const castFixture = Array.from({ length: 12 }, (_, index) => ({
+  id: index + 1,
+  name: `Actor ${index + 1}`,
+  character: `Personaje ${index + 1}`,
+  profile_path: `/profile-${index + 1}.jpg`,
+  order: index,
+}));
+
+const videosFixture = [
+  {
+    id: 'v1',
+    key: 'abc123',
+    name: 'Trailer oficial',
+    site: 'YouTube',
+    type: 'Trailer',
+    official: true,
+    iso_639_1: 'es',
+  },
+];
+
 const movieDetails = {
   id: 438631,
   title: 'Dune',
@@ -59,6 +79,9 @@ const movieDetails = {
       },
     ],
   },
+  // Details append their credits and trailers: no extra endpoint is called.
+  credits: { cast: castFixture },
+  videos: { results: videosFixture },
 };
 
 const tvDetails = {
@@ -88,38 +111,6 @@ const paged = (results: unknown[]) => ({
 async function mockTmdb(page: Page): Promise<void> {
   await page.route('**/api/tmdb/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
-
-    if (path.startsWith('movie/438631/videos')) {
-      return route.fulfill({
-        json: {
-          results: [
-            {
-              id: 'v1',
-              key: 'abc123',
-              name: 'Trailer oficial',
-              site: 'YouTube',
-              type: 'Trailer',
-              official: true,
-              iso_639_1: 'es',
-            },
-          ],
-        },
-      });
-    }
-
-    if (path.startsWith('movie/438631/credits')) {
-      return route.fulfill({
-        json: {
-          cast: Array.from({ length: 12 }, (_, index) => ({
-            id: index + 1,
-            name: `Actor ${index + 1}`,
-            character: `Personaje ${index + 1}`,
-            profile_path: `/profile-${index + 1}.jpg`,
-            order: index,
-          })),
-        },
-      });
-    }
 
     if (path === 'person/1/combined_credits') {
       return route.fulfill({
@@ -165,14 +156,6 @@ async function mockTmdb(page: Page): Promise<void> {
           known_for_department: 'Acting',
         },
       });
-    }
-
-    if (path.startsWith('tv/84773/videos')) {
-      return route.fulfill({ json: { results: [] } });
-    }
-
-    if (path.startsWith('tv/84773/credits')) {
-      return route.fulfill({ json: { cast: [] } });
     }
 
     if (path === 'tv/84773') {

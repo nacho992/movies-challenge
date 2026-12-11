@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { TmdbHttpRepository } from './tmdb-http.repository';
 
@@ -10,6 +10,21 @@ const pagedResponse = {
   total_pages: 1,
   total_results: 0,
   results: [],
+};
+
+const movieDetails = {
+  id: 438631,
+  title: 'Dune',
+  overview: 'Spice.',
+  poster_path: null,
+  backdrop_path: null,
+  vote_average: 8,
+  vote_count: 1000,
+  runtime: 155,
+  status: 'Released',
+  tagline: null,
+  release_date: '2021-10-22',
+  genres: [],
 };
 
 describe('TmdbHttpRepository endpoints', () => {
@@ -98,6 +113,32 @@ describe('TmdbHttpRepository endpoints', () => {
         release_date: null,
         genres: [],
       });
+  });
+
+  it('asks details for stills, cast and trailers in a single request', () => {
+    repository.getDetails(438631).subscribe();
+
+    http
+      .expectOne((request) => {
+        expect(request.url.endsWith('/api/tmdb/movie/438631')).toBe(true);
+        expect(request.params.get('append_to_response')).toBe('images,credits,videos');
+        expect(request.params.get('include_video_language')).toBe('es,en,null');
+        return true;
+      })
+      .flush({ ...movieDetails });
+  });
+
+  it('reuses an identical request inside the freshness window', () => {
+    repository.getPopular(1).subscribe();
+    repository.getPopular(1).subscribe();
+
+    // The second subscriber joins the first request instead of asking again.
+    http
+      .expectOne(
+        (request) =>
+          request.url.endsWith('/api/tmdb/movie/popular') && request.params.get('page') === '1',
+      )
+      .flush(pagedResponse);
   });
 
   it('fetches reviews through the tmdb proxy without a language filter', () => {
