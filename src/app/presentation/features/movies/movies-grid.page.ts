@@ -9,15 +9,13 @@ import {
   untracked,
 } from '@angular/core';
 
-import { GetPopularMovies } from '../../../application/use-cases/movie.use-cases';
-import { GetTopRatedMovies } from '../../../application/use-cases/movie.use-cases';
-import { GetUpcomingMovies } from '../../../application/use-cases/movie.use-cases';
+import {
+  GetPopularMovies,
+  GetTopRatedMovies,
+  GetUpcomingMovies,
+} from '../../../application/use-cases/movie.use-cases';
 import type { MediaSummary } from '../../../domain/models/media.model';
-import { BackToTopComponent } from '../../shared/ui/back-to-top/back-to-top.component';
-import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
-import { InfiniteScrollDirective } from '../../shared/ui/infinite-scroll/infinite-scroll.directive';
-import { MediaCardComponent } from '../../shared/ui/media-card/media-card.component';
-import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
+import { CatalogGridComponent } from '../../shared/ui/catalog-grid/catalog-grid.component';
 import { isBrowsable } from '../../shared/util/media-quality';
 import { PagedFeed } from '../../shared/util/paged-feed';
 
@@ -30,13 +28,7 @@ const TITLES: Record<string, string> = {
 @Component({
   selector: 'app-movies-grid-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MediaCardComponent,
-    InfiniteScrollDirective,
-    BackToTopComponent,
-    EmptyStateComponent,
-    SkeletonComponent,
-  ],
+  imports: [CatalogGridComponent],
   templateUrl: './movies-grid.page.html',
   styleUrl: './movies-grid.page.scss',
 })
