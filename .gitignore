@@ -66,3 +66,7 @@ Thumbs.db
 /.codegraph/
 # Working plans (local only, never for the repo)
 /.docs/plans/
+# ODD feature documents (local agent planning, never for the repo)
+/odd/
+# Local HTTPS dev certificates (mkcert)
+/certs/

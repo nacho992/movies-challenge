@@ -7,12 +7,16 @@ export default defineConfig({
   fullyParallel: true,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:4200',
+    baseURL: 'https://localhost:4200',
+    ignoreHTTPSErrors: true,
     trace: 'on-first-retry',
   },
   webServer: {
     command: 'npm start',
-    url: 'http://localhost:4200',
+    url: 'https://localhost:4200',
+    // The dev server's mkcert certificate is trusted by the browser but not
+    // by Node's bundled CA store, which runs this readiness probe.
+    ignoreHTTPSErrors: true,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     env: {

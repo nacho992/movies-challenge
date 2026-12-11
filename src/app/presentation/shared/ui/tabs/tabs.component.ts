@@ -11,6 +11,9 @@ import {
 
 import { TabItemDirective } from './tab-item.directive';
 
+/** Running instance counter: keeps generated tab/panel ids unique per instance. */
+let nextTabsInstance = 0;
+
 @Component({
   selector: 'app-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,9 +26,9 @@ import { TabItemDirective } from './tab-item.directive';
             type="button"
             role="tab"
             class="tabs__tab"
-            [id]="'tab-' + tab.id()"
+            [id]="tabId(tab.id())"
             [attr.aria-selected]="tab.id() === active()"
-            [attr.aria-controls]="'panel-' + tab.id()"
+            [attr.aria-controls]="panelId(tab.id())"
             [attr.tabindex]="tab.id() === active() ? 0 : -1"
             (click)="select(tab.id())"
             (keydown)="onKeydown($event)"
@@ -39,8 +42,9 @@ import { TabItemDirective } from './tab-item.directive';
         <div
           class="tabs__panel"
           role="tabpanel"
-          [id]="'panel-' + active()"
-          [attr.aria-labelledby]="'tab-' + active()"
+          [id]="panelId(active())"
+          [attr.aria-labelledby]="tabId(active())"
+          tabindex="0"
         >
           <ng-container [ngTemplateOutlet]="template" />
         </div>
@@ -62,9 +66,20 @@ export class TabsComponent {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Instance-unique prefix so two instances with the same tab ids never collide. */
+  private readonly instanceId = `tabs-${++nextTabsInstance}`;
+
   protected readonly activeTemplate = computed(
     () => this.tabs().find((tab) => tab.id() === this.active())?.template,
   );
+
+  protected tabId(id: string): string {
+    return `${this.instanceId}-tab-${id}`;
+  }
+
+  protected panelId(id: string): string {
+    return `${this.instanceId}-panel-${id}`;
+  }
 
   protected select(id: string): void {
     this.active.set(id);
@@ -102,6 +117,6 @@ export class TabsComponent {
     event.preventDefault();
     const id = tabs[next].id();
     this.select(id);
-    this.host.nativeElement.querySelector<HTMLElement>(`#tab-${id}`)?.focus();
+    this.host.nativeElement.querySelector<HTMLElement>(`#${this.tabId(id)}`)?.focus();
   }
 }

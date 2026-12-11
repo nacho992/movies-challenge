@@ -118,12 +118,15 @@
     rgb(var(--color-bg-rgb) / 0) 100%
   );
   /* Feather every edge so the pad never reads as a rectangle. */
-  mask-image:
-    linear-gradient(180deg, transparent 0%, #000 20%, #000 90%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 12%, #000 100%);
-  -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, #000 20%, #000 90%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 0%, #000 100%);
+  @include fade-mask(
+    $in: 0%,
+    $opaque-start: 20%,
+    $opaque-end: 90%,
+    $out: 100%,
+    $cross-direction: 90deg,
+    $cross-opaque-start: 12%,
+    $webkit-cross-opaque-start: 0%
+  );
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
 }
@@ -259,8 +262,7 @@
     object-fit: cover;
     object-position: center;
     /* Melt the still's bottom edge into the ambient copy below it. */
-    mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+    @include fade-mask($opaque-start: 80%, $out: 100%);
   }
 
   .hero__controls {

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   input,
@@ -54,6 +55,9 @@ export class SearchResultsPage {
       untracked(() => this.feed.reset());
     });
   }
+
+  /** TMDB total_results when known; the loaded count while the first page is missing it. */
+  readonly totalResults = computed(() => this.feed.totalResults() || this.feed.items().length);
 
   goBack(): void {
     this.location.back();

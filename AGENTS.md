@@ -7,14 +7,14 @@ is the short version every session loads. Keep both in sync when the architectur
 
 ## Commands
 
-| Task                                           | Command                                                    |
-| ---------------------------------------------- | ---------------------------------------------------------- |
-| Dev server (TMDB proxy included)               | `npm start` → `http://localhost:4200`                      |
-| Production build (PWA service worker)          | `npm run build` → `dist/movies-challenge/browser`          |
-| Unit tests (Vitest, official Angular runner)   | `npm test`                                                 |
-| Lint (ESLint + angular-eslint, with templates) | `npm run lint`                                             |
-| E2E smoke tests (Playwright, Chromium)         | `npx playwright install chromium` once, `npm run e2e`      |
-| Format                                         | `npm run format` (write) · `npm run format:check` (verify) |
+| Task                                           | Command                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| Dev server (TMDB proxy included)               | `npm start` → `https://localhost:4200` (mkcert cert in `certs/`) |
+| Production build (PWA service worker)          | `npm run build` → `dist/movies-challenge/browser`                |
+| Unit tests (Vitest, official Angular runner)   | `npm test`                                                       |
+| Lint (ESLint + angular-eslint, with templates) | `npm run lint`                                                   |
+| E2E smoke tests (Playwright, Chromium)         | `npx playwright install chromium` once, `npm run e2e`            |
+| Format                                         | `npm run format` (write) · `npm run format:check` (verify)       |
 
 - Node 24 (`.nvmrc`).
 - Playwright starts the dev server itself (`webServer.command: npm start`) and reuses an

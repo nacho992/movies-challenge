@@ -21,6 +21,13 @@
   box-shadow: var(--shadow-lg);
 }
 
+.person-header__photo--empty {
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+  color: var(--color-text-dim);
+}
+
 .person-header__eyebrow {
   margin-bottom: var(--space-2);
   font-size: var(--font-size-xs);
@@ -55,6 +62,16 @@
   margin-top: var(--space-4);
   max-width: 68ch;
   color: var(--color-text-muted);
+}
+
+.person-header__bio--expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.person-header__bio-toggle {
+  margin-top: var(--space-2);
 }
 
 .person-filmography {

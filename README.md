@@ -52,7 +52,7 @@ Requirements: **Node 24** (see `.nvmrc`) and npm.
 ```bash
 npm install
 cp .env.example .env    # set TMDB_API_KEY (v3 key) or TMDB_TOKEN (v4 bearer token)
-npm start               # http://localhost:4200
+npm start               # https://localhost:4200 (mkcert)
 ```
 
 `proxy.conf.cjs` loads `.env` automatically. The dev server proxies `/api/tmdb/*` to TMDB, adding

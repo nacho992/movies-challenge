@@ -1,0 +1,44 @@
+<section class="container page">
+  <div class="page__head">
+    <h1>{{ title() }}</h1>
+    @if (feed().items().length) {
+      <p class="text-muted">{{ feed().items().length }} títulos cargados</p>
+    }
+  </div>
+
+  @if (feed().items().length) {
+    <div class="grid">
+      @for (item of feed().items(); track item.type + ':' + item.id) {
+        <app-media-card [media]="item" />
+      }
+      @if (feed().loading()) {
+        <app-skeleton [count]="8" />
+      }
+    </div>
+
+    @if (!feed().done() && !feed().error()) {
+      <div class="sentinel" appInfiniteScroll (scrolled)="feed().loadNext()"></div>
+    }
+  }
+
+  @if (feed().loading() && !feed().items().length) {
+    <div class="skeleton-grid">
+      <app-skeleton [count]="12" />
+    </div>
+  }
+
+  @if (feed().error(); as error) {
+    <app-empty-state
+      title="No pudimos cargar la lista"
+      [message]="error"
+      actionLabel="Reintentar"
+      (action)="feed().loadNext()"
+    />
+  }
+
+  @if (feed().done() && !feed().items().length && !feed().loading() && !feed().error()) {
+    <app-empty-state title="Sin resultados" message="No hay contenido para esta categoría." />
+  }
+</section>
+
+<app-back-to-top />

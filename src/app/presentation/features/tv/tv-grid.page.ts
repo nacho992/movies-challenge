@@ -15,11 +15,7 @@ import {
   GetTopRatedTv,
 } from '../../../application/use-cases/tv.use-cases';
 import type { MediaSummary } from '../../../domain/models/media.model';
-import { BackToTopComponent } from '../../shared/ui/back-to-top/back-to-top.component';
-import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
-import { InfiniteScrollDirective } from '../../shared/ui/infinite-scroll/infinite-scroll.directive';
-import { MediaCardComponent } from '../../shared/ui/media-card/media-card.component';
-import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
+import { CatalogGridComponent } from '../../shared/ui/catalog-grid/catalog-grid.component';
 import { isBrowsable } from '../../shared/util/media-quality';
 import { PagedFeed } from '../../shared/util/paged-feed';
 
@@ -32,13 +28,7 @@ const TITLES: Record<string, string> = {
 @Component({
   selector: 'app-tv-grid-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MediaCardComponent,
-    InfiniteScrollDirective,
-    BackToTopComponent,
-    EmptyStateComponent,
-    SkeletonComponent,
-  ],
+  imports: [CatalogGridComponent],
   templateUrl: './tv-grid.page.html',
   styleUrl: './tv-grid.page.scss',
 })

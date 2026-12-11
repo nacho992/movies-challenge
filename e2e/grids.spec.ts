@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const paged = (results: unknown[]) => ({
-  page: 1,
-  total_pages: 1,
+const pagedAt = (page: number, totalPages: number, results: unknown[]) => ({
+  page,
+  total_pages: totalPages,
   total_results: results.length,
   results,
 });
+
+const paged = (results: unknown[]) => pagedAt(1, 1, results);
 
 const moviePopular = {
   id: 1,
@@ -103,6 +105,42 @@ test('grids drop titles without a synopsis', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: 'Peli Popular' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Peli Sin Sinopsis' })).toHaveCount(0);
+});
+
+test('grid loads the second page when the sentinel scrolls into view', async ({ page }) => {
+  const movieSecondPage = { ...moviePopular, id: 999, title: 'Peli Página Dos' };
+  // Enough cards to push the sentinel below the fold, so the second page only
+  // arrives after scrolling.
+  const firstPage = Array.from({ length: 24 }, (_, i) => ({
+    ...moviePopular,
+    id: 100 + i,
+    title: `Peli Primera Página ${i + 1}`,
+  }));
+
+  await page.route('**/api/tmdb/**', (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace('/api/tmdb/', '');
+    const pageNo = Number(url.searchParams.get('page') ?? '1');
+
+    if (path === 'movie/popular') {
+      return route.fulfill({
+        json: pageNo >= 2 ? pagedAt(2, 2, [movieSecondPage]) : pagedAt(1, 2, firstPage),
+      });
+    }
+
+    return route.fulfill({ json: paged([]) });
+  });
+
+  await page.goto('/movies/popular');
+
+  await expect(
+    page.getByRole('link', { name: 'Peli Primera Página 1', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Peli Página Dos' })).toHaveCount(0);
+
+  await page.locator('.sentinel').scrollIntoViewIfNeeded();
+
+  await expect(page.getByRole('link', { name: 'Peli Página Dos' })).toBeVisible();
 });
 
 test('nav popover links load the right movie and tv lists', async ({ page }) => {

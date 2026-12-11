@@ -2,7 +2,15 @@ import { type ConnectedPosition } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  fromEvent,
+  map,
+  of,
+  switchMap,
+} from 'rxjs';
 
 import {
   AddSearchHistory,
@@ -22,9 +30,6 @@ type Menu = 'movies' | 'tv';
   imports: [RouterLink, PopoverComponent],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.scss',
-  host: {
-    '(window:scroll)': 'onScroll()',
-  },
 })
 export class NavBarComponent {
   private readonly router = inject(Router);
@@ -64,6 +69,14 @@ export class NavBarComponent {
     ),
     { initialValue: [] as MediaSummary[] },
   );
+
+  constructor() {
+    /* (window:scroll) host listeners are non-passive; a passive listener
+     * cannot block the browser's scroll thread (S11). */
+    fromEvent(window, 'scroll', { passive: true })
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.onScroll());
+  }
 
   onScroll(): void {
     this.stuck.set(window.scrollY > 8);

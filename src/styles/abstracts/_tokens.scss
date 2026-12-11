@@ -28,6 +28,9 @@
   --color-danger: #ff5c6c;
   --color-warning: #ffd43b;
   --color-success: #4ade80;
+  /* Hard exception (docs/design.md): pure black for video letterboxing
+     behind 16:9 frames; never a palette surface. */
+  --color-letterbox: #000000;
 
   /* Glass chrome: translucent surfaces over content. Never on media grids. */
   --color-bg-rgb: 30 22 36;

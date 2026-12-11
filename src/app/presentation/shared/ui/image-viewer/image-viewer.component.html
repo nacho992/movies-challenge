@@ -64,7 +64,7 @@
             [attr.aria-label]="'Ver imagen ' + (i + 1) + ' de ' + images.length"
             (click)="goTo(i)"
           >
-            <img [src]="item.url" alt="" />
+            <img [src]="item.url" alt="" loading="lazy" />
           </button>
         </li>
       }

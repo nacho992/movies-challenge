@@ -1,11 +1,21 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 
 import { GetVideos } from '../../../../application/use-cases/media.use-cases';
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { ToastService } from '../../../core/toast/toast.service';
 import { TrailerDialogComponent } from '../../../shared/ui/trailer-dialog/trailer-dialog.component';
+import { hasArtwork } from '../../../shared/util/has-artwork';
 import { backdropImageUrl } from '../../../shared/util/image-url';
 
 @Component({
@@ -19,11 +29,15 @@ export class SlidesVideosComponent {
   readonly loading = input(false);
   readonly loadingId = signal<number | null>(null);
 
+  /** Artwork is mandatory: an item without a poster or backdrop never renders (S3). */
+  protected readonly visibleItems = computed(() => this.items().filter(hasArtwork));
+
   protected readonly skeletons = [0, 1, 2];
 
   private readonly getVideos = inject(GetVideos);
   private readonly dialog = inject(Dialog);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   backdrop(item: MediaSummary): string {
     return backdropImageUrl(item.backdropPath ?? item.posterPath);
@@ -38,7 +52,7 @@ export class SlidesVideosComponent {
 
     this.getVideos
       .execute(item.type, item.id)
-      .pipe(take(1))
+      .pipe(takeUntilDestroyed(this.destroyRef), take(1))
       .subscribe({
         next: (videos) => {
           this.loadingId.set(null);

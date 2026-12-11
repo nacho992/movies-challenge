@@ -3,7 +3,11 @@
 
   @if (personValue(); as person) {
     <header class="person-header">
-      <img class="person-header__photo" [src]="photo(person)" [alt]="person.name" />
+      @if (person.profilePath) {
+        <img class="person-header__photo" [src]="photo(person)" [alt]="person.name" />
+      } @else {
+        <div class="person-header__photo person-header__photo--empty" aria-hidden="true">👤</div>
+      }
 
       <div class="person-header__info">
         <p class="person-header__eyebrow">{{ roleLabel(person.knownForDepartment) }}</p>
@@ -22,7 +26,17 @@
         </ul>
 
         @if (person.biography) {
-          <p class="person-header__bio">{{ person.biography }}</p>
+          <p class="person-header__bio" [class.person-header__bio--expanded]="bioExpanded()">
+            {{ person.biography }}
+          </p>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm person-header__bio-toggle"
+            (click)="toggleBio()"
+            [attr.aria-expanded]="bioExpanded()"
+          >
+            {{ bioExpanded() ? 'Leer menos' : 'Leer más' }}
+          </button>
         }
       </div>
     </header>
