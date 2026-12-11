@@ -45,7 +45,6 @@ const FOCUSABLE_SELECTOR = [
       [cdkConnectedOverlayPositions]="positions()"
       [cdkConnectedOverlayPanelClass]="panelClass()"
       [cdkConnectedOverlayDisposeOnNavigation]="true"
-      (attach)="onAttach()"
       (overlayOutsideClick)="onOutsideClick($event)"
       (overlayKeydown)="onKeydown($event)"
       (detach)="onDetach()"
@@ -73,18 +72,30 @@ export class PopoverComponent {
   readonly ariaLabel = input<string | null>(null);
   readonly closeOnOutsideClick = input(true);
 
-  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('popoverPanel');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('popoverPanel');
 
   constructor() {
     effect(() => {
       const expanded = this.open();
       this.triggerElement().setAttribute('aria-expanded', String(expanded));
     });
-  }
 
-  protected onAttach(): void {
-    const panel = this.panel().nativeElement;
-    (this.focusableIn(panel)[0] ?? panel).focus();
+    // The panel viewChild resolves only after a change-detection pass on the
+    // overlay's embedded view, so focus moves here (reactively) instead of in
+    // a synchronous (attach) handler that could read the query too early.
+    effect(() => {
+      const panel = this.panel();
+      if (!panel || !this.open()) {
+        return;
+      }
+
+      const element = panel.nativeElement;
+      if (element.contains(document.activeElement)) {
+        return;
+      }
+
+      (this.focusableIn(element)[0] ?? element).focus();
+    });
   }
 
   protected onOutsideClick(event: MouseEvent): void {
@@ -120,7 +131,11 @@ export class PopoverComponent {
 
   /** Keeps Tab cycling inside the panel, wrapping at both ends. */
   private trapTab(event: KeyboardEvent): void {
-    const panel = this.panel().nativeElement;
+    const panel = this.panel()?.nativeElement;
+    if (!panel) {
+      return;
+    }
+
     const focusable = this.focusableIn(panel);
     if (!focusable.length) {
       return;
