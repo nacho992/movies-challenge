@@ -152,6 +152,7 @@
 .details__play {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-pill);

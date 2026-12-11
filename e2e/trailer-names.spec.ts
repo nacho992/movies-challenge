@@ -60,4 +60,11 @@ test('the trailers tab ellipsizes long names without breaking the layout', async
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
+
+  // The play badge must stay a circle: flex may not squeeze it.
+  const playBox = await page.locator('.details__play').evaluate((el: HTMLElement) => {
+    const { width, height } = el.getBoundingClientRect();
+    return { width, height };
+  });
+  expect(Math.abs(playBox.width - playBox.height)).toBeLessThanOrEqual(1);
 });
