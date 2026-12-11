@@ -20,8 +20,7 @@
   height: clamp(15rem, 58vw, 22rem);
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  @include fade-mask($opaque-end: 58%, $out: 100%);
 }
 
 .details__backdrop-image {
@@ -183,8 +182,7 @@
   }
 
   .details__backdrop {
-    mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+    @include fade-mask($opaque-end: 64%, $out: 100%);
   }
 
   /* Horizontal scrim protects the poster and title column, not the whole image. */

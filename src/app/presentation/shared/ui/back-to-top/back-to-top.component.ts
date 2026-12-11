@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { fromEvent } from 'rxjs';
 
 @Component({
   selector: 'app-back-to-top',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'back-to-top',
-    '(window:scroll)': 'onScroll()',
   },
   template: `
     @if (visible()) {
@@ -35,6 +36,14 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 })
 export class BackToTopComponent {
   readonly visible = signal(false);
+
+  constructor() {
+    /* (window:scroll) host listeners are non-passive; a passive listener
+     * cannot block the browser's scroll thread (S11). */
+    fromEvent(window, 'scroll', { passive: true })
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.onScroll());
+  }
 
   onScroll(): void {
     this.visible.set(window.scrollY > 600);

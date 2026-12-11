@@ -84,6 +84,62 @@ $bp-xl: 80rem; // 1280px
     (-$strength) 0 rgba(74, 212, 255, 0.5);
 }
 
+/**
+ * Fading alpha mask for stills and copy pads.
+ *
+ * The element stays fully opaque (#000) between $opaque-start and
+ * $opaque-end, feathered to transparent over the optional $in and $out
+ * edges. The gradient is written once and emitted to both mask-image and
+ * its -webkit- twin, which the hero and details sheets used to hand-copy.
+ * The optional $cross-* stops append a second layer for masks that also
+ * feather an orthogonal edge (the hero copy pad); the caller still owns
+ * the matching mask-composite declaration. $webkit-cross-opaque-start
+ * exists because the shipped legacy -webkit cross layer hard-cuts the
+ * pad's left edge, and the render must not change.
+ */
+@mixin fade-mask(
+  $direction: 180deg,
+  $in: null,
+  $opaque-start: 0%,
+  $opaque-end: null,
+  $out: null,
+  $cross-direction: null,
+  $cross-in: 0%,
+  $cross-opaque-start: null,
+  $webkit-cross-opaque-start: $cross-opaque-start
+) {
+  $stops: ();
+  @if $in != null {
+    $stops: append($stops, transparent $in, comma);
+  }
+  $stops: append($stops, #000 $opaque-start, comma);
+  @if $opaque-end != null {
+    $stops: append($stops, #000 $opaque-end, comma);
+  }
+  @if $out != null {
+    $stops: append($stops, transparent $out, comma);
+  }
+
+  $mask: linear-gradient($direction, $stops...);
+  $webkit-mask: $mask;
+
+  @if $cross-direction != null {
+    $mask: join(
+      $mask,
+      linear-gradient($cross-direction, transparent $cross-in, #000 $cross-opaque-start),
+      comma
+    );
+    $webkit-mask: join(
+      $webkit-mask,
+      linear-gradient($cross-direction, transparent $cross-in, #000 $webkit-cross-opaque-start),
+      comma
+    );
+  }
+
+  mask-image: $mask;
+  -webkit-mask-image: $webkit-mask;
+}
+
 @mixin iridescent-underline($height: 2px) {
   background-image: var(--gradient-iridescent);
   background-repeat: no-repeat;

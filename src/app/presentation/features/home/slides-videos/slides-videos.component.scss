@@ -50,7 +50,7 @@
   display: grid;
   place-items: center;
   font-size: 2rem;
-  color: #fff;
+  color: var(--color-primary-contrast);
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
 }
 
@@ -61,7 +61,7 @@
   bottom: 0;
   padding: var(--space-3);
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent);
-  color: #fff;
+  color: var(--color-primary-contrast);
   font-size: var(--font-size-sm);
   font-weight: 600;
   text-align: left;
