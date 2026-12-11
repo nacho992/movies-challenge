@@ -22,7 +22,26 @@
           draggable="false"
         ></a>
 
-        <div class="hero__media" [style.--hero-image]="slide.image" aria-hidden="true"></div>
+        <div
+          class="hero__media"
+          aria-hidden="true"
+          [style.--hero-ambient]="slide.ambient ? 'url(' + slide.ambient + ')' : 'none'"
+        >
+          @if (slide.image) {
+            <picture>
+              <source [attr.media]="fullResQuery" [srcset]="slide.original" />
+              <img
+                class="hero__image"
+                [src]="slide.image"
+                [attr.srcset]="slide.srcSet"
+                sizes="100vw"
+                alt=""
+                draggable="false"
+                [attr.fetchpriority]="index() === 0 ? 'high' : 'auto'"
+              />
+            </picture>
+          }
+        </div>
         <div class="hero__overlay" aria-hidden="true"></div>
 
         <div class="hero__content">

@@ -231,6 +231,62 @@ test.describe('hero pager on desktop', () => {
   });
 });
 
+test.describe('hero still', () => {
+  test('renders a responsive image with no continuous motion', async ({ page }) => {
+    await openHero(page, 2);
+
+    const image = page.locator('.hero__image').first();
+
+    await expect(image).toHaveAttribute('srcset', /w1280/);
+    await expect(image).toHaveAttribute('sizes', '100vw');
+    expect(await image.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+  });
+});
+
+test.describe('hero still on a wide retina screen', () => {
+  test.use({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+
+  test('serves the full-resolution still through the picture source', async ({ page }) => {
+    await expectFullResolutionStill(page);
+  });
+});
+
+test.describe('hero still on a wide 1x screen', () => {
+  test.use({ viewport: { width: 1680, height: 900 }, deviceScaleFactor: 1 });
+
+  test('serves the full-resolution still from 1600px up', async ({ page }) => {
+    await expectFullResolutionStill(page);
+  });
+});
+
+async function expectFullResolutionStill(page: Page): Promise<void> {
+  // The CDN is out of scope here; a 1x1 gif keeps currentSrc deterministic.
+  await page.route('https://image.tmdb.org/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+
+  await openHero(page, 2);
+
+  const source = page.locator('.hero picture source');
+
+  await expect(source).toHaveAttribute(
+    'media',
+    '(min-width: 1600px), (min-width: 1024px) and (min-resolution: 2dppx)',
+  );
+  await expect(source).toHaveAttribute('srcset', /\/original\//);
+  await expect
+    .poll(() =>
+      page
+        .locator('.hero__image')
+        .first()
+        .evaluate((element) => (element as HTMLImageElement).currentSrc),
+    )
+    .toContain('/original/');
+}
+
 /** Position of the active dot among the dots that are actually displayed. */
 async function visibleActivePosition(page: Page): Promise<number> {
   return page.evaluate(() => {

@@ -1,3 +1,12 @@
 :host {
   display: block;
 }
+
+/*
+ * The home feed is full-bleed, like the hero: sections follow the viewport
+ * padding instead of the 80rem reading column. Scoped by component
+ * encapsulation, so the rest of the app keeps its container.
+ */
+.container {
+  max-width: none;
+}

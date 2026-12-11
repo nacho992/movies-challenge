@@ -4,23 +4,41 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  //effect,
   inject,
   input,
   signal,
+  //untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { RatingBadgeComponent } from '../../../shared/ui/rating-badge/rating-badge.component';
-import { backdropImageUrl } from '../../../shared/util/image-url';
+import {
+  backdropImageUrl,
+  imageSrcSet,
+  imageUrl,
+  originalImageUrl,
+} from '../../../shared/util/image-url';
 import { swipeDirection, type SwipePoint } from '../../../shared/util/swipe-gesture';
 import { dotWindow } from './dot-window';
+
+/**
+ * TMDB has no backdrop size between `w1280` and `original`. Wide screens and
+ * retina laptops both outgrow w1280, so they get the full-resolution still;
+ * phones and small 1x desktops keep the light variants.
+ */
+const FULL_RES_QUERY = '(min-width: 1600px), (min-width: 1024px) and (min-resolution: 2dppx)';
 
 interface HeroSlide {
   media: MediaSummary;
   route: readonly (string | number)[];
   image: string;
+  srcSet: string;
+  original: string;
+  /** Tiny blurred copy that fills the letterbox on phones. */
+  ambient: string;
 }
 
 interface HeroDot {
@@ -43,6 +61,9 @@ export class WelcomeHeroComponent {
   readonly index = signal(0);
   readonly paused = signal(false);
 
+  /** Used by the template so the picture source and the preload share one query. */
+  protected readonly fullResQuery = FULL_RES_QUERY;
+
   private readonly current = computed(
     () => this.items()[this.index() % Math.max(this.items().length, 1)] ?? null,
   );
@@ -59,7 +80,10 @@ export class WelcomeHeroComponent {
       {
         media: item,
         route: ['/', item.type === 'movie' ? 'movies-details' : 'series-details', item.id],
-        image: path ? `url(${backdropImageUrl(path)})` : 'none',
+        image: path ? backdropImageUrl(path) : '',
+        srcSet: path ? imageSrcSet(path) : '',
+        original: path ? originalImageUrl(path) : '',
+        ambient: path ? imageUrl(path, 'w300') : '',
       },
     ];
   });
@@ -110,9 +134,17 @@ export class WelcomeHeroComponent {
       const idle = Date.now() - this.lastGestureAt > 1500;
 
       if (!this.paused() && idle && this.items().length > 1) {
-        this.next();
+        //this.next();
       }
     }, 7000);
+
+    // Warm the next still so the crossfade never lands on an empty frame.
+    /* effect(() => {
+      const items = this.items();
+      const at = this.index();
+
+      untracked(() => this.preloadNext(items, at));
+    }); */
 
     destroyRef.onDestroy(() => {
       clearInterval(timer);
@@ -170,6 +202,30 @@ export class WelcomeHeroComponent {
     this.dragStart = null;
     this.lastGestureAt = Date.now();
   }
+
+  /* private preloadNext(items: readonly MediaSummary[], at: number): void {
+    if (items.length < 2) {
+      return;
+    }
+
+    const next = items[(at + 1) % items.length];
+    const path = next.backdropPath ?? next.posterPath;
+
+    if (!path) {
+      return;
+    }
+
+    const image = new Image();
+
+    if (window.matchMedia(FULL_RES_QUERY).matches) {
+      image.src = originalImageUrl(path);
+      return;
+    }
+
+    image.sizes = '100vw';
+    image.srcset = imageSrcSet(path);
+    image.src = backdropImageUrl(path);
+  } */
 
   /**
    * Swallows the click a gesture would otherwise fire on the stretched link.

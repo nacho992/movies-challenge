@@ -130,6 +130,8 @@ degrade to the opaque `--glass-bg-strong`.
 
 - Hover: `translateY(-4px)` on cards, `-1px` on buttons; `:active` presses to `+1px`.
 - Entry: fade plus a 4–8px translate. No layout-triggering properties.
+- The hero still drifts with a 9s `transform` keyframe (alternating direction per slide) and
+  freezes on hover, matching the autoplay pause. Reduced motion disables it outright.
 - GSAP owns exactly two surfaces: the poster deck (tilt, deal-in) and the image viewer
   (`Flip` from the poster). Both live in the lazy details chunk, mirror the tokens above in
   `shared/anim/gsap.ts` and skip every tween under `prefers-reduced-motion`.
@@ -138,21 +140,22 @@ degrade to the opaque `--glass-bg-strong`.
 
 ## Components
 
-| Component        | Implementation                                                         |
-| ---------------- | ---------------------------------------------------------------------- |
-| Primary button   | Accent fill, sheen, spring lift on hover, 1px press. No outer glow.    |
-| Ghost button     | Muted text, `rgb(255 255 255 / 0.06)` hover fill.                      |
-| Cards            | 1px glass border, sheen, `translateY(-4px)` + deeper shadow on hover.  |
-| Inputs           | Translucent fill, glass border, hover border, 2px accent focus ring.   |
-| Tabs             | Soft glass pill container, accent fill for the selected tab.           |
-| Navigation       | Soft glass, stronger glass and border once scrolled.                   |
-| Popovers         | Strong glass, 24px blur, top sheen.                                    |
-| Dialog           | Base glass panel over a blurred dark backdrop.                         |
-| Poster deck      | Poster with two stills peeking behind; pointer tilt; opens the viewer. |
-| Image viewer     | Full-screen stills; the poster morphs into the first frame with Flip.  |
-| Details backdrop | Full-strength still, alpha-mask fade and a scrim only under the text.  |
-| Toasts           | Strong glass with a semantic left border.                              |
-| Skeletons        | Surface fill with a 1.4s shimmer sweep; no spinners.                   |
+| Component        | Implementation                                                             |
+| ---------------- | -------------------------------------------------------------------------- |
+| Primary button   | Accent fill, sheen, spring lift on hover, 1px press. No outer glow.        |
+| Ghost button     | Muted text, `rgb(255 255 255 / 0.06)` hover fill.                          |
+| Cards            | 1px glass border, sheen, `translateY(-4px)` + deeper shadow on hover.      |
+| Inputs           | Translucent fill, glass border, hover border, 2px accent focus ring.       |
+| Tabs             | Soft glass pill container, accent fill for the selected tab.               |
+| Navigation       | Soft glass, stronger glass and border once scrolled.                       |
+| Popovers         | Strong glass, 24px blur, top sheen.                                        |
+| Dialog           | Base glass panel over a blurred dark backdrop.                             |
+| Hero             | Desktop: cover + drift. Phones: full 16:9 still over its own blurred copy. |
+| Poster deck      | Poster with two stills peeking behind; pointer tilt; opens the viewer.     |
+| Image viewer     | Full-screen stills; the poster morphs into the first frame with Flip.      |
+| Details backdrop | Full-strength still, alpha-mask fade and a scrim only under the text.      |
+| Toasts           | Strong glass with a semantic left border.                                  |
+| Skeletons        | Surface fill with a 1.4s shimmer sweep; no spinners.                       |
 
 ## Accessibility
 

@@ -5,6 +5,13 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+
+  @media (min-width: 768px) {
+    background: transparent;
+    width: 70%;
+    align-self: center;
+    border-radius: 50%;
+  }
 }
 
 .nav {
@@ -20,6 +27,10 @@
   @include glass(var(--glass-bg));
   border-bottom-color: var(--glass-border);
   box-shadow: 0 1px 0 rgb(var(--color-bg-rgb) / 0.6);
+
+  @media (min-width: 768px) {
+    border-radius: 0 0 21px 21px;
+  }
 }
 
 .nav__inner {
