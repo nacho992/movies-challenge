@@ -4,9 +4,9 @@
       <div class="video-card video-card--skeleton skeleton"></div>
     }
   </div>
-} @else if (items().length) {
+} @else if (visibleItems().length) {
   <div class="video-row">
-    @for (item of items(); track item.type + ':' + item.id) {
+    @for (item of visibleItems(); track item.type + ':' + item.id) {
       <button
         type="button"
         class="video-card"
