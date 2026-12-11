@@ -68,3 +68,5 @@ Thumbs.db
 /.docs/plans/
 # ODD feature documents (local agent planning, never for the repo)
 /odd/
+# Local HTTPS dev certificates (mkcert)
+/certs/

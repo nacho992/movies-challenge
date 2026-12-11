@@ -73,7 +73,10 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "port": 4200,
-            "proxyConfig": "proxy.conf.cjs"
+            "proxyConfig": "proxy.conf.cjs",
+            "ssl": true,
+            "sslCert": "certs/localhost.pem",
+            "sslKey": "certs/localhost-key.pem"
           },
           "configurations": {
             "production": {
