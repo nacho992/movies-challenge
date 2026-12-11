@@ -9,7 +9,7 @@
 
   @if (summary().highlights; as highlights) {
     @for (section of sections(); track section.key) {
-      <section class="review-summary__section">
+      <section class="review-summary__section" [class]="'review-summary__section--' + section.key">
         <h3 class="review-summary__section-title">
           <span class="review-summary__section-icon" aria-hidden="true">{{ section.icon }}</span>
           {{ section.title }}
@@ -41,7 +41,7 @@
       </section>
     }
 
-    <section class="review-summary__section">
+    <section class="review-summary__section review-summary__section--conclusion">
       <h3 class="review-summary__section-title">
         <span class="review-summary__section-icon" aria-hidden="true">◆</span>
         Conclusión

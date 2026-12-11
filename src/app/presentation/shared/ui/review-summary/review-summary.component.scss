@@ -7,10 +7,11 @@
 .review-summary {
   display: grid;
   margin-bottom: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
+  padding: var(--space-5);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--glass-bg-soft);
+  @include glass(var(--glass-bg-soft));
 }
 
 .review-summary__header {
@@ -51,27 +52,82 @@
   color: var(--color-text-muted);
 }
 
+/*
+ * The AI conclusion gets editorial weight (A + B redesign): a nested
+ * soft-glass panel — unique instance on the Comentarios tab, so the
+ * backdrop-filter cost stays at chrome level — anchored by the
+ * iridescent accent the items only hint at, with a quotation glyph
+ * hung into the corner. The same treatment covers legacy prose-only
+ * summaries.
+ */
 .review-summary__content {
+  position: relative;
   margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: 1.65;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  @include glass(var(--glass-bg-soft));
+  font-size: var(--font-size-base);
+  line-height: 1.75;
   text-wrap: pretty;
+  max-width: 65ch;
+
+  // Iridescent accent bar on the left edge — the items' flat border
+  // promoted to the system's signature gradient. Pseudo-element instead
+  // of border-image: border-image does not respect border-radius.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--space-2) auto var(--space-2) 0;
+    width: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--gradient-iridescent);
+  }
 }
 
 .review-summary__section + .review-summary__section {
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 .review-summary__section-title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
   font-size: var(--font-size-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+
+  // Short iridescent dash under every title — the same gradient family as
+  // the badge and the conclusion bar, always on (the interactive
+  // iridescent-underline mixin animates on hover; section titles are static).
+  background-image: var(--gradient-iridescent);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 32px 1px;
+}
+
+.review-summary__section-icon {
+  font-size: var(--font-size-sm);
+}
+
+// Semantic tinting: what the reader takes from each section decides the hue.
+// Highlights tick green, criticisms warn amber, divided/conclusion stay in
+// the system's violet accent family.
+.review-summary__section--highlights .review-summary__section-icon {
+  color: var(--color-success);
+}
+
+.review-summary__section--criticisms .review-summary__section-icon {
+  color: var(--color-warning);
+}
+
+.review-summary__section--divided .review-summary__section-icon,
+.review-summary__section--conclusion .review-summary__section-icon {
+  color: var(--color-primary);
 }
 
 .review-summary__items {
@@ -87,10 +143,24 @@
   border-left: 2px solid var(--color-border);
 }
 
+// The items echo their section's semantic hue; the conclusion keeps the
+// iridescent bar as the strongest gesture in the card.
+.review-summary__section--highlights .review-summary__item {
+  border-left-color: var(--color-success);
+}
+
+.review-summary__section--criticisms .review-summary__item {
+  border-left-color: var(--color-warning);
+}
+
+.review-summary__section--divided .review-summary__item {
+  border-left-color: var(--color-primary);
+}
+
 .review-summary__item-text {
   margin: 0;
   font-size: var(--font-size-sm);
-  line-height: 1.6;
+  line-height: 1.7;
   text-wrap: pretty;
 }
 
@@ -99,20 +169,29 @@
 }
 
 .review-summary__sources-summary {
+  display: inline-flex;
+  align-items: center;
   width: fit-content;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+  transition:
+    color var(--transition),
+    border-color var(--transition);
 
   &:hover {
     color: var(--color-text);
+    border-color: var(--color-primary);
   }
 }
 
 .review-summary__sources-list {
   display: grid;
   gap: var(--space-1);
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
   padding-left: var(--space-4);
   font-size: var(--font-size-xs);
   line-height: 1.5;
