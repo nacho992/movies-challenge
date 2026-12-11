@@ -5,7 +5,7 @@
       <h1>Resultados para “{{ q().trim() }}”</h1>
     </div>
     @if (feed.items().length) {
-      <p class="text-muted">{{ feed.items().length }} títulos encontrados</p>
+      <p class="text-muted">{{ totalResults() }} títulos encontrados</p>
     }
   </div>
 
