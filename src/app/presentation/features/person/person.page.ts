@@ -85,6 +85,12 @@ export class PersonPage {
 
   readonly tab = signal<CreditTab>('all');
 
+  protected readonly bioExpanded = signal(false);
+
+  protected toggleBio(): void {
+    this.bioExpanded.update((value) => !value);
+  }
+
   photo(person: PersonDetails): string {
     return imageUrl(person.profilePath, 'w300');
   }
