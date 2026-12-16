@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { I18nService } from '../../../application/i18n/i18n.service';
 import { ToastService } from './toast.service';
 
 @Component({
@@ -14,7 +15,7 @@ import { ToastService } from './toast.service';
             type="button"
             class="toast__close"
             (click)="dismiss(toast.id)"
-            aria-label="Cerrar notificación"
+            [attr.aria-label]="i18n.t('toast.close')"
           >
             ✕
           </button>
@@ -25,6 +26,7 @@ import { ToastService } from './toast.service';
 })
 export class ToastContainerComponent {
   private readonly service = inject(ToastService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly toasts = this.service.toasts;
 

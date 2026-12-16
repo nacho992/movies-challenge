@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+
+import { I18nService } from '../../../../application/i18n/i18n.service';
 
 @Component({
   selector: 'app-rating-badge',
@@ -9,7 +11,7 @@ import { DecimalPipe } from '@angular/common';
     <span
       class="rating-badge"
       role="img"
-      [attr.aria-label]="'Puntuación ' + clamped() + ' de 10'"
+      [attr.aria-label]="i18n.t('rating.aria', { value: clamped() })"
       [style.--value]="clamped()"
       [style.--color]="color()"
     >
@@ -52,6 +54,7 @@ import { DecimalPipe } from '@angular/common';
   ],
 })
 export class RatingBadgeComponent {
+  protected readonly i18n = inject(I18nService);
   readonly value = input.required<number>();
 
   readonly clamped = computed(() => Math.max(0, Math.min(10, this.value())));

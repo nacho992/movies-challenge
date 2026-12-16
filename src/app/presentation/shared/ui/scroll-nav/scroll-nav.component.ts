@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+
+import { I18nService } from '../../../../application/i18n/i18n.service';
 
 /** Presentational arrows for a horizontal scroller. */
 @Component({
@@ -10,7 +12,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
         type="button"
         class="btn btn--outline btn--icon"
         [disabled]="previousDisabled()"
-        [attr.aria-label]="previousLabel()"
+        [attr.aria-label]="previousLabel() ?? i18n.t('common.previous')"
         (click)="previous.emit()"
       >
         ←
@@ -19,7 +21,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
         type="button"
         class="btn btn--outline btn--icon"
         [disabled]="nextDisabled()"
-        [attr.aria-label]="nextLabel()"
+        [attr.aria-label]="nextLabel() ?? i18n.t('common.next')"
         (click)="next.emit()"
       >
         →
@@ -29,10 +31,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   styleUrl: './scroll-nav.component.scss',
 })
 export class ScrollNavComponent {
+  protected readonly i18n = inject(I18nService);
   readonly previousDisabled = input(false);
   readonly nextDisabled = input(false);
-  readonly previousLabel = input('Ver anteriores');
-  readonly nextLabel = input('Ver siguientes');
+  readonly previousLabel = input<string | null>(null);
+  readonly nextLabel = input<string | null>(null);
 
   readonly previous = output<void>();
   readonly next = output<void>();

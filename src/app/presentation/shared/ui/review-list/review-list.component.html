@@ -1,13 +1,24 @@
 <ul class="review-list">
-  @for (review of reviews(); track review.id) {
+  @for (review of reviews(); track review.id; let index = $index) {
     <li class="review-list__item">
-      <img
-        class="review-list__avatar"
-        [src]="avatar(review)"
-        [alt]="'Avatar de ' + review.author"
-        loading="lazy"
-      />
-      <div class="review-list__body">
+      @if (review.avatarPath) {
+        <img
+          class="review-list__avatar"
+          [src]="avatar(review)"
+          [alt]="i18n.t('reviews.avatarAlt', { author: review.author })"
+          loading="lazy"
+        />
+      } @else {
+        <span class="review-list__avatar review-list__avatar--empty" aria-hidden="true">
+          {{ initial(review.author) }}
+        </span>
+      }
+      <div
+        class="review-list__body"
+        [appTranslate]="review.content"
+        [appTranslateEnabled]="shouldTranslate(review, index)"
+        #contentT="appTranslate"
+      >
         <div class="review-list__header">
           <span class="review-list__author">{{ review.author }}</span>
           @if (review.rating !== null) {
@@ -19,11 +30,23 @@
         </div>
 
         <p
+          #reviewContent
           class="review-list__content"
+          [attr.data-review-id]="review.id"
           [class.review-list__content--expanded]="isExpanded(review.id)"
         >
-          {{ review.content }}
+          {{ contentT.translated() }}
         </p>
+
+        @if (showTranslateButton(review, index)) {
+          <button
+            type="button"
+            class="review-list__toggle review-list__translate"
+            (click)="translateReview(review.id)"
+          >
+            {{ i18n.t('reviews.translate') }}
+          </button>
+        }
 
         @if (isLong(review)) {
           <button
@@ -32,7 +55,7 @@
             (click)="toggle(review.id)"
             [attr.aria-expanded]="isExpanded(review.id)"
           >
-            {{ isExpanded(review.id) ? 'Ver menos' : 'Ver más' }}
+            {{ i18n.t(isExpanded(review.id) ? 'reviews.showLess' : 'reviews.showMore') }}
           </button>
         }
       </div>
@@ -42,6 +65,6 @@
 
 @if (hasMore()) {
   <button type="button" class="btn btn--ghost review-list__more" (click)="loadMore.emit()">
-    {{ loading() ? 'Cargando…' : 'Cargar más comentarios' }}
+    {{ i18n.t(loading() ? 'reviews.loading' : 'reviews.loadMore') }}
   </button>
 }

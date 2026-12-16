@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { AnalysisItem, ReviewSummary } from '../../../../domain/models/review.model';
+import { TranslateDirective } from '../translate/translate.directive';
 
 interface AnalysisSection {
   key: string;
@@ -20,19 +22,28 @@ interface AnalysisSection {
 @Component({
   selector: 'app-review-summary',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslateDirective],
   templateUrl: './review-summary.component.html',
   styleUrl: './review-summary.component.scss',
 })
 export class ReviewSummaryComponent {
+  protected readonly i18n = inject(I18nService);
   readonly summary = input.required<ReviewSummary>();
 
   /** Honest provenance caption: Trakt only appears when it contributed. */
   protected readonly sourcesLabel = computed(() => {
     const sources = this.summary().sources;
     if (sources.includes('trakt')) {
-      return sources.includes('tmdb') ? ' de TMDB y Trakt' : ' de Trakt';
+      return sources.includes('tmdb')
+        ? this.i18n.t('summary.sourcesTraktTmdb')
+        : this.i18n.t('summary.sourcesTrakt');
     }
     return '';
+  });
+
+  protected readonly meta = computed(() => {
+    const summary = this.summary();
+    return `${this.i18n.t('summary.basedOn', { count: summary.reviewCount })}${this.sourcesLabel()} · ${summary.generatedAt.slice(0, 10)}`;
   });
 
   /** Only non-empty sections render; a quiet reception shows fewer blocks. */
@@ -41,19 +52,19 @@ export class ReviewSummaryComponent {
     return [
       {
         key: 'highlights',
-        title: 'Aspectos destacados',
+        title: this.i18n.t('summary.highlights'),
         icon: '✓',
         items: summary.highlights ?? [],
       },
       {
         key: 'criticisms',
-        title: 'Críticas recurrentes',
+        title: this.i18n.t('summary.criticisms'),
         icon: '⚠',
         items: summary.criticisms ?? [],
       },
       {
         key: 'divided',
-        title: 'Opiniones divididas',
+        title: this.i18n.t('summary.divided'),
         icon: '◐',
         items: summary.divided ?? [],
       },

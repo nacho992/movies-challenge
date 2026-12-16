@@ -4,17 +4,19 @@ import {
   DestroyRef,
   ElementRef,
   computed,
-  //effect,
+  effect,
   inject,
   input,
   signal,
-  //untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { MediaSummary } from '../../../../domain/models/media.model';
+import { prefersReducedMotion } from '../../../shared/anim/gsap';
 import { RatingBadgeComponent } from '../../../shared/ui/rating-badge/rating-badge.component';
+import { TranslateDirective } from '../../../shared/ui/translate/translate.directive';
 import {
   backdropImageUrl,
   imageSrcSet,
@@ -25,11 +27,13 @@ import { swipeDirection, type SwipePoint } from '../../../shared/util/swipe-gest
 import { dotWindow } from './dot-window';
 
 /**
- * TMDB has no backdrop size between `w1280` and `original`. Wide screens and
- * retina laptops both outgrow w1280, so they get the full-resolution still;
- * phones and small 1x desktops keep the light variants.
+ * Relative backdrops have no size between `w1280` and `original`. Wide screens
+ * and retina laptops both outgrow w1280, so they get the full-resolution still;
+ * phones and small 1x desktops keep the light variants. Absolute provider URLs
+ * resolve to the same full image in every variant.
  */
 const FULL_RES_QUERY = '(min-width: 1600px), (min-width: 1024px) and (min-resolution: 2dppx)';
+const AUTOPLAY_MS = 7000;
 
 interface HeroSlide {
   media: MediaSummary;
@@ -50,16 +54,21 @@ interface HeroDot {
 @Component({
   selector: 'app-welcome-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RatingBadgeComponent],
+  imports: [RouterLink, RatingBadgeComponent, TranslateDirective],
   templateUrl: './welcome-hero.component.html',
   styleUrl: './welcome-hero.component.scss',
 })
 export class WelcomeHeroComponent {
   readonly items = input<readonly MediaSummary[]>([]);
   readonly loading = input(false);
+  protected readonly i18n = inject(I18nService);
 
   readonly index = signal(0);
   readonly paused = signal(false);
+  protected readonly progressPercent = computed(() => {
+    const count = this.items().length;
+    return count === 0 ? 100 : (((this.index() % count) + 1) / count) * 100;
+  });
 
   /** Used by the template so the picture source and the preload share one query. */
   protected readonly fullResQuery = FULL_RES_QUERY;
@@ -89,7 +98,6 @@ export class WelcomeHeroComponent {
   });
 
   private dragStart: SwipePoint | null = null;
-  private lastGestureAt = 0;
   private suppressClick = false;
   private suppressTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -129,14 +137,18 @@ export class WelcomeHeroComponent {
 
     host.addEventListener('click', guardSwipeClick, { capture: true });
 
-    const timer = setInterval(() => {
-      // Hold autoplay briefly after a gesture so a swipe never double-advances.
-      const idle = Date.now() - this.lastGestureAt > 1500;
+    effect((onCleanup) => {
+      const items = this.items();
+      this.index();
+      this.paused();
 
-      if (!this.paused() && idle && this.items().length > 1) {
-        //this.next();
+      if (items.length <= 1 || this.paused() || prefersReducedMotion()) {
+        return;
       }
-    }, 7000);
+
+      const timer = setTimeout(() => this.next(), AUTOPLAY_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
 
     // Warm the next still so the crossfade never lands on an empty frame.
     /* effect(() => {
@@ -147,7 +159,6 @@ export class WelcomeHeroComponent {
     }); */
 
     destroyRef.onDestroy(() => {
-      clearInterval(timer);
       clearTimeout(this.suppressTimer);
       host.removeEventListener('click', guardSwipeClick, { capture: true });
     });
@@ -161,7 +172,6 @@ export class WelcomeHeroComponent {
     }
 
     this.dragStart = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-    this.lastGestureAt = Date.now();
   }
 
   onPointerUp(event: PointerEvent): void {
@@ -200,7 +210,6 @@ export class WelcomeHeroComponent {
 
   private endDrag(): void {
     this.dragStart = null;
-    this.lastGestureAt = Date.now();
   }
 
   /* private preloadNext(items: readonly MediaSummary[], at: number): void {
@@ -243,6 +252,10 @@ export class WelcomeHeroComponent {
     this.suppressClick = false;
     clearTimeout(this.suppressTimer);
     this.suppressTimer = undefined;
+  }
+
+  releaseYear(media: MediaSummary): string {
+    return media.releaseDate?.slice(0, 4) ?? '';
   }
 
   next(): void {

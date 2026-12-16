@@ -1,12 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
+import {
+  NATIVE_TRANSLATOR,
+  TRANSLATION_TIMEOUT_MS,
+  TRANSLATION_WORKER_FACTORY,
+  type NativeTranslatorApi,
+} from '../../../../application/i18n/translation.service';
 import type { ReviewSummary } from '../../../../domain/models/review.model';
 import { ReviewSummaryComponent } from './review-summary.component';
 
 const legacySummary: ReviewSummary = {
   mediaId: 550,
-  content: 'Las opiniones están divididas, aunque predominan los elogios.',
+  content: 'Audience opinions are divided, though praise dominates.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',
   reviewCount: 14,
@@ -22,90 +29,143 @@ const structuredSummary: ReviewSummary = {
   version: 3,
   highlights: [
     {
-      text: 'La banda sonora es lo más elogiado.',
-      sources: [{ author: 'Ana', excerpt: 'Música brillante.' }],
+      text: 'The soundtrack is the most praised.',
+      sources: [{ author: 'Ana', excerpt: 'The soundtrack is brilliant.' }],
     },
   ],
   criticisms: [
     {
-      text: 'El ritmo decae en el segundo acto.',
-      sources: [{ author: 'Beto', excerpt: 'Demasiado larga.' }],
+      text: 'Pacing drops in the second act.',
+      sources: [{ author: 'Beto', excerpt: 'Too long.' }],
     },
   ],
   divided: [],
 };
 
-function render(summary: ReviewSummary): HTMLElement {
+function configure(translator?: NativeTranslatorApi): void {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: NATIVE_TRANSLATOR, useValue: translator },
+      {
+        provide: TRANSLATION_WORKER_FACTORY,
+        useValue: () => {
+          throw new Error('worker disabled in unit tests');
+        },
+      },
+      { provide: TRANSLATION_TIMEOUT_MS, useValue: 1_000 },
+    ],
+  });
+}
+
+function render(
+  summary: ReviewSummary,
+  language: 'en' | 'es' = 'en',
+  translator?: NativeTranslatorApi,
+): {
+  element: HTMLElement;
+  fixture: ReturnType<typeof TestBed.createComponent<ReviewSummaryComponent>>;
+} {
+  configure(translator);
   const fixture = TestBed.createComponent(ReviewSummaryComponent);
+  TestBed.inject(I18nService).setLanguage(language);
   fixture.componentRef.setInput('summary', summary);
   fixture.detectChanges();
-  return fixture.nativeElement as HTMLElement;
+  return { element: fixture.nativeElement as HTMLElement, fixture };
+}
+
+async function flushMicrotasks(): Promise<void> {
+  for (let index = 0; index < 12; index++) {
+    await Promise.resolve();
+  }
 }
 
 describe('ReviewSummaryComponent', () => {
-  it('discloses the AI badge, the review count and the date', () => {
-    const text = render(legacySummary).textContent ?? '';
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+  });
 
-    expect(text).toContain('Análisis de la comunidad');
-    expect(text).toContain('basado en 14 comentarios');
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    localStorage.clear();
+  });
+
+  it('discloses the AI badge, the review count and the date', () => {
+    const text = render(legacySummary).element.textContent ?? '';
+
+    expect(text).toContain('Community analysis');
+    expect(text).toContain('based on 14 reviews');
     expect(text).toContain('2026-12-09');
     expect(text).toContain(legacySummary.content);
   });
 
   it('keeps the disclosure accessible via aria-label', () => {
-    const section = render(legacySummary).querySelector('section');
+    const section = render(legacySummary).element.querySelector('section');
 
-    expect(section?.getAttribute('aria-label')).toContain('generado con IA');
+    expect(section?.getAttribute('aria-label')).toContain('AI-generated community analysis');
   });
 
   it('renders the structured sections and hides the empty ones', () => {
-    const text = render(structuredSummary).textContent ?? '';
+    const text = render(structuredSummary).element.textContent ?? '';
 
-    expect(text).toContain('Aspectos destacados');
-    expect(text).toContain('La banda sonora es lo más elogiado.');
-    expect(text).toContain('Críticas recurrentes');
-    expect(text).toContain('El ritmo decae en el segundo acto.');
-    expect(text).toContain('Conclusión');
+    expect(text).toContain('Highlights');
+    expect(text).toContain('The soundtrack is the most praised.');
+    expect(text).toContain('Recurring criticisms');
+    expect(text).toContain('Pacing drops in the second act.');
+    expect(text).toContain('Conclusion');
     // divided is empty: its title never renders.
-    expect(text).not.toContain('Opiniones divididas');
+    expect(text).not.toContain('Divided opinions');
   });
 
   it('keeps the sources behind each claim (collapsed details)', () => {
-    const element = render(structuredSummary);
+    const element = render(structuredSummary).element;
 
     const sources = element.querySelectorAll('details');
     expect(sources).toHaveLength(2);
-    expect(sources[0].querySelector('summary')?.textContent).toContain('1 fuente');
+    expect(sources[0].querySelector('summary')?.textContent).toContain('1 source');
     expect(sources[0].textContent).toContain('Ana');
-    expect(sources[0].textContent).toContain('Música brillante.');
+    expect(sources[0].textContent).toContain('The soundtrack is brilliant.');
   });
 
   it('falls back to the legacy prose when the version has no analysis', () => {
-    const element = render(legacySummary);
+    const element = render(legacySummary).element;
 
-    expect(element.textContent).not.toContain('Aspectos destacados');
+    expect(element.textContent).not.toContain('Highlights');
     expect(element.querySelectorAll('details')).toHaveLength(0);
+  });
+
+  it('translates claims, excerpts and conclusion into the active UI language', async () => {
+    const translate = vi.fn(async (text: string) => `ES:${text}`);
+    const translator: NativeTranslatorApi = {
+      availability: vi.fn(async () => 'available' as const),
+      create: vi.fn(async () => ({ translate })),
+    };
+    const { fixture, element } = render(structuredSummary, 'es', translator);
+
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const text = element.textContent ?? '';
+    expect(text).toContain('ES:The soundtrack is the most praised.');
+    expect(text).toContain('ES:The soundtrack is brilliant.');
+    expect(text).toContain('ES:Pacing drops in the second act.');
+    expect(text).toContain('ES:Too long.');
+    expect(text).toContain('ES:Audience opinions are divided, though praise dominates.');
   });
 });
 
 describe('ReviewSummaryComponent provenance', () => {
   it('names Trakt only when it actually contributed', () => {
-    const traktOnly = { ...legacySummary, sources: ['trakt'] };
-    const fixture = TestBed.createComponent(ReviewSummaryComponent);
-    fixture.componentRef.setInput('summary', traktOnly);
-    fixture.detectChanges();
+    const text = render({ ...legacySummary, sources: ['trakt'] }).element.textContent ?? '';
 
-    expect(fixture.nativeElement.textContent).toContain('de Trakt');
-    expect(fixture.nativeElement.textContent).not.toContain('TMDB y Trakt');
+    expect(text).toContain('from Trakt');
+    expect(text).not.toContain('from TMDB and Trakt');
   });
 
   it('stays quiet for a TMDB-only analysis', () => {
-    const fixture = TestBed.createComponent(ReviewSummaryComponent);
-    fixture.componentRef.setInput('summary', legacySummary);
-    fixture.detectChanges();
+    const text = render(legacySummary).element.textContent ?? '';
 
-    const text: string = fixture.nativeElement.textContent;
-    expect(text).toContain('basado en 14 comentarios');
+    expect(text).toContain('based on 14 reviews');
     expect(text).not.toContain('Trakt');
   });
 });

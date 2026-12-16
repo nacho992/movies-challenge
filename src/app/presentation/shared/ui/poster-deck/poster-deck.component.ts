@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { MediaImage } from '../../../../domain/models/media.model';
 import { gsap, motion, prefersReducedMotion } from '../../anim/gsap';
 import { imageUrl } from '../../util/image-url';
@@ -28,6 +29,7 @@ import { IMAGE_FLIP_ID } from '../image-viewer/image-viewer.model';
   styleUrl: './poster-deck.component.scss',
 })
 export class PosterDeckComponent {
+  protected readonly i18n = inject(I18nService);
   readonly poster = input.required<string>();
   readonly title = input.required<string>();
   readonly images = input<readonly MediaImage[]>([]);

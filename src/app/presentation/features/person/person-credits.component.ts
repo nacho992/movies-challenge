@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
+import { I18nService } from '../../../application/i18n/i18n.service';
 import type { PersonCredit } from '../../../domain/models/person.model';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { MediaCardComponent } from '../../shared/ui/media-card/media-card.component';
@@ -15,6 +16,7 @@ const PAGE_SIZE = 36;
   styleUrl: './person-credits.component.scss',
 })
 export class PersonCreditsComponent {
+  protected readonly i18n = inject(I18nService);
   readonly credits = input.required<readonly PersonCredit[]>();
   readonly loading = input(false);
   readonly error = input(false);

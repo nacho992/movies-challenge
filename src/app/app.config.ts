@@ -25,7 +25,7 @@ import { SearchRepository } from './domain/ports/search.repository';
 import { TvRepository } from './domain/ports/tv.repository';
 import { AiHttpRepository } from './infrastructure/ai/ai-http.repository';
 import { LocalSearchHistoryRepository } from './infrastructure/storage/local-search-history.repository';
-import { TmdbHttpRepository } from './infrastructure/tmdb/tmdb-http.repository';
+import { TraktHttpRepository } from './infrastructure/trakt/trakt-http.repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -42,11 +42,11 @@ export const appConfig: ApplicationConfig = {
       registrationStrategy: 'registerWhenStable:30000',
     }),
     importProvidersFrom(OverlayModule, DialogModule),
-    { provide: MovieRepository, useClass: TmdbHttpRepository },
-    { provide: TvRepository, useClass: TmdbHttpRepository },
-    { provide: SearchRepository, useClass: TmdbHttpRepository },
-    { provide: MediaRepository, useClass: TmdbHttpRepository },
-    { provide: PersonRepository, useClass: TmdbHttpRepository },
+    { provide: MovieRepository, useClass: TraktHttpRepository },
+    { provide: TvRepository, useClass: TraktHttpRepository },
+    { provide: SearchRepository, useClass: TraktHttpRepository },
+    { provide: MediaRepository, useClass: TraktHttpRepository },
+    { provide: PersonRepository, useClass: TraktHttpRepository },
     { provide: ReviewSummaryRepository, useClass: AiHttpRepository },
     { provide: SearchHistoryRepository, useClass: LocalSearchHistoryRepository },
   ],

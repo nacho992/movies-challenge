@@ -19,6 +19,14 @@ export interface MediaSummary {
   voteCount: number;
   popularity: number;
   genreIds: readonly number[];
+  /** Trakt genre slugs (e.g. `science-fiction`, `talk-show`). */
+  genreSlugs?: readonly string[];
+  /** Trailer URL supplied by Trakt list endpoints (e.g. YouTube link). */
+  trailerUrl?: string;
+  /** ISO 639-1 original language code (empty when unknown). */
+  originalLanguage: string;
+  /** ISO 3166-1 codes of the production countries. */
+  originCountry: readonly string[];
   adult: boolean;
 }
 
@@ -41,7 +49,7 @@ export interface MediaDetails {
   backdropPath: string | null;
   /** Hero backdrop first, then the best-rated stills. Empty when unavailable. */
   images: readonly MediaImage[];
-  /** Leading cast with a portrait; empty when TMDB has none. */
+  /** Leading cast with a portrait; empty when the provider has none. */
   cast: readonly CastMember[];
   /** Trailers and clips, Spanish first. */
   videos: readonly Video[];

@@ -19,6 +19,8 @@ function media(id: number, overrides: Partial<MediaSummary> = {}): MediaSummary 
     voteCount: 100,
     popularity: 10,
     genreIds: [],
+    originalLanguage: 'en',
+    originCountry: [],
     adult: false,
     ...overrides,
   };
@@ -55,14 +57,16 @@ describe('SlidesRowComponent', () => {
     expect(element.querySelector('app-media-card')).toBeNull();
   });
 
-  it('renders nothing when there are no items and it is not loading', () => {
+  it('explains the empty state when there are no items and it is not loading', () => {
     const fixture = render([]);
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.children).toHaveLength(0);
     expect(element.querySelector('app-horizontal-scroller')).toBeNull();
     expect(element.querySelector('app-media-card')).toBeNull();
+    expect(element.querySelector('.slides-row__empty')?.textContent).toContain(
+      'No hay títulos disponibles por ahora.',
+    );
   });
 });

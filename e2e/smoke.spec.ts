@@ -1,9 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // Keep the shell tests deterministic: no network, no credentials.
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/tmdb/**', (route) =>
-    route.fulfill({ status: 401, json: { status_message: 'Unauthorized' } }),
+  await page.route('**/api/lookup/**', (route) =>
+    route.fulfill({ status: 404, json: { error: 'not mocked' } }),
+  );
+  await page.route('**/api/trakt/**', (route) =>
+    route.fulfill({ status: 401, json: { error: 'Unauthorized' } }),
+  );
+  await page.route('**/api/ai/**', (route) =>
+    route.fulfill({ status: 503, json: { detail: 'unavailable' } }),
   );
 });
 
@@ -11,7 +17,9 @@ test('home renders the shell and main sections', async ({ page }) => {
   await page.goto('/home');
 
   await expect(page.locator('app-nav-bar')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Movies Challenge, ir al inicio' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Movies Challenge en Trakt, ir al inicio' }),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Lo más popular' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tendencias' })).toBeVisible();
 });

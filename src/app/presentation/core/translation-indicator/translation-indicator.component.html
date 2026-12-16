@@ -1,0 +1,20 @@
+@if (visible()) {
+  <div
+    class="translation-indicator"
+    role="status"
+    aria-live="polite"
+    [attr.aria-label]="i18n.t('translation.translating')"
+  >
+    <span
+      class="translation-orb"
+      [class.translation-orb--canvas]="canvasActive()"
+      [class.translation-orb--leaving]="leaving()"
+      aria-hidden="true"
+    >
+      <span class="translation-orb__glass">
+        <span class="translation-orb__color"></span>
+      </span>
+      <canvas #orbCanvas class="translation-orb__canvas" aria-hidden="true"></canvas>
+    </span>
+  </div>
+}

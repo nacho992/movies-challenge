@@ -22,6 +22,8 @@ function mediaItem(overrides: Partial<MediaSummary> = {}): MediaSummary {
     voteCount: 100,
     popularity: 50,
     genreIds: [],
+    originalLanguage: 'en',
+    originCountry: [],
     adult: false,
     ...overrides,
   };
@@ -40,15 +42,17 @@ const video: Video = {
 describe('SlidesVideosComponent', () => {
   let videos$: Subject<readonly Video[]>;
   let dialogOpen: MockInstance;
+  let getVideosExecute: MockInstance;
 
   beforeEach(() => {
     videos$ = new Subject<readonly Video[]>();
     dialogOpen = vi.fn();
+    getVideosExecute = vi.fn(() => videos$.asObservable());
 
     TestBed.configureTestingModule({
       imports: [SlidesVideosComponent],
       providers: [
-        { provide: GetVideos, useValue: { execute: () => videos$.asObservable() } },
+        { provide: GetVideos, useValue: { execute: getVideosExecute } },
         { provide: Dialog, useValue: { open: dialogOpen } },
         { provide: ToastService, useValue: { show: vi.fn(), error: vi.fn() } },
       ],
@@ -89,6 +93,20 @@ describe('SlidesVideosComponent', () => {
 
     expect(dialogOpen).toHaveBeenCalledTimes(1);
     expect(fixture.componentInstance.loadingId()).toBeNull();
+  });
+
+  it('opens directly from the Trakt trailerUrl without requesting videos', async () => {
+    const fixture = await render([
+      mediaItem({ trailerUrl: 'https://www.youtube.com/watch?v=direct123' }),
+    ]);
+
+    fixture.componentInstance.play(
+      mediaItem({ trailerUrl: 'https://www.youtube.com/watch?v=direct123' }),
+    );
+
+    expect(getVideosExecute).not.toHaveBeenCalled();
+    expect(dialogOpen).toHaveBeenCalledTimes(1);
+    expect(dialogOpen.mock.calls[0]?.[1]?.data).toMatchObject({ key: 'direct123' });
   });
 
   it('does not open the dialog when destroyed before the response (S4)', async () => {

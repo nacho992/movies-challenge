@@ -6,7 +6,12 @@
   <div class="viewer__bar" data-viewer-chrome>
     <p class="viewer__counter" aria-live="polite">{{ index() + 1 }} / {{ images.length }}</p>
 
-    <button type="button" class="btn btn--ghost btn--icon" aria-label="Cerrar" (click)="close()">
+    <button
+      type="button"
+      class="btn btn--ghost btn--icon"
+      [attr.aria-label]="i18n.t('common.close')"
+      (click)="close()"
+    >
       ✕
     </button>
   </div>
@@ -34,7 +39,7 @@
         type="button"
         class="viewer__nav viewer__nav--prev"
         data-viewer-chrome
-        aria-label="Imagen anterior"
+        [attr.aria-label]="i18n.t('viewer.previous')"
         (click)="prev()"
       >
         ←
@@ -44,7 +49,7 @@
         type="button"
         class="viewer__nav viewer__nav--next"
         data-viewer-chrome
-        aria-label="Imagen siguiente"
+        [attr.aria-label]="i18n.t('viewer.next')"
         (click)="next()"
       >
         →
@@ -61,7 +66,7 @@
             class="viewer__thumb"
             [class.viewer__thumb--active]="i === index()"
             [attr.aria-current]="i === index() ? 'true' : null"
-            [attr.aria-label]="'Ver imagen ' + (i + 1) + ' de ' + images.length"
+            [attr.aria-label]="i18n.t('viewer.viewImage', { index: i + 1, total: images.length })"
             (click)="goTo(i)"
           >
             <img [src]="item.url" alt="" loading="lazy" />

@@ -1,7 +1,7 @@
 {
   "name": "Movies Challenge",
   "short_name": "Movies",
-  "description": "Explorador de películas y series con la API de TMDB.",
+  "description": "Explorador de películas y series con la API de Trakt.",
   "id": "/",
   "lang": "es",
   "start_url": "/",

@@ -8,10 +8,13 @@
   </app-horizontal-scroller>
 } @else if (items().length) {
   <app-horizontal-scroller>
-    @for (item of items(); track item.type + ':' + item.id) {
+    @for (item of items(); track item.type + ':' + item.id; let index = $index) {
       <div class="slides-row__item">
-        <app-media-card [media]="item" variant="slide" />
+        <app-media-card [media]="item" variant="slide" [rank]="ranked() ? index + 1 : null" />
       </div>
     }
   </app-horizontal-scroller>
+}
+@if (!loading() && !items().length) {
+  <p class="slides-row__empty text-muted">{{ i18n.t('home.emptySection') }}</p>
 }

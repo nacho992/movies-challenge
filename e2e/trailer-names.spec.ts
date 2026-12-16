@@ -1,44 +1,56 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const LONG_NAME =
   'Tráiler oficial final extendido en 4K con subtítulos en español latino — Combo promocional exclusivo Parte 1 de 3: la historia completa hasta ahora resumida';
 
-const detailsPayload = {
-  id: 438631,
+const movieDto = {
   title: 'Dune',
+  year: 2021,
+  ids: { trakt: 7, slug: 'dune-2021', tmdb: 438631 },
   overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
-  poster_path: '/poster.jpg',
-  backdrop_path: '/backdrop.jpg',
-  vote_average: 8.1,
-  vote_count: 1000,
+  released: '2021-10-22',
   runtime: 155,
-  status: 'Released',
-  release_date: '2021-10-22',
-  genres: [{ id: 878, name: 'Ciencia ficción' }],
-  images: { backdrops: [], posters: [], logos: [] },
-  credits: { cast: [] },
-  videos: {
-    results: [
-      {
-        id: 'v1',
-        key: 'abc123',
-        name: LONG_NAME,
-        site: 'YouTube',
-        type: 'Trailer',
-        official: true,
-        iso_639_1: 'es',
-      },
-    ],
+  country: 'us',
+  status: 'released',
+  rating: 8.1,
+  votes: 1000,
+  genres: ['science-fiction'],
+  language: 'en',
+  images: {
+    poster: ['https://media.trakt.tv/images/poster.jpg'],
+    fanart: ['https://media.trakt.tv/images/backdrop.jpg'],
   },
 };
 
 test('the trailers tab ellipsizes long names without breaking the layout', async ({ page }) => {
-  await page.route('**/api/tmdb/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
-    if (path.startsWith('movie/438631')) {
-      return route.fulfill({ json: detailsPayload });
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
+
+    if (path === 'search/tmdb/438631') {
+      return route.fulfill({ json: [{ type: 'movie', movie: movieDto }] });
     }
-    return route.fulfill({ json: {} });
+    if (path === 'movies/7') {
+      return route.fulfill({ json: movieDto });
+    }
+    if (path === 'movies/7/people') {
+      return route.fulfill({ json: { cast: [] } });
+    }
+    if (path === 'movies/7/videos') {
+      return route.fulfill({
+        json: [
+          {
+            id: 'v1',
+            title: LONG_NAME,
+            url: 'https://www.youtube.com/watch?v=abc123',
+            type: 'trailer',
+            official: true,
+            language: 'es',
+          },
+        ],
+      });
+    }
+    return route.fulfill({ json: [] });
   });
 
   await page.setViewportSize({ width: 360, height: 740 });

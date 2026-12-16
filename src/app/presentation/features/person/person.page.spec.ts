@@ -1,4 +1,5 @@
 import { Location } from '@angular/common';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +8,7 @@ import {
   GetPersonDetails,
   GetPersonFilmography,
 } from '../../../application/use-cases/person.use-cases';
-import type { PersonDetails } from '../../../domain/models/person.model';
+import type { PersonCredit, PersonDetails } from '../../../domain/models/person.model';
 import { PersonPage } from './person.page';
 
 function personDetails(overrides: Partial<PersonDetails> = {}): PersonDetails {
@@ -26,16 +27,19 @@ function personDetails(overrides: Partial<PersonDetails> = {}): PersonDetails {
 
 describe('PersonPage', () => {
   let details: PersonDetails;
+  let credits: PersonCredit[];
 
   beforeEach(() => {
     details = personDetails();
+    credits = [];
 
     TestBed.configureTestingModule({
       imports: [PersonPage],
       providers: [
         { provide: GetPersonDetails, useValue: { execute: () => of(details) } },
-        { provide: GetPersonFilmography, useValue: { execute: () => of([]) } },
+        { provide: GetPersonFilmography, useValue: { execute: () => of(credits) } },
         { provide: Location, useValue: { back: vi.fn() } },
+        provideRouter([]),
       ],
     });
   });
@@ -102,7 +106,7 @@ describe('PersonPage', () => {
     expect(placeholder.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('renders the TMDB profile photo when profilePath is present', async () => {
+  it('renders the profile photo when profilePath is present', async () => {
     details = personDetails({ profilePath: '/perfil.jpg' });
     const fixture = await render();
 
@@ -114,5 +118,47 @@ describe('PersonPage', () => {
     expect(photo.getAttribute('alt')).toBe('Alguien Famosa');
 
     expect(fixture.nativeElement.querySelector('.person-header__photo--empty')).toBeNull();
+  });
+
+  it('shows the credited character under each filmography card', async () => {
+    credits = [
+      {
+        media: {
+          id: 438631,
+          type: 'movie',
+          title: 'Dune',
+          originalTitle: 'Dune',
+          overview: 'A mythic journey.',
+          posterPath: 'https://media.trakt.tv/images/dune.jpg',
+          backdropPath: null,
+          releaseDate: '2021-10-22',
+          voteAverage: 8.1,
+          voteCount: 1000,
+          popularity: 100,
+          genreIds: [],
+          originalLanguage: 'en',
+          originCountry: ['US'],
+          adult: false,
+        },
+        character: 'Paul Atreides',
+      },
+    ];
+    const fixture = await render();
+
+    const character = fixture.nativeElement.querySelector(
+      '.person-credits__character',
+    ) as HTMLElement;
+    expect(character).not.toBeNull();
+    expect(character.textContent?.trim()).toBe('Paul Atreides');
+  });
+
+  it('keeps absolute Trakt profile photo URLs intact', async () => {
+    details = personDetails({ profilePath: 'https://media.trakt.tv/images/people/actor.jpg' });
+    const fixture = await render();
+
+    const photo = fixture.nativeElement.querySelector(
+      'img.person-header__photo',
+    ) as HTMLImageElement;
+    expect(photo.getAttribute('src')).toBe('https://media.trakt.tv/images/people/actor.jpg');
   });
 });

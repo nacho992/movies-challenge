@@ -6,7 +6,22 @@
       "name": "app",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/favicon.ico", "/index.html", "/manifest.webmanifest", "/*.css", "/*.js"]
+        "files": [
+          "/favicon.ico",
+          "/index.html",
+          "/manifest.webmanifest",
+          "/*.css",
+          "/*.js",
+          "!/worker-*.js"
+        ]
+      }
+    },
+    {
+      "name": "translator",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": ["/worker-*.js"]
       }
     },
     {
@@ -20,11 +35,21 @@
   ],
   "dataGroups": [
     {
-      "name": "tmdb-api",
-      "urls": ["/api/tmdb/**"],
+      "name": "trakt-api",
+      "urls": ["/api/trakt/**"],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 120,
+        "maxAge": "1h",
+        "timeout": "5s"
+      }
+    },
+    {
+      "name": "lookup-api",
+      "urls": ["/api/lookup/**"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 100,
         "maxAge": "1h",
         "timeout": "5s"
       }

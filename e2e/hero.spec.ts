@@ -1,41 +1,58 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const heroItem = (id: number, title: string) => ({
-  id,
-  media_type: 'movie',
   title,
-  original_title: title,
+  year: 2024,
+  ids: { trakt: 1000 + id, slug: `hero-${id}`, tmdb: id },
   overview: `Sinopsis de ${title}.`,
-  poster_path: `/poster-${id}.jpg`,
-  backdrop_path: `/backdrop-${id}.jpg`,
-  release_date: '2024-01-01',
-  vote_average: 8,
-  vote_count: 100,
-  popularity: 10,
-  genre_ids: [878],
-  adult: false,
-});
-
-const paged = (results: unknown[]) => ({
-  page: 1,
-  total_pages: 1,
-  total_results: results.length,
-  results,
+  released: '2024-01-01',
+  rating: 8,
+  votes: 100,
+  genres: ['science-fiction'],
+  language: 'en',
+  country: 'us',
+  trailer: `https://www.youtube.com/watch?v=trailer${id}`,
+  images: {
+    poster: [`https://media.trakt.tv/images/poster-${id}.jpg`],
+    fanart: [`https://media.trakt.tv/images/backdrop-${id}.jpg`],
+  },
 });
 
 async function mockHeroFeed(page: Page, count = 2): Promise<void> {
-  await page.route('**/api/tmdb/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+  await page.route('https://media.trakt.tv/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
-    if (path.startsWith('movie/now_playing')) {
+    if (path === 'movies/popular') {
       const titles = ['Primera', 'Segunda'];
       const items = Array.from({ length: count }, (_, index) =>
         heroItem(index + 1, titles[index] ?? `Titulo ${index + 1}`),
       );
-      return route.fulfill({ json: paged(items) });
+      return route.fulfill({
+        json: items,
+        headers: {
+          'x-pagination-page': '1',
+          'x-pagination-page-count': '1',
+          'x-pagination-item-count': String(items.length),
+        },
+      });
     }
 
-    return route.fulfill({ json: paged([]) });
+    return route.fulfill({
+      json: [],
+      headers: {
+        'x-pagination-page': '1',
+        'x-pagination-page-count': '0',
+        'x-pagination-item-count': '0',
+      },
+    });
   });
 }
 
@@ -237,7 +254,7 @@ test.describe('hero still', () => {
 
     const image = page.locator('.hero__image').first();
 
-    await expect(image).toHaveAttribute('srcset', /w1280/);
+    await expect(image).toHaveAttribute('srcset', 'https://media.trakt.tv/images/backdrop-1.jpg');
     await expect(image).toHaveAttribute('sizes', '100vw');
     expect(await image.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
   });
@@ -261,13 +278,6 @@ test.describe('hero still on a wide 1x screen', () => {
 
 async function expectFullResolutionStill(page: Page): Promise<void> {
   // The CDN is out of scope here; a 1x1 gif keeps currentSrc deterministic.
-  await page.route('https://image.tmdb.org/**', (route) =>
-    route.fulfill({
-      contentType: 'image/gif',
-      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
-    }),
-  );
-
   await openHero(page, 2);
 
   const source = page.locator('.hero picture source');
@@ -276,7 +286,7 @@ async function expectFullResolutionStill(page: Page): Promise<void> {
     'media',
     '(min-width: 1600px), (min-width: 1024px) and (min-resolution: 2dppx)',
   );
-  await expect(source).toHaveAttribute('srcset', /\/original\//);
+  await expect(source).toHaveAttribute('srcset', 'https://media.trakt.tv/images/backdrop-1.jpg');
   await expect
     .poll(() =>
       page
@@ -284,7 +294,7 @@ async function expectFullResolutionStill(page: Page): Promise<void> {
         .first()
         .evaluate((element) => (element as HTMLImageElement).currentSrc),
     )
-    .toContain('/original/');
+    .toContain('media.trakt.tv/images/backdrop-1.jpg');
 }
 
 /** Position of the active dot among the dots that are actually displayed. */

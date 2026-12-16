@@ -2,11 +2,13 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { Video } from '../../../../domain/models/media.model';
 
 @Component({
   selector: 'app-trailer-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
   template: `
     <div class="trailer-dialog__panel">
       <div class="trailer-dialog__header">
@@ -15,7 +17,7 @@ import type { Video } from '../../../../domain/models/media.model';
           type="button"
           class="btn btn--ghost btn--icon"
           (click)="close()"
-          aria-label="Cerrar"
+          [attr.aria-label]="i18n.t('common.close')"
         >
           ✕
         </button>
@@ -34,6 +36,7 @@ import type { Video } from '../../../../domain/models/media.model';
 export class TrailerDialogComponent {
   protected readonly video = inject<Video>(DIALOG_DATA);
   private readonly dialogRef = inject(DialogRef);
+  protected readonly i18n = inject(I18nService);
   private readonly sanitizer = inject(DomSanitizer);
 
   protected readonly url = computed<SafeResourceUrl>(() =>

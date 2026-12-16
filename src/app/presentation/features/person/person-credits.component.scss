@@ -1,5 +1,29 @@
+@use 'abstracts' as *;
+
 :host {
   display: block;
+}
+
+.person-credits__grid {
+  gap: var(--space-6) var(--space-5);
+}
+
+.person-credits__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.person-credits__character {
+  @include line-clamp(1);
+  margin-top: var(--space-2);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-xs);
+  font-style: italic;
+}
+
+.person-credits__item:hover .person-credits__character {
+  color: var(--color-text-muted);
 }
 
 .person-credits__more {

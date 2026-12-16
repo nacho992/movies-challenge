@@ -17,6 +17,7 @@
 .nav {
   @include glass(var(--glass-bg-soft));
   border-bottom: 1px solid transparent;
+  border-radius: 0 0 21px 21px;
   transition:
     background-color var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out),
@@ -27,10 +28,6 @@
   @include glass(var(--glass-bg));
   border-bottom-color: var(--glass-border);
   box-shadow: 0 1px 0 rgb(var(--color-bg-rgb) / 0.6);
-
-  @media (min-width: 768px) {
-    border-radius: 0 0 21px 21px;
-  }
 }
 
 .nav__inner {
@@ -43,9 +40,6 @@
 .nav__brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .nav__brand img {

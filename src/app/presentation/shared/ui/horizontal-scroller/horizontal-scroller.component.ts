@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import { ScrollNavComponent } from '../scroll-nav/scroll-nav.component';
 
 /**
@@ -26,8 +27,9 @@ import { ScrollNavComponent } from '../scroll-nav/scroll-nav.component';
 export class HorizontalScrollerComponent implements AfterViewInit {
   readonly showNav = input(true);
   readonly snap = input(true);
-  readonly previousLabel = input('Ver anteriores');
-  readonly nextLabel = input('Ver siguientes');
+  readonly previousLabel = input<string | null>(null);
+  readonly nextLabel = input<string | null>(null);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly canScrollPrevious = signal(false);
   protected readonly canScrollNext = signal(false);

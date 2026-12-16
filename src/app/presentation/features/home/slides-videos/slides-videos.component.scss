@@ -16,17 +16,24 @@
 .video-card {
   position: relative;
   flex: 0 0 auto;
-  width: clamp(15rem, 30vw, 22rem);
+  width: clamp(17rem, 34vw, 26rem);
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm), var(--glass-sheen);
   scroll-snap-align: start;
-  transition: transform var(--transition);
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
 }
 
 .video-card:hover:not(:disabled) {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+  border-color: rgb(255 255 255 / 0.22);
+  box-shadow: var(--shadow-md), var(--glass-sheen);
 }
 
 .video-card--skeleton {
@@ -41,29 +48,73 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.75;
+  opacity: 0.82;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.video-card:hover:not(:disabled) .video-card__image {
+  transform: scale(1.05);
+}
+
+.video-card__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(10 6 14 / 0.88) 0%, rgb(10 6 14 / 0.15) 55%, transparent 100%),
+    linear-gradient(180deg, rgb(10 6 14 / 0.28), transparent 40%);
+  pointer-events: none;
 }
 
 .video-card__play {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
   display: grid;
   place-items: center;
-  font-size: 2rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  background: rgb(var(--color-bg-rgb) / 0.62);
   color: var(--color-primary-contrast);
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+  font-size: 1rem;
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+  transform: translate(-50%, -50%);
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    background-color var(--duration-base) var(--ease-out);
+  pointer-events: none;
 }
 
-.video-card__title {
+.video-card:hover:not(:disabled) .video-card__play {
+  background: rgb(var(--color-primary-rgb) / 0.78);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.video-card__info {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: var(--space-3);
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: var(--space-3) var(--space-4);
+  pointer-events: none;
+}
+
+.video-card__title {
+  @include truncate;
   color: var(--color-primary-contrast);
   font-size: var(--font-size-sm);
   font-weight: 600;
   text-align: left;
-  @include truncate;
+}
+
+.video-card__meta {
+  color: rgb(255 255 255 / 0.7);
+  font-size: var(--font-size-xs);
+  text-align: left;
 }

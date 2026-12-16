@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+:host {
+  display: inline;
+}
+
+.ai-morph-text__sr {
+  @include visually-hidden;
+}
+
+.ai-morph-text__visual {
+  display: inline;
+}
+
+.ai-morph-text__word {
+  display: inline-block;
+  margin-right: 0.3em;
+  white-space: nowrap;
+
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.ai-morph-text__char {
+  display: inline-block;
+  opacity: 0;
+  animation: ai-morph-char 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ai-morph-char {
+  0% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(0.24em) scale(0.96);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@include reduced-motion {
+  .ai-morph-text__char {
+    opacity: 1;
+    animation: none;
+    filter: none;
+    transform: none;
+  }
+}

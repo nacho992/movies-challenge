@@ -41,7 +41,7 @@ export function createAiProxy(options: AiProxyOptions = {}): AiProxyHandler {
 
     const rawQuery = search.startsWith('?') ? search.slice(1) : search;
     const query = new URLSearchParams(rawQuery).toString();
-    // Unlike the TMDB proxy, the backend KEEPS the /api/ai prefix in its
+    // Unlike the Trakt and lookup proxies, the backend KEEPS the /api/ai prefix in its
     // routes: sanitizePath only guards the input — re-add the prefix the
     // router actually answers on.
     const target = `${baseUrl}/api/ai/${path}${query ? `?${query}` : ''}`;

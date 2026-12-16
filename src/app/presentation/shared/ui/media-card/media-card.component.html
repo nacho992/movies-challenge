@@ -2,6 +2,9 @@
   <a class="media-card__link" [routerLink]="route()" [attr.aria-label]="media().title">
     <div class="media-card__poster">
       <img [src]="poster()" [alt]="media().title" loading="lazy" />
+      @if (rank(); as position) {
+        <span class="media-card__rank" aria-hidden="true">{{ position }}</span>
+      }
       <app-rating-badge class="media-card__rating" [value]="media().voteAverage" />
     </div>
 
@@ -11,7 +14,7 @@
         <p class="media-card__meta">
           {{ year() }}
           @if (media().type === 'tv') {
-            <span> · Serie</span>
+            <span> · {{ i18n.t('media.tv') }}</span>
           }
         </p>
       }

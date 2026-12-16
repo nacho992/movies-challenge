@@ -135,7 +135,7 @@ describe('AiHttpRepository', () => {
 
     const result = await pending;
 
-    if (result === 'empty') {
+    if (typeof result === 'string') {
       throw new Error('expected a summary');
     }
     expect(result.highlights?.[0].text).toBe('La banda sonora.');
@@ -168,6 +168,18 @@ describe('AiHttpRepository', () => {
 
     expect(outcome).not.toBe('resolved');
     expect(outcome).not.toBe('empty');
+  });
+
+  it('maps a 503 summary_generation_overloaded to the high-demand state', async () => {
+    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    http
+      .expectOne(SUMMARY_URL)
+      .flush(
+        { detail: 'summary_generation_overloaded' },
+        { status: 503, statusText: 'Service Unavailable' },
+      );
+
+    await expect(pending).resolves.toBe('overloaded');
   });
 
   it('hits the tv route when the title is a series', async () => {

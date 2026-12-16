@@ -3,11 +3,13 @@
 
   @if (personValue(); as person) {
     <header class="person-header">
-      @if (person.profilePath) {
-        <img class="person-header__photo" [src]="photo(person)" [alt]="person.name" />
-      } @else {
-        <div class="person-header__photo person-header__photo--empty" aria-hidden="true">👤</div>
-      }
+      <div class="person-header__portrait">
+        @if (person.profilePath) {
+          <img class="person-header__photo" [src]="photo(person)" [alt]="person.name" />
+        } @else {
+          <div class="person-header__photo person-header__photo--empty" aria-hidden="true">👤</div>
+        }
+      </div>
 
       <div class="person-header__info">
         <p class="person-header__eyebrow">{{ roleLabel(person.knownForDepartment) }}</p>
@@ -15,37 +17,49 @@
 
         <ul class="person-header__meta">
           @if (person.birthday) {
-            <li>{{ person.birthday | date }}</li>
+            <li>
+              <span class="person-header__meta-label">{{ i18n.t('person.born') }}</span>
+              {{ person.birthday | date }}
+            </li>
           }
           @if (person.placeOfBirth) {
             <li>{{ person.placeOfBirth }}</li>
           }
           @if (person.deathday) {
-            <li>† {{ person.deathday | date }}</li>
+            <li>
+              <span class="person-header__meta-label">{{ i18n.t('person.died') }}</span>
+              {{ person.deathday | date }}
+            </li>
           }
         </ul>
 
         @if (person.biography) {
-          <p class="person-header__bio" [class.person-header__bio--expanded]="bioExpanded()">
-            {{ person.biography }}
-          </p>
+          <div
+            class="person-header__bio-wrap"
+            [appTranslate]="person.biography"
+            #bioT="appTranslate"
+          >
+            <p class="person-header__bio" [class.person-header__bio--expanded]="bioExpanded()">
+              {{ bioT.translated() }}
+            </p>
+          </div>
           <button
             type="button"
             class="btn btn--ghost btn--sm person-header__bio-toggle"
             (click)="toggleBio()"
             [attr.aria-expanded]="bioExpanded()"
           >
-            {{ bioExpanded() ? 'Leer menos' : 'Leer más' }}
+            {{ bioExpanded() ? i18n.t('person.readLess') : i18n.t('person.readMore') }}
           </button>
         }
       </div>
     </header>
 
     <section class="person-filmography">
-      <h2 class="section-title">Filmografía</h2>
+      <h2 class="section-title">{{ i18n.t('person.filmography') }}</h2>
 
       <app-tabs [active]="tab()" (activeChange)="setTab($event)">
-        <ng-template appTab="all" label="Todo">
+        <ng-template appTab="all" [label]="i18n.t('person.all')">
           <app-person-credits
             [credits]="allCredits()"
             [loading]="credits.isLoading()"
@@ -53,7 +67,7 @@
           />
         </ng-template>
 
-        <ng-template appTab="movie" label="Películas">
+        <ng-template appTab="movie" [label]="i18n.t('nav.movies')">
           <app-person-credits
             [credits]="movieCredits()"
             [loading]="credits.isLoading()"
@@ -61,7 +75,7 @@
           />
         </ng-template>
 
-        <ng-template appTab="tv" label="Series">
+        <ng-template appTab="tv" [label]="i18n.t('nav.tv')">
           <app-person-credits
             [credits]="seriesCredits()"
             [loading]="credits.isLoading()"
@@ -74,9 +88,9 @@
     <app-page-skeleton />
   } @else if (person.error() || !personId()) {
     <app-empty-state
-      title="No pudimos cargar el perfil"
-      message="Puede que la persona ya no esté disponible."
-      actionLabel="Volver"
+      [title]="i18n.t('person.loadErrorTitle')"
+      [message]="i18n.t('person.loadErrorBody')"
+      [actionLabel]="i18n.t('common.goBack')"
       (action)="goBack()"
     />
   }

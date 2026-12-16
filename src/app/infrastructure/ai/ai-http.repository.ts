@@ -56,6 +56,7 @@ const MIN_RETRY_AFTER_MS = 250;
 const MAX_RETRY_AFTER_MS = 10_000;
 const PENDING_STATUS = 202;
 const NO_MATERIAL_STATUS = 404;
+const OVERLOADED_DETAIL = 'summary_generation_overloaded';
 
 @Injectable({ providedIn: 'root' })
 export class AiHttpRepository implements ReviewSummaryRepository {
@@ -64,11 +65,16 @@ export class AiHttpRepository implements ReviewSummaryRepository {
   getSummary(type: MediaType, id: number): Observable<ReviewSummaryState> {
     const url = `${AI_API_BASE}/${KIND_SEGMENT[type]}/${id}/summary`;
     return this.poll(url, 1).pipe(
-      // 404 is a product answer ("no material yet"), not a failure: it must
-      // reach the UI so it can say so. Everything else degrades silently.
+      // 404 is a product answer ("no material yet"), and 503
+      // summary_generation_overloaded is a temporary capacity answer: both
+      // must reach the UI so it can tell the user what happened. Everything
+      // else degrades silently.
       catchError((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === NO_MATERIAL_STATUS) {
           return of<ReviewSummaryState>('empty');
+        }
+        if (isOverloadedResponse(error)) {
+          return of<ReviewSummaryState>('overloaded');
         }
         return throwError(() => error);
       }),
@@ -135,4 +141,11 @@ function mapItems(items: AnalysisItemDto[] | null | undefined): readonly Analysi
       excerpt: source.excerpt,
     })),
   }));
+}
+
+function isOverloadedResponse(error: unknown): boolean {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 503) {
+    return false;
+  }
+  return (error.error as { detail?: unknown } | null)?.detail === OVERLOADED_DETAIL;
 }

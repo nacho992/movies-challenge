@@ -1,10 +1,7 @@
-<section class="review-summary" aria-label="Análisis de la comunidad generado con IA">
+<section class="review-summary" [attr.aria-label]="i18n.t('summary.aria')">
   <header class="review-summary__header">
-    <span class="review-summary__badge">✦ Análisis de la comunidad</span>
-    <span class="review-summary__meta">
-      basado en {{ summary().reviewCount }} comentarios{{ sourcesLabel() }} ·
-      {{ summary().generatedAt.slice(0, 10) }}
-    </span>
+    <span class="review-summary__badge">✦ {{ i18n.t('summary.badge') }}</span>
+    <span class="review-summary__meta">{{ meta() }}</span>
   </header>
 
   @if (summary().highlights; as highlights) {
@@ -18,18 +15,27 @@
         <ul class="review-summary__items">
           @for (item of section.items; track $index) {
             <li class="review-summary__item">
-              <p class="review-summary__item-text">{{ item.text }}</p>
+              <p class="review-summary__item-text" [appTranslate]="item.text" #itemT="appTranslate">
+                {{ itemT.translated() }}
+              </p>
 
               @if (item.sources.length) {
                 <details class="review-summary__sources">
                   <summary class="review-summary__sources-summary">
-                    {{ item.sources.length }}
-                    {{ item.sources.length === 1 ? 'fuente' : 'fuentes' }}
+                    {{
+                      i18n.t(item.sources.length === 1 ? 'summary.sourceOne' : 'summary.sources', {
+                        count: item.sources.length,
+                      })
+                    }}
                   </summary>
                   <ul class="review-summary__sources-list">
                     @for (source of item.sources; track $index) {
-                      <li class="review-summary__source">
-                        <strong>{{ source.author }}</strong>: “{{ source.excerpt }}”
+                      <li
+                        class="review-summary__source"
+                        [appTranslate]="source.excerpt"
+                        #sourceT="appTranslate"
+                      >
+                        <strong>{{ source.author }}</strong>: “{{ sourceT.translated() }}”
                       </li>
                     }
                   </ul>
@@ -44,11 +50,19 @@
     <section class="review-summary__section review-summary__section--conclusion">
       <h3 class="review-summary__section-title">
         <span class="review-summary__section-icon" aria-hidden="true">◆</span>
-        Conclusión
+        {{ i18n.t('summary.conclusion') }}
       </h3>
-      <p class="review-summary__content">{{ summary().content }}</p>
+      <p
+        class="review-summary__content"
+        [appTranslate]="summary().content"
+        #conclusionT="appTranslate"
+      >
+        {{ conclusionT.translated() }}
+      </p>
     </section>
   } @else {
-    <p class="review-summary__content">{{ summary().content }}</p>
+    <p class="review-summary__content" [appTranslate]="summary().content" #legacyT="appTranslate">
+      {{ legacyT.translated() }}
+    </p>
   }
 </section>

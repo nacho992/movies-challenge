@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MediaSummary, Paged } from '../../domain/models/media.model';
 import { MovieRepository } from '../../domain/ports/movie.repository';
-import { GetPopularMovies, GetTopRatedMovies, GetUpcomingMovies } from './movie.use-cases';
+import { GetPopularMovies, GetUpcomingMovies } from './movie.use-cases';
 
 const summary: MediaSummary = {
   id: 1,
@@ -19,6 +19,8 @@ const summary: MediaSummary = {
   voteCount: 100,
   popularity: 10,
   genreIds: [878],
+  originalLanguage: 'en',
+  originCountry: [],
   adult: false,
 };
 
@@ -32,7 +34,6 @@ const paged: Paged<MediaSummary> = {
 describe('movie use cases', () => {
   const repository = {
     getPopular: vi.fn(() => of(paged)),
-    getTopRated: vi.fn(() => of(paged)),
     getUpcoming: vi.fn(() => of(paged)),
   } as unknown as MovieRepository;
 
@@ -48,14 +49,6 @@ describe('movie use cases', () => {
 
     await expect(firstValueFrom(useCase.execute(2))).resolves.toEqual(paged);
     expect(repository.getPopular).toHaveBeenCalledWith(2);
-  });
-
-  it('GetTopRatedMovies defaults to page 1', async () => {
-    const useCase = TestBed.inject(GetTopRatedMovies);
-
-    await firstValueFrom(useCase.execute());
-
-    expect(repository.getTopRated).toHaveBeenCalledWith(1);
   });
 
   it('GetUpcomingMovies delegates to the repository', async () => {

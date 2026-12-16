@@ -1,16 +1,17 @@
-import { expect, test } from '@playwright/test';
-
-const emptyPage = {
-  page: 1,
-  total_pages: 1,
-  total_results: 0,
-  results: [],
-};
+import { expect, test } from './fixtures';
 
 test('grid loading skeletons are laid out in multiple columns', async ({ page }) => {
-  await page.route('**/api/tmdb/**', async (route) => {
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
-    await route.fulfill({ json: emptyPage });
+    await route.fulfill({
+      json: [],
+      headers: {
+        'x-pagination-page': '1',
+        'x-pagination-page-count': '0',
+        'x-pagination-item-count': '0',
+      },
+    });
   });
 
   await page.goto('/movies/popular');
@@ -28,8 +29,9 @@ test('grid loading skeletons are laid out in multiple columns', async ({ page })
 });
 
 test('nav menu closes on outside click and Escape', async ({ page }) => {
-  await page.route('**/api/tmdb/**', (route) =>
-    route.fulfill({ status: 401, json: { status_message: 'Unauthorized' } }),
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', (route) =>
+    route.fulfill({ status: 401, json: { error: 'Unauthorized' } }),
   );
   await page.goto('/home');
 
@@ -50,8 +52,9 @@ test('nav menu closes on outside click and Escape', async ({ page }) => {
 });
 
 test('search popover stays open inside the input and closes outside', async ({ page }) => {
-  await page.route('**/api/tmdb/**', (route) =>
-    route.fulfill({ status: 401, json: { status_message: 'Unauthorized' } }),
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', (route) =>
+    route.fulfill({ status: 401, json: { error: 'Unauthorized' } }),
   );
   await page.goto('/home');
 

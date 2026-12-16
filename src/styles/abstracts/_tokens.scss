@@ -48,6 +48,15 @@
     #4ad4ff 65%,
     #aa0fe4 100%
   );
+  /* Seamless rotating spectrum for animated iridescent glass (same stops). */
+  --gradient-iridescent-loop: conic-gradient(
+    from 0deg,
+    #aa0fe4 0%,
+    #6c4bff 25%,
+    #4ad4ff 50%,
+    #6c4bff 72%,
+    #aa0fe4 100%
+  );
 
   --gradient-hero: linear-gradient(
     180deg,
