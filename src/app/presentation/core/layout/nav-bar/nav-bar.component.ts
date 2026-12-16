@@ -12,6 +12,7 @@ import {
   switchMap,
 } from 'rxjs';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import {
   AddSearchHistory,
   ClearSearchHistory,
@@ -21,6 +22,7 @@ import { SearchMulti } from '../../../../application/use-cases/search.use-cases'
 import { emptyPage, type MediaSummary } from '../../../../domain/models/media.model';
 import { PopoverComponent } from '../../../shared/ui/popover/popover.component';
 import { imageUrl } from '../../../shared/util/image-url';
+import { ToastService } from '../../toast/toast.service';
 
 type Menu = 'movies' | 'tv';
 
@@ -37,6 +39,8 @@ export class NavBarComponent {
   private readonly getSearchHistory = inject(GetSearchHistory);
   private readonly addSearchHistory = inject(AddSearchHistory);
   private readonly clearSearchHistory = inject(ClearSearchHistory);
+  private readonly toast = inject(ToastService);
+  protected readonly i18n = inject(I18nService);
 
   readonly query = signal('');
   readonly history = signal<readonly string[]>(this.getSearchHistory.execute());
@@ -76,6 +80,13 @@ export class NavBarComponent {
     fromEvent(window, 'scroll', { passive: true })
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.onScroll());
+  }
+
+  toggleLanguage(): void {
+    this.i18n.toggleLanguage();
+    if (this.i18n.language() === 'es') {
+      this.toast.show(this.i18n.t('toast.aiTranslations'));
+    }
   }
 
   onScroll(): void {

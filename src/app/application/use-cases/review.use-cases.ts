@@ -25,8 +25,9 @@ export class GetReviewSummary {
    * backend is not deployed yet — becomes null and the block simply does
    * not render. Never a toast: it is not a user error.
    *
-   * "No material" (404) is NOT a failure: it passes through as 'empty' so
-   * the UI can say so instead of hiding (etapa 4 product decision).
+   * "No material" (404) and the temporary high-demand answer (503
+   * `summary_generation_overloaded`) are NOT failures: they pass through as
+   * 'empty' / 'overloaded' so the UI can say so instead of hiding.
    */
   execute(type: MediaType, id: number): Observable<ReviewSummaryState | null> {
     return this.repository.getSummary(type, id).pipe(catchError(() => of(null)));

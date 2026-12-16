@@ -11,6 +11,7 @@ import {
 import { Location } from '@angular/common';
 import { of } from 'rxjs';
 
+import { I18nService } from '../../../application/i18n/i18n.service';
 import { SearchMulti } from '../../../application/use-cases/search.use-cases';
 import { emptyPage, type MediaSummary } from '../../../domain/models/media.model';
 import { BackToTopComponent } from '../../shared/ui/back-to-top/back-to-top.component';
@@ -37,6 +38,7 @@ import { PagedFeed } from '../../shared/util/paged-feed';
 export class SearchResultsPage {
   private readonly search = inject(SearchMulti);
   private readonly location = inject(Location);
+  protected readonly i18n = inject(I18nService);
 
   readonly q = input('');
 
@@ -46,7 +48,11 @@ export class SearchResultsPage {
       return query.length >= 2 ? this.search.execute(query, page) : of(emptyPage<MediaSummary>());
     },
     inject(DestroyRef),
-    { filter: hasArtwork, key: (item) => `${item.type}:${item.id}` },
+    {
+      filter: hasArtwork,
+      key: (item) => `${item.type}:${item.id}`,
+      errorMessage: () => this.i18n.t('errors.loadContent'),
+    },
   );
 
   constructor() {
@@ -56,7 +62,7 @@ export class SearchResultsPage {
     });
   }
 
-  /** TMDB total_results when known; the loaded count while the first page is missing it. */
+  /** Provider total count when known; the loaded count while the first page is missing it. */
   readonly totalResults = computed(() => this.feed.totalResults() || this.feed.items().length);
 
   goBack(): void {

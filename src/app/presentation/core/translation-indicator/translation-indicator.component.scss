@@ -1,0 +1,117 @@
+:host {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: calc(var(--z-toast) - 1);
+  pointer-events: none;
+}
+
+.translation-indicator {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.translation-orb {
+  --orb-size: 2.82rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  filter: drop-shadow(0 8px 22px rgb(108 75 255 / 0.32));
+}
+
+.translation-orb__glass {
+  position: relative;
+  width: var(--orb-size);
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.36);
+  border-radius: var(--radius-pill);
+  background:
+    radial-gradient(120% 150% at 24% 12%, rgb(255 255 255 / 0.68) 0 7%, transparent 34%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 48%),
+    linear-gradient(180deg, transparent 58%, rgb(30 22 36 / 0.28)), var(--gradient-iridescent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.62),
+    inset 1px 0 0 rgb(255 255 255 / 0.18),
+    inset 0 -10px 18px rgb(30 22 36 / 0.38),
+    0 0 26px rgb(108 75 255 / 0.42);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.translation-orb__color {
+  position: absolute;
+  inset: -160%;
+  z-index: 0;
+  background: var(--gradient-iridescent-loop);
+  transform-origin: center;
+  will-change: transform;
+  animation: translation-orb-iridescence 3.8s linear infinite;
+}
+
+.translation-orb__glass::before {
+  content: '';
+  position: absolute;
+  inset: 0.22rem 0.48rem auto;
+  z-index: 1;
+  height: 40%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    120deg,
+    rgb(255 255 255 / 0.58) 0%,
+    rgb(255 255 255 / 0.14) 48%,
+    transparent 80%
+  );
+  filter: blur(0.6px);
+}
+
+.translation-orb__glass::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.55rem 0.18rem;
+  z-index: 1;
+  height: 28%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.22));
+  filter: blur(2px);
+}
+
+.translation-orb--canvas .translation-orb__glass {
+  opacity: 0;
+}
+
+.translation-orb__canvas {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+}
+
+@keyframes translation-orb-iridescence {
+  0% {
+    transform: rotate(0deg) scale(1.06);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.16);
+  }
+  100% {
+    transform: rotate(360deg) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .translation-orb__color {
+    animation: none;
+  }
+
+  .translation-orb__glass {
+    animation: none;
+  }
+}

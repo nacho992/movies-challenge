@@ -4,10 +4,9 @@
       class="nav__brand"
       routerLink="/home"
       (click)="closeMobile()"
-      aria-label="Movies Challenge, ir al inicio"
+      [attr.aria-label]="i18n.t('nav.brandAria')"
     >
       <img src="assets/logo.jpg" alt="" width="36" height="36" />
-      <span>TMDB</span>
     </a>
 
     <button
@@ -16,7 +15,7 @@
       (click)="mobileOpen.set(!mobileOpen())"
       [attr.aria-expanded]="mobileOpen()"
       aria-controls="primary-nav"
-      aria-label="Abrir menú"
+      [attr.aria-label]="i18n.t('nav.openMenu')"
     >
       <span aria-hidden="true">☰</span>
     </button>
@@ -25,7 +24,7 @@
       id="primary-nav"
       class="nav__nav"
       [class.nav__nav--open]="mobileOpen()"
-      aria-label="Navegación principal"
+      [attr.aria-label]="i18n.t('nav.mainNav')"
     >
       <button
         #moviesTrigger
@@ -35,7 +34,7 @@
         [attr.aria-expanded]="menu() === 'movies'"
         aria-haspopup="menu"
       >
-        Películas
+        {{ i18n.t('nav.movies') }}
       </button>
 
       <button
@@ -46,7 +45,7 @@
         [attr.aria-expanded]="menu() === 'tv'"
         aria-haspopup="menu"
       >
-        Series
+        {{ i18n.t('nav.tv') }}
       </button>
     </nav>
 
@@ -56,53 +55,58 @@
         <input
           class="field__input"
           type="search"
-          placeholder="Buscar..."
+          [placeholder]="i18n.t('nav.searchPlaceholder')"
           [value]="query()"
           (input)="onInput($event)"
           (focus)="openSearch()"
           (keydown.enter)="submitSearch()"
           [attr.aria-expanded]="searchOpen()"
           aria-haspopup="dialog"
-          aria-label="Buscar películas y series"
+          [attr.aria-label]="i18n.t('nav.searchAria')"
           autocomplete="off"
         />
       </div>
     </div>
+
+    <button
+      type="button"
+      class="nav__link nav__lang"
+      (click)="toggleLanguage()"
+      [attr.aria-label]="
+        i18n.language() === 'es' ? i18n.t('nav.switchToEnglish') : i18n.t('nav.switchToSpanish')
+      "
+    >
+      {{ i18n.language() === 'es' ? 'EN' : 'ES' }}
+    </button>
   </div>
 </header>
 
 <ng-template #moviesMenu>
-  <div class="nav-menu" role="menu" aria-label="Películas">
+  <div class="nav-menu" role="menu" [attr.aria-label]="i18n.t('nav.movies')">
     <a role="menuitem" routerLink="/movies/popular" (click)="closeMenus(); closeMobile()">
-      Populares
+      {{ i18n.t('nav.popular') }}
     </a>
     <a role="menuitem" routerLink="/movies/upcoming" (click)="closeMenus(); closeMobile()">
-      Próximos estrenos
-    </a>
-    <a role="menuitem" routerLink="/movies/top-rate" (click)="closeMenus(); closeMobile()">
-      Mejor calificadas
+      {{ i18n.t('nav.upcoming') }}
     </a>
   </div>
 </ng-template>
 
 <ng-template #tvMenu>
-  <div class="nav-menu" role="menu" aria-label="Series">
+  <div class="nav-menu" role="menu" [attr.aria-label]="i18n.t('nav.tv')">
     <a role="menuitem" routerLink="/tv-series/popular" (click)="closeMenus(); closeMobile()">
-      Populares
+      {{ i18n.t('nav.popular') }}
     </a>
-    <a role="menuitem" routerLink="/tv-series/airing-today" (click)="closeMenus(); closeMobile()">
-      Transmitiendo hoy
-    </a>
-    <a role="menuitem" routerLink="/tv-series/top-rate" (click)="closeMenus(); closeMobile()">
-      Mejor calificadas
+    <a role="menuitem" routerLink="/tv-series/trending" (click)="closeMenus(); closeMobile()">
+      {{ i18n.t('nav.trending') }}
     </a>
   </div>
 </ng-template>
 
 <ng-template #searchPanel>
-  <div class="search-panel" role="dialog" aria-label="Buscador">
+  <div class="search-panel" role="dialog" [attr.aria-label]="i18n.t('nav.searchDialog')">
     @if (query().trim().length >= 2) {
-      <p class="search-panel__label">Sugerencias</p>
+      <p class="search-panel__label">{{ i18n.t('nav.suggestions') }}</p>
 
       @if (suggestions().length) {
         <ul class="search-panel__list">
@@ -112,21 +116,21 @@
                 <img class="search-panel__thumb" [src]="thumbnail(item)" alt="" />
                 <span class="search-panel__text">{{ item.title }}</span>
                 <span class="search-panel__badge">{{
-                  item.type === 'movie' ? 'Película' : 'Serie'
+                  item.type === 'movie' ? i18n.t('media.movie') : i18n.t('media.tv')
                 }}</span>
               </button>
             </li>
           }
         </ul>
       } @else {
-        <p class="search-panel__empty">Sin resultados todavía.</p>
+        <p class="search-panel__empty">{{ i18n.t('nav.noSuggestions') }}</p>
       }
     } @else {
       <div class="search-panel__head">
-        <p class="search-panel__label">Búsquedas recientes</p>
+        <p class="search-panel__label">{{ i18n.t('nav.recentSearches') }}</p>
         @if (history().length) {
           <button type="button" class="btn btn--ghost btn--sm" (click)="removeHistory()">
-            Limpiar
+            {{ i18n.t('nav.clear') }}
           </button>
         }
       </div>
@@ -142,7 +146,7 @@
           }
         </ul>
       } @else {
-        <p class="search-panel__empty">Todavía no buscaste nada.</p>
+        <p class="search-panel__empty">{{ i18n.t('nav.noRecentSearches') }}</p>
       }
     }
 
@@ -152,7 +156,7 @@
       (click)="submitSearch()"
       [disabled]="query().trim().length < 2"
     >
-      Buscar “{{ query().trim() }}”
+      {{ i18n.t('nav.searchCta', { query: query().trim() }) }}
     </button>
   </div>
 </ng-template>

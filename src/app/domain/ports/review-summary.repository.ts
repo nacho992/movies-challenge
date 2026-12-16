@@ -9,9 +9,10 @@ import type { ReviewSummaryState } from '../models/review.model';
  * The type is part of the request since fase 2 etapa 3: TMDB movie and tv
  * ids are separate id spaces, so an id alone does not identify a title.
  *
- * Since etapa 4 the result is a small union: a summary, or the backend's
- * explicit "no material" answer (404). Technical failures are not part of
- * it — the use case degrades those to null.
+ * Since etapa 4 the result is a small union: a summary, the backend's
+ * explicit "no material" answer (404), or its temporary high-demand answer
+ * (503 `summary_generation_overloaded`). Other technical failures are not
+ * part of it — the use case degrades those to null.
  */
 export abstract class ReviewSummaryRepository {
   abstract getSummary(type: MediaType, id: number): Observable<ReviewSummaryState>;

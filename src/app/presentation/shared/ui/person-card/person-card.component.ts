@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { CastMember } from '../../../../domain/models/media.model';
 import { imageUrl } from '../../util/image-url';
 
@@ -12,7 +13,7 @@ import { imageUrl } from '../../util/image-url';
     <a
       class="person-card"
       [routerLink]="['/person', person().id]"
-      [attr.aria-label]="'Ver filmografía de ' + person().name"
+      [attr.aria-label]="i18n.t('personCard.viewFilmography', { name: person().name })"
     >
       @if (person().profilePath) {
         <img class="person-card__photo" [src]="photo()" [alt]="person().name" loading="lazy" />
@@ -75,6 +76,7 @@ import { imageUrl } from '../../util/image-url';
   ],
 })
 export class PersonCardComponent {
+  protected readonly i18n = inject(I18nService);
   readonly person = input.required<CastMember>();
 
   protected readonly photo = computed(() => imageUrl(this.person().profilePath, 'w185'));

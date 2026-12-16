@@ -2,6 +2,7 @@ import { DestroyRef, computed, signal, type Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, type Observable, type Subscription } from 'rxjs';
 
+import { es } from '../../../application/i18n/i18n.service';
 import type { Paged } from '../../../domain/models/media.model';
 
 /** Consecutive pages with zero fresh items (post filter/dedup) allowed before paging stops. */
@@ -10,6 +11,7 @@ const MAX_EMPTY_STREAK = 2;
 export interface PagedFeedOptions<T> {
   filter?: (item: T) => boolean;
   key?: (item: T) => string | number;
+  errorMessage?: () => string;
 }
 
 /**
@@ -75,7 +77,8 @@ export class PagedFeed<T> {
       )
       .subscribe({
         next: (paged) => this.append(paged),
-        error: () => this.errorSignal.set('No pudimos cargar el contenido. Intentá de nuevo.'),
+        error: () =>
+          this.errorSignal.set(this.options.errorMessage?.() ?? es['errors.loadContent']),
       });
   }
 

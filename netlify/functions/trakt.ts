@@ -1,8 +1,7 @@
-import { createTmdbProxy } from '../shared/tmdb-proxy';
+import { createTraktProxy } from '../shared/trakt-proxy';
 
-const proxy = createTmdbProxy(() => ({
-  apiKey: process.env.TMDB_API_KEY,
-  bearerToken: process.env.TMDB_TOKEN,
+const proxy = createTraktProxy(() => ({
+  clientId: process.env.TRAKT_CLIENT_ID,
 }));
 
 export default async function handler(request: Request): Promise<Response> {
@@ -16,5 +15,5 @@ export default async function handler(request: Request): Promise<Response> {
 }
 
 export const config = {
-  path: '/api/tmdb/*',
+  path: '/api/trakt/*',
 };

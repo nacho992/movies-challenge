@@ -1,84 +1,112 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const person = {
-  id: 1,
   name: 'Actor 1',
+  ids: { trakt: 5, slug: 'actor-1', tmdb: 1 },
   biography: 'Actor de prueba con una filmografía variada.',
-  profile_path: '/actor-1.jpg',
   birthday: '1990-01-01',
-  deathday: null,
-  place_of_birth: 'Madrid',
+  death: null,
+  birthplace: 'Madrid',
   known_for_department: 'Acting',
+  images: { headshot: ['https://media.trakt.tv/images/actor-1.jpg'] },
+};
+
+const movieSummary = {
+  title: 'Dune',
+  year: 2021,
+  ids: { trakt: 7, slug: 'dune-2021', tmdb: 438631 },
+  overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
+  released: '2021-10-22',
+  runtime: 155,
+  country: 'us',
+  status: 'released',
+  rating: 8.1,
+  votes: 1000,
+  genres: ['science-fiction'],
+  language: 'en',
+  images: {
+    poster: ['https://media.trakt.tv/images/poster.jpg'],
+    fanart: ['https://media.trakt.tv/images/backdrop.jpg'],
+  },
+};
+
+const showSummary = {
+  title: 'Serie Uno',
+  year: 2020,
+  ids: { trakt: 8, slug: 'serie-uno', tmdb: 1399 },
+  overview: 'Una serie de prueba.',
+  first_aired: '2020-01-01',
+  country: 'us',
+  rating: 7.5,
+  votes: 20,
+  genres: ['drama'],
+  language: 'en',
+  images: { poster: ['https://media.trakt.tv/images/tv.jpg'] },
 };
 
 const movieDetails = {
-  id: 438631,
-  title: 'Dune',
-  overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
-  poster_path: '/poster.jpg',
-  backdrop_path: '/backdrop.jpg',
-  vote_average: 8.1,
-  vote_count: 1000,
-  runtime: 155,
-  status: 'Released',
-  tagline: null,
-  release_date: '2021-10-22',
-  genres: [],
-};
-
-const combinedCredits = {
-  cast: [
-    {
-      id: 438631,
-      media_type: 'movie',
-      title: 'Dune',
-      release_date: '2021-10-22',
-      poster_path: '/poster.jpg',
-      vote_average: 8.1,
-      popularity: 50,
-      genre_ids: [878],
-      character: 'Paul Atreides',
-    },
-    {
-      id: 1399,
-      media_type: 'tv',
-      name: 'Serie Uno',
-      first_air_date: '2020-01-01',
-      poster_path: '/tv.jpg',
-      vote_average: 7.5,
-      popularity: 20,
-      genre_ids: [18],
-      character: 'Rol',
-    },
-  ],
+  ...movieSummary,
+  images: {
+    poster: ['https://media.trakt.tv/images/poster.jpg'],
+    fanart: ['https://media.trakt.tv/images/backdrop.jpg'],
+  },
 };
 
 async function mockPersonApi(page: Page): Promise<void> {
-  await page.route('**/api/tmdb/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('https://media.trakt.tv/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('**/api/trakt/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
-    if (path === 'person/1/combined_credits') {
-      return route.fulfill({ json: combinedCredits });
+    if (path === 'search/tmdb/1') {
+      return route.fulfill({ json: [{ type: 'person', person }] });
     }
 
-    if (path === 'person/1') {
+    if (path === 'people/5') {
       return route.fulfill({ json: person });
     }
 
-    if (path === 'movie/438631') {
+    if (path === 'people/5/movies') {
+      return route.fulfill({
+        json: { cast: [{ character: 'Paul Atreides', movie: movieSummary }], crew: {} },
+      });
+    }
+
+    if (path === 'people/5/shows') {
+      return route.fulfill({
+        json: { cast: [{ character: 'Rol', show: showSummary }], crew: {} },
+      });
+    }
+
+    if (path === 'search/tmdb/438631') {
+      return route.fulfill({ json: [{ type: 'movie', movie: movieSummary }] });
+    }
+
+    if (path === 'movies/7') {
       return route.fulfill({ json: movieDetails });
     }
 
-    if (path.startsWith('movie/438631/credits')) {
+    if (path === 'movies/7/people') {
       return route.fulfill({ json: { cast: [] } });
     }
 
-    if (path.startsWith('movie/438631/videos')) {
-      return route.fulfill({ json: { results: [] } });
+    if (path === 'movies/7/videos' || path === 'movies/7/comments/likes') {
+      return route.fulfill({ json: [] });
     }
 
     return route.fulfill({
-      json: { page: 1, total_pages: 1, total_results: 0, results: [] },
+      json: [],
+      headers: {
+        'x-pagination-page': '1',
+        'x-pagination-page-count': '0',
+        'x-pagination-item-count': '0',
+      },
     });
   });
 }
@@ -107,18 +135,26 @@ test('person page lists movies and series and filters by type', async ({ page })
 });
 
 test('person page shows the shared page skeleton while loading', async ({ page }) => {
-  await page.route('**/api/tmdb/**', async (route) => {
-    const url = new URL(route.request().url());
-    const path = url.pathname.replace('/api/tmdb/', '');
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('https://media.trakt.tv/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('**/api/trakt/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
-    if (path === 'person/1') {
+    if (path === 'search/tmdb/1') {
+      return route.fulfill({ json: [{ type: 'person', person }] });
+    }
+
+    if (path === 'people/5') {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       return route.fulfill({ json: person });
     }
 
-    return route.fulfill({
-      json: { page: 1, total_pages: 1, total_results: 0, results: [] },
-    });
+    return route.fulfill({ json: [] });
   });
 
   await page.goto('/person/1');

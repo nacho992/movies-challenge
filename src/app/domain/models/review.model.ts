@@ -1,4 +1,4 @@
-/** A user review of a movie or TV show (TMDB). */
+/** A user review of a movie or TV show. */
 export interface MediaReview {
   id: string;
   author: string;
@@ -42,9 +42,11 @@ export interface ReviewSummary {
 }
 
 /**
- * What the summary endpoint can resolve to: a summary, or the backend's
- * explicit "no material" answer (404) — which the UI shows as a message
- * instead of hiding the block. A technical failure is NOT part of this
- * union: the use case degrades it to null (silent, by product rule).
+ * What the summary endpoint can resolve to: a summary, the backend's
+ * explicit "no material" answer (404), or its temporary "high demand"
+ * capacity answer (503 `summary_generation_overloaded`). Both product
+ * states become messages instead of hiding the block. Any other technical
+ * failure is NOT part of this union: the use case degrades it to null
+ * (silent, by product rule).
  */
-export type ReviewSummaryState = ReviewSummary | 'empty';
+export type ReviewSummaryState = ReviewSummary | 'empty' | 'overloaded';

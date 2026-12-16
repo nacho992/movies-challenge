@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
+import { I18nService } from '../../../../application/i18n/i18n.service';
 
 @Component({
   selector: 'app-footer',
@@ -10,20 +12,21 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
           <span class="footer__logo" aria-hidden="true">M</span>
           <div>
             <p class="footer__title">Movies Challenge</p>
-            <p class="footer__copy">Datos de películas y series por TMDB.</p>
+            <p class="footer__copy">{{ i18n.t('footer.copy') }}</p>
           </div>
         </div>
 
-        <nav class="footer__links" aria-label="Enlaces externos">
-          <a href="https://developers.themoviedb.org/" target="_blank" rel="noopener noreferrer">
-            Documentación de TMDB
+        <nav class="footer__links" [attr.aria-label]="i18n.t('footer.externalLinks')">
+          <a href="https://trakt.docs.apiary.io/" target="_blank" rel="noopener noreferrer">
+            {{ i18n.t('footer.traktDocs') }}
           </a>
-          <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
-            themoviedb.org
-          </a>
+          <a href="https://trakt.tv/" target="_blank" rel="noopener noreferrer"> trakt.tv </a>
         </nav>
 
-        <p class="footer__legal">© {{ year }} Movies Challenge</p>
+        <div class="footer__legal">
+          <p>{{ i18n.t('footer.traktNotice') }}</p>
+          <p>{{ i18n.t('footer.legal', { year }) }}</p>
+        </div>
       </div>
     </footer>
   `,
@@ -87,5 +90,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   ],
 })
 export class FooterComponent {
+  protected readonly i18n = inject(I18nService);
   protected readonly year = new Date().getFullYear();
 }

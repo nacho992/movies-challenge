@@ -67,6 +67,29 @@
   transform: scale(1.04);
 }
 
+.media-card__rank {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 1.85rem;
+  height: 1.85rem;
+  padding-inline: 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: var(--radius-pill);
+  background: rgb(var(--color-bg-rgb) / 0.78);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
 .media-card__rating {
   position: absolute;
   right: var(--space-2);

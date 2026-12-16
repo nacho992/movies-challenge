@@ -2,6 +2,7 @@ import { DatePipe, Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { I18nService } from '../../../application/i18n/i18n.service';
 import {
   GetPersonDetails,
   GetPersonFilmography,
@@ -12,6 +13,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 import { PageSkeletonComponent } from '../../shared/ui/page-skeleton/page-skeleton.component';
 import { TabItemDirective } from '../../shared/ui/tabs/tab-item.directive';
 import { TabsComponent } from '../../shared/ui/tabs/tabs.component';
+import { TranslateDirective } from '../../shared/ui/translate/translate.directive';
 import { hasArtwork } from '../../shared/util/has-artwork';
 import { imageUrl } from '../../shared/util/image-url';
 import { PersonCreditsComponent } from './person-credits.component';
@@ -28,6 +30,7 @@ type CreditTab = 'all' | 'movie' | 'tv';
     PageSkeletonComponent,
     TabsComponent,
     TabItemDirective,
+    TranslateDirective,
     PersonCreditsComponent,
   ],
   templateUrl: './person.page.html',
@@ -37,6 +40,7 @@ export class PersonPage {
   private readonly getPersonDetails = inject(GetPersonDetails);
   private readonly getPersonFilmography = inject(GetPersonFilmography);
   private readonly location = inject(Location);
+  protected readonly i18n = inject(I18nService);
 
   readonly id = input.required<string>();
 
@@ -98,15 +102,15 @@ export class PersonPage {
   roleLabel(value: string | null): string {
     switch (value) {
       case 'Acting':
-        return 'Actuación';
+        return this.i18n.t('person.roleActing');
       case 'Directing':
-        return 'Dirección';
+        return this.i18n.t('person.roleDirecting');
       case 'Writing':
-        return 'Guion';
+        return this.i18n.t('person.roleWriting');
       case 'Production':
-        return 'Producción';
+        return this.i18n.t('person.roleProduction');
       default:
-        return value ?? 'Talento';
+        return value ?? this.i18n.t('person.roleUnknown');
     }
   }
 

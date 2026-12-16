@@ -1,4 +1,8 @@
-<div class="horizontal-scroller">
+<div
+  class="horizontal-scroller"
+  [class.horizontal-scroller--fade-start]="overflowing() && canScrollPrevious()"
+  [class.horizontal-scroller--fade-end]="overflowing() && canScrollNext()"
+>
   <div
     class="horizontal-scroller__track"
     [class.horizontal-scroller__track--snap]="snap()"
@@ -13,8 +17,8 @@
       class="horizontal-scroller__nav"
       [previousDisabled]="!canScrollPrevious()"
       [nextDisabled]="!canScrollNext()"
-      [previousLabel]="previousLabel()"
-      [nextLabel]="nextLabel()"
+      [previousLabel]="previousLabel() ?? i18n.t('common.previous')"
+      [nextLabel]="nextLabel() ?? i18n.t('common.next')"
       (previous)="scroll(-1)"
       (next)="scroll(1)"
     />

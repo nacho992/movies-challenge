@@ -6,6 +6,7 @@
     [videos]="trailerVideos()"
     [summary]="reviewSummary()"
     [summaryEmpty]="summaryEmpty()"
+    [summaryOverloaded]="summaryOverloaded()"
     [summaryLoading]="summaryLoading()"
     [reviews]="reviewsFeed.items()"
     [reviewsLoading]="reviewsFeed.loading()"
@@ -20,9 +21,9 @@
 } @else if (details.error()) {
   <section class="container page">
     <app-empty-state
-      title="No pudimos cargar los detalles"
-      message="Puede que el título ya no esté disponible en TMDB."
-      actionLabel="Volver"
+      [title]="i18n.t('details.loadErrorTitle')"
+      [message]="i18n.t('details.loadErrorBody')"
+      [actionLabel]="i18n.t('common.goBack')"
       (action)="goBack()"
     />
   </section>

@@ -12,16 +12,25 @@
         class="video-card"
         (click)="play(item)"
         [disabled]="loadingId() !== null"
-        [attr.aria-label]="'Ver tráiler de ' + item.title"
+        [attr.aria-label]="i18n.t('videos.watchTitle', { title: item.title })"
       >
         <img class="video-card__image" [src]="backdrop(item)" [alt]="item.title" loading="lazy" />
+        <span class="video-card__scrim" aria-hidden="true"></span>
         <span class="video-card__play" aria-hidden="true">
           {{ loadingId() === item.id ? '…' : '▶' }}
         </span>
-        <span class="video-card__title">{{ item.title }}</span>
+        <span class="video-card__info">
+          <span class="video-card__title">{{ item.title }}</span>
+          <span class="video-card__meta">
+            {{ i18n.t(item.type === 'movie' ? 'media.movie' : 'media.tv') }}
+            @if (item.releaseDate) {
+              <span> · {{ item.releaseDate.slice(0, 4) }}</span>
+            }
+          </span>
+        </span>
       </button>
     }
   </div>
 } @else {
-  <p class="text-muted">No hay avances disponibles.</p>
+  <p class="text-muted">{{ i18n.t('videos.empty') }}</p>
 }

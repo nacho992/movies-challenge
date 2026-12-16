@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { I18nService } from '../../../application/i18n/i18n.service';
 import { GetMediaDetails } from '../../../application/use-cases/media.use-cases';
 import { GetMovieReviews, GetReviewSummary } from '../../../application/use-cases/review.use-cases';
 import type {
@@ -44,6 +45,7 @@ export class DetailsPage {
   private readonly getReviewSummary = inject(GetReviewSummary);
   private readonly toast = inject(ToastService);
   private readonly location = inject(Location);
+  protected readonly i18n = inject(I18nService);
 
   readonly id = input.required<string>();
   readonly mediaType = input.required<MediaType>();
@@ -67,11 +69,11 @@ export class DetailsPage {
 
   readonly trailerVideos = computed<readonly Video[]>(() => this.media()?.videos ?? []);
 
-  /** Paginated reviews feed — same util as the grids, reset on route change. */
+  /** Paginated Trakt comments feed — same util as the grids, reset on route change. */
   readonly reviewsFeed = new PagedFeed<MediaReview>(
     (page) => this.getMovieReviews.execute(this.reference().type, this.reference().id, page),
     inject(DestroyRef),
-    { key: (item) => item.id },
+    { key: (item) => item.id, errorMessage: () => this.i18n.t('errors.loadContent') },
   );
 
   /** Active tab — owned here so the summary stays deferred until opened. */
@@ -79,7 +81,7 @@ export class DetailsPage {
 
   /**
    * AI summary — fetched when the Comentarios tab opens, not on page load:
-   * a visit that never opens it costs zero TMDB/Gemini quota. Null params
+   * a visit that never opens it costs zero summary/Gemini quota. Null params
    * keep the resource idle (and cancel an in-flight poll on navigation).
    */
   readonly summary = rxResource({
@@ -89,7 +91,7 @@ export class DetailsPage {
 
   readonly reviewSummary = computed<ReviewSummary | null>(() => {
     const value: ReviewSummaryState | null = this.summary.hasValue() ? this.summary.value() : null;
-    return value && value !== 'empty' ? value : null;
+    return value && typeof value === 'object' ? value : null;
   });
 
   /** Explicit "no material" answer: shown, not hidden (etapa 4). */
@@ -97,12 +99,19 @@ export class DetailsPage {
     () => this.summary.hasValue() && this.summary.value() === 'empty',
   );
 
+  /** Temporary capacity answer: tell the user the provider is overloaded. */
+  readonly summaryOverloaded = computed(
+    () => this.summary.hasValue() && this.summary.value() === 'overloaded',
+  );
+
   readonly summaryLoading = computed(() => this.summary.isLoading());
 
   constructor() {
     effect(() => {
       if (this.details.error()) {
-        untracked(() => setTimeout(() => this.toast.error('No pudimos cargar los detalles.'), 0));
+        untracked(() =>
+          setTimeout(() => this.toast.error(this.i18n.t('details.loadErrorToast')), 0),
+        );
       }
     });
 

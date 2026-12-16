@@ -12,19 +12,10 @@ export class GetPopularTv {
 }
 
 @Injectable({ providedIn: 'root' })
-export class GetAiringTodayTv {
+export class GetTrendingTv {
   private readonly repository = inject(TvRepository);
 
   execute(page = 1) {
-    return this.repository.getAiringTodayTv(page);
-  }
-}
-
-@Injectable({ providedIn: 'root' })
-export class GetTopRatedTv {
-  private readonly repository = inject(TvRepository);
-
-  execute(page = 1) {
-    return this.repository.getTopRatedTv(page);
+    return this.repository.getTrendingTv(page);
   }
 }

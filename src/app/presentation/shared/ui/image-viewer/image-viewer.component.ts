@@ -10,9 +10,10 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { MediaImage } from '../../../../domain/models/media.model';
 import { Flip, gsap, motion, prefersReducedMotion } from '../../anim/gsap';
-import { imageSrcSet, imageUrl } from '../../util/image-url';
+import { galleryImageSrcSet, imageUrl, originalImageUrl } from '../../util/image-url';
 import { swipeDirection, type SwipePoint } from '../../util/swipe-gesture';
 import { IMAGE_FLIP_ID, type ImageViewerData } from './image-viewer.model';
 
@@ -30,6 +31,7 @@ import { IMAGE_FLIP_ID, type ImageViewerData } from './image-viewer.model';
 export class ImageViewerComponent {
   protected readonly data = inject<ImageViewerData>(DIALOG_DATA);
   private readonly dialogRef = inject(DialogRef);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly images = this.data.images;
   protected readonly title = this.data.title;
@@ -38,10 +40,13 @@ export class ImageViewerComponent {
 
   protected readonly index = signal(this.data.index);
   protected readonly current = computed<MediaImage | undefined>(() => this.images[this.index()]);
-  protected readonly currentUrl = computed(() => imageUrl(this.current()?.path, 'w1280'));
+  protected readonly currentUrl = computed(() => {
+    const image = this.current();
+    return image ? originalImageUrl(image.path) : imageUrl(null, 'w1280');
+  });
   protected readonly currentSrcSet = computed(() => {
     const image = this.current();
-    return image ? imageSrcSet(image.path) : '';
+    return image ? galleryImageSrcSet(image.path, image.width) : '';
   });
   protected readonly ambient = computed(() => {
     const image = this.current();
@@ -50,8 +55,12 @@ export class ImageViewerComponent {
   protected readonly thumbs = computed(() =>
     this.images.map((image) => ({ path: image.path, url: imageUrl(image.path, 'w300') })),
   );
-  protected readonly label = computed(
-    () => `Fotograma de ${this.title}, ${this.index() + 1} de ${this.images.length}`,
+  protected readonly label = computed(() =>
+    this.i18n.t('viewer.frameLabel', {
+      title: this.title,
+      index: this.index() + 1,
+      total: this.images.length,
+    }),
   );
 
   private readonly media = viewChild<ElementRef<HTMLImageElement>>('media');

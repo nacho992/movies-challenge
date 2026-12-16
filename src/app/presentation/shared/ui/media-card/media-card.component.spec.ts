@@ -1,7 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
+import {
+  NATIVE_TRANSLATOR,
+  TRANSLATION_TIMEOUT_MS,
+  TRANSLATION_WORKER_FACTORY,
+  type NativeTranslatorApi,
+} from '../../../../application/i18n/translation.service';
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { MediaCardComponent } from './media-card.component';
 
@@ -19,19 +26,44 @@ function media(overrides: Partial<MediaSummary> = {}): MediaSummary {
     voteCount: 34_000,
     popularity: 100,
     genreIds: [878],
+    originalLanguage: 'en',
+    originCountry: [],
     adult: false,
     ...overrides,
   };
 }
 
-function render(overrides: Partial<MediaSummary> = {}) {
-  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+async function flushMicrotasks(): Promise<void> {
+  for (let index = 0; index < 12; index++) {
+    await Promise.resolve();
+  }
+}
+
+function render(overrides: Partial<MediaSummary> = {}, native?: NativeTranslatorApi) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: NATIVE_TRANSLATOR, useValue: native },
+      {
+        provide: TRANSLATION_WORKER_FACTORY,
+        useValue: () => {
+          throw new Error('worker disabled in unit tests');
+        },
+      },
+      { provide: TRANSLATION_TIMEOUT_MS, useValue: 1_000 },
+    ],
+  });
   const fixture = TestBed.createComponent(MediaCardComponent);
   fixture.componentRef.setInput('media', media(overrides));
   return fixture;
 }
 
 describe('MediaCardComponent', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
   it('renders title, year and rating for a movie, linking to its details', () => {
     const fixture = render();
     fixture.detectChanges();
@@ -78,6 +110,28 @@ describe('MediaCardComponent', () => {
 
     const fallbackCard = fixture.nativeElement.querySelector('img') as HTMLImageElement | null;
     expect(fallbackCard?.getAttribute('src')).toBe('assets/img-notFound.jpg');
+  });
+
+  it('keeps movie titles in cards untranslated even in Spanish', async () => {
+    const translate = vi.fn(async (text: string) => `ES:${text}`);
+    const native: NativeTranslatorApi = {
+      availability: vi.fn(async () => 'available' as const),
+      create: vi.fn(async () => ({ translate })),
+    };
+    const fixture = render({ title: 'Interstellar' }, native);
+    TestBed.inject(I18nService).setLanguage('es');
+
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const link = element.querySelector('a.media-card__link');
+    const image = element.querySelector('img');
+    expect(element.querySelector('.media-card__title')?.textContent?.trim()).toBe('Interstellar');
+    expect(link?.getAttribute('aria-label')).toBe('Interstellar');
+    expect(image?.getAttribute('alt')).toBe('Interstellar');
+    expect(translate).not.toHaveBeenCalled();
   });
 
   it('applies the slide variant class only when requested', () => {

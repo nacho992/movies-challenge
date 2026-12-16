@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import { GetVideos } from '../../../../application/use-cases/media.use-cases';
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { ToastService } from '../../../core/toast/toast.service';
@@ -21,6 +22,7 @@ import { backdropImageUrl } from '../../../shared/util/image-url';
 @Component({
   selector: 'app-slides-videos',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
   templateUrl: './slides-videos.component.html',
   styleUrl: './slides-videos.component.scss',
 })
@@ -38,6 +40,7 @@ export class SlidesVideosComponent {
   private readonly dialog = inject(Dialog);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly i18n = inject(I18nService);
 
   backdrop(item: MediaSummary): string {
     return backdropImageUrl(item.backdropPath ?? item.posterPath);
@@ -45,6 +48,13 @@ export class SlidesVideosComponent {
 
   play(item: MediaSummary): void {
     if (this.loadingId() !== null) {
+      return;
+    }
+
+    // Trakt list items already carry a trailer URL (T8); open it without a round-trip.
+    const direct = this.videoFromTrailerUrl(item);
+    if (direct) {
+      this.openTrailer(direct);
       return;
     }
 
@@ -66,21 +76,52 @@ export class SlidesVideosComponent {
             videos[0];
 
           if (!video) {
-            this.toast.show('No hay tráiler disponible para este título.', 'warning');
+            this.toast.show(this.i18n.t('videos.noTrailer'), 'warning');
             return;
           }
 
-          this.dialog.open(TrailerDialogComponent, {
-            data: video,
-            panelClass: 'trailer-dialog',
-            width: 'min(960px, 94vw)',
-            maxWidth: '94vw',
-          });
+          this.openTrailer(video);
         },
         error: () => {
           this.loadingId.set(null);
-          this.toast.error('No pudimos cargar el tráiler.');
+          this.toast.error(this.i18n.t('videos.trailerError'));
         },
       });
+  }
+
+  private openTrailer(video: import('../../../../domain/models/media.model').Video): void {
+    this.dialog.open(TrailerDialogComponent, {
+      data: video,
+      panelClass: 'trailer-dialog',
+      width: 'min(960px, 94vw)',
+      maxWidth: '94vw',
+    });
+  }
+
+  private videoFromTrailerUrl(item: MediaSummary) {
+    const url = item.trailerUrl;
+    if (!url) {
+      return null;
+    }
+
+    const key =
+      /[?&]v=([A-Za-z0-9_-]{6,})/.exec(url)?.[1] ??
+      /youtu\.be\/([A-Za-z0-9_-]{6,})/.exec(url)?.[1] ??
+      /\/embed\/([A-Za-z0-9_-]{6,})/.exec(url)?.[1] ??
+      /\/shorts\/([A-Za-z0-9_-]{6,})/.exec(url)?.[1];
+
+    if (!key) {
+      return null;
+    }
+
+    return {
+      id: key,
+      key,
+      name: item.title,
+      site: 'YouTube',
+      type: 'Trailer',
+      official: true,
+      language: '',
+    };
   }
 }

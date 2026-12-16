@@ -1,226 +1,301 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+const posterUrl = 'https://media.trakt.tv/images/poster.jpg';
+const backdropUrl = 'https://media.trakt.tv/images/backdrop.jpg';
+const still2Url = 'https://media.trakt.tv/images/still-2.jpg';
 
 const movieSummary = {
-  id: 438631,
   title: 'Dune',
-  original_title: 'Dune',
+  year: 2021,
+  ids: { trakt: 7, slug: 'dune-2021', imdb: 'tt1160419', tmdb: 438631 },
   overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
-  poster_path: '/poster.jpg',
-  backdrop_path: '/backdrop.jpg',
-  release_date: '2021-10-22',
-  vote_average: 8.1,
-  vote_count: 1000,
-  popularity: 50,
-  genre_ids: [878],
-  adult: false,
+  released: '2021-10-22',
+  runtime: 155,
+  country: 'us',
+  status: 'released',
+  rating: 8.1,
+  votes: 1000,
+  genres: ['science-fiction'],
+  language: 'en',
+  trailer: 'https://www.youtube.com/watch?v=abc123',
+  images: {
+    poster: [posterUrl],
+    fanart: [backdropUrl, still2Url],
+  },
+};
+
+const movieDetails = {
+  ...movieSummary,
+  tagline: 'El miedo es el asesino de la mente.',
 };
 
 const castFixture = Array.from({ length: 12 }, (_, index) => ({
-  id: index + 1,
-  name: `Actor ${index + 1}`,
   character: `Personaje ${index + 1}`,
-  profile_path: `/profile-${index + 1}.jpg`,
-  order: index,
+  person: {
+    name: `Actor ${index + 1}`,
+    ids: { trakt: 100 + index, tmdb: index + 1 },
+    images: {
+      headshot: [`https://media.trakt.tv/images/profile-${index + 1}.jpg`],
+    },
+  },
 }));
 
 const videosFixture = [
   {
     id: 'v1',
-    key: 'abc123',
-    name: 'Trailer oficial',
-    site: 'YouTube',
-    type: 'Trailer',
+    title: 'Trailer oficial',
+    url: 'https://www.youtube.com/watch?v=abc123',
+    type: 'trailer',
     official: true,
-    iso_639_1: 'es',
+    language: 'es',
   },
 ];
 
-const movieDetails = {
-  id: 438631,
-  title: 'Dune',
-  overview: 'Paul Atreides viaja al planeta más peligroso del universo.',
-  poster_path: '/poster.jpg',
-  backdrop_path: '/backdrop.jpg',
-  vote_average: 8.1,
-  vote_count: 1000,
-  runtime: 155,
-  status: 'Released',
-  tagline: 'El miedo es el asesino de la mente.',
-  release_date: '2021-10-22',
-  genres: [{ id: 878, name: 'Ciencia ficción' }],
-  images: {
-    backdrops: [
-      {
-        file_path: '/backdrop.jpg',
-        width: 1920,
-        height: 1080,
-        iso_639_1: null,
-        vote_average: 9,
-        vote_count: 12,
-        aspect_ratio: 1.78,
-      },
-      {
-        file_path: '/still-2.jpg',
-        width: 1920,
-        height: 1080,
-        iso_639_1: null,
-        vote_average: 7,
-        vote_count: 8,
-        aspect_ratio: 1.78,
-      },
-      {
-        file_path: '/still-3.jpg',
-        width: 1920,
-        height: 1080,
-        iso_639_1: 'es',
-        vote_average: 5,
-        vote_count: 3,
-        aspect_ratio: 1.78,
-      },
-    ],
-  },
-  // Details append their credits and trailers: no extra endpoint is called.
-  credits: { cast: castFixture },
-  videos: { results: videosFixture },
-};
-
 const tvDetails = {
-  id: 84773,
-  name: 'Serie Correcta',
+  title: 'Serie Correcta',
+  year: 2022,
+  ids: { trakt: 8, slug: 'serie-correcta', tmdb: 84773 },
   overview: 'Una serie de prueba.',
-  poster_path: '/tv-poster.jpg',
-  backdrop_path: '/tv-backdrop.jpg',
-  vote_average: 8,
-  vote_count: 100,
-  number_of_seasons: 1,
-  number_of_episodes: 8,
-  status: 'Returning Series',
-  tagline: null,
-  first_air_date: '2022-09-01',
-  last_air_date: '2024-08-29',
-  genres: [{ id: 10765, name: 'Sci-Fi & Fantasy' }],
+  first_aired: '2022-09-01',
+  last_aired: '2024-08-29',
+  runtime: 45,
+  country: 'us',
+  status: 'returning series',
+  rating: 8,
+  votes: 100,
+  genres: ['drama'],
+  language: 'en',
+  images: {
+    poster: ['https://media.trakt.tv/images/tv-poster.jpg'],
+  },
 };
 
-const paged = (results: unknown[]) => ({
-  page: 1,
-  total_pages: 1,
-  total_results: results.length,
-  results,
-});
+const tvSeasons = [
+  {
+    number: 1,
+    episodes: Array.from({ length: 8 }, (_, index) => ({ number: index + 1, season: 1 })),
+  },
+];
 
-async function mockTmdb(page: Page): Promise<void> {
-  await page.route('**/api/tmdb/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+const personDto = {
+  name: 'Actor 1',
+  ids: { trakt: 5, slug: 'actor-1', tmdb: 1 },
+  biography: 'Actor de prueba.',
+  birthday: '1990-01-01',
+  death: null,
+  birthplace: 'Madrid',
+  known_for_department: 'Acting',
+  images: { headshot: ['https://media.trakt.tv/images/actor-1.jpg'] },
+};
 
-    if (path === 'person/1/combined_credits') {
+const commentsMovie = [
+  {
+    id: 11,
+    comment: 'Una obra maestra del cine moderno.',
+    spoiler: false,
+    created_at: '2026-11-20T14:32:11Z',
+    rating: 9,
+    user: { username: 'Crítico Uno' },
+  },
+  {
+    id: 12,
+    comment: 'Me pareció irregular pero memorable.',
+    spoiler: false,
+    created_at: '2026-10-02T10:00:00Z',
+    rating: null,
+    user: { username: 'Crítica Dos' },
+  },
+];
+
+const commentsTv = [
+  {
+    id: 13,
+    comment: 'Buen episodio piloto.',
+    spoiler: false,
+    created_at: '2026-09-15T08:00:00Z',
+    rating: 7,
+    user: { username: 'Espectador' },
+  },
+];
+
+function pagedHeaders(page: number, totalPages: number, totalItems: number) {
+  return {
+    'x-pagination-page': String(page),
+    'x-pagination-page-count': String(totalPages),
+    'x-pagination-item-count': String(totalItems),
+    'x-pagination-limit': '20',
+  };
+}
+
+async function mockTrakt(page: Page): Promise<void> {
+  await page.route('**/api/lookup/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/lookup/', '');
+
+    if (path === 'movie/438631/images') {
       return route.fulfill({
         json: {
-          cast: [
+          backdrops: [
             {
-              id: 438631,
-              media_type: 'movie',
-              title: 'Dune',
-              release_date: '2021-10-22',
-              poster_path: '/poster.jpg',
-              vote_average: 8.1,
-              popularity: 50,
-              genre_ids: [878],
-              character: 'Paul Atreides',
+              file_path: '/tmdb-backdrop-1.jpg',
+              width: 1920,
+              height: 1080,
+              iso_639_1: null,
+              vote_average: 9,
             },
             {
-              id: 1399,
-              media_type: 'tv',
-              name: 'Serie Uno',
-              first_air_date: '2020-01-01',
-              poster_path: '/tv.jpg',
-              vote_average: 7.5,
-              popularity: 20,
-              genre_ids: [18],
-              character: 'Rol',
+              file_path: '/tmdb-backdrop-2.jpg',
+              width: 1920,
+              height: 1080,
+              iso_639_1: null,
+              vote_average: 8,
             },
           ],
+          posters: [{ file_path: '/tmdb-poster.jpg', width: 1000, height: 1500, vote_average: 7 }],
         },
       });
     }
 
-    if (path === 'person/1') {
+    if (path === 'tv/84773/images') {
       return route.fulfill({
         json: {
-          id: 1,
-          name: 'Actor 1',
-          biography: 'Actor de prueba.',
-          profile_path: '/actor-1.jpg',
-          birthday: '1990-01-01',
-          deathday: null,
-          place_of_birth: 'Madrid',
-          known_for_department: 'Acting',
+          backdrops: [
+            {
+              file_path: '/tmdb-tv-backdrop.jpg',
+              width: 1920,
+              height: 1080,
+              iso_639_1: null,
+              vote_average: 8,
+            },
+          ],
+          posters: [],
         },
       });
     }
 
-    if (path === 'tv/84773') {
-      return route.fulfill({ json: tvDetails });
+    return route.fulfill({ json: {} });
+  });
+  await page.route('https://media.trakt.tv/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('https://image.tmdb.org/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('**/api/trakt/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
+
+    if (path === 'search/tmdb/438631') {
+      return route.fulfill({ json: [{ type: 'movie', movie: movieSummary }] });
     }
 
-    if (path === 'movie/84773') {
-      return route.fulfill({
-        json: { ...movieDetails, id: 84773, title: 'Película Incorrecta' },
-      });
+    if (path === 'search/tmdb/84773') {
+      return route.fulfill({ json: [{ type: 'show', show: tvDetails }] });
     }
 
-    if (path === 'movie/438631') {
+    if (path === 'search/tmdb/1') {
+      return route.fulfill({ json: [{ type: 'person', person: personDto }] });
+    }
+
+    if (path === 'movies/7') {
       return route.fulfill({ json: movieDetails });
     }
 
-    if (path.startsWith('movie/438631/reviews')) {
+    if (path === 'movies/7/people') {
+      return route.fulfill({ json: { cast: castFixture } });
+    }
+
+    if (path === 'movies/7/videos') {
+      return route.fulfill({ json: videosFixture });
+    }
+
+    if (path === 'movies/7/comments/likes') {
       return route.fulfill({
-        json: paged([
-          {
-            id: 'r1',
-            author: 'Crítico Uno',
-            content: 'Una obra maestra del cine moderno.',
-            created_at: '2026-11-20T14:32:11Z',
-            author_details: { username: 'critico1', rating: 9, avatar_path: null },
-          },
-          {
-            id: 'r2',
-            author: 'Crítica Dos',
-            content: 'Me pareció irregular pero memorable.',
-            created_at: '2026-10-02T10:00:00Z',
-            author_details: { username: 'critica2', rating: null, avatar_path: null },
-          },
-        ]),
+        json: commentsMovie,
+        headers: pagedHeaders(1, 1, commentsMovie.length),
       });
     }
 
-    if (path.startsWith('tv/84773/reviews')) {
+    if (path === 'movies/8') {
       return route.fulfill({
-        json: paged([
-          {
-            id: 'r3',
-            author: 'Espectador',
-            content: 'Buen episodio piloto.',
-            created_at: '2026-09-15T08:00:00Z',
-            author_details: { username: 'espectador', rating: 7, avatar_path: null },
-          },
-        ]),
+        json: { ...movieDetails, title: 'Película Incorrecta' },
       });
     }
 
-    if (path.startsWith('trending/all/day')) {
-      return route.fulfill({ json: paged([{ ...movieSummary, media_type: 'movie' }]) });
+    if (path === 'shows/8') {
+      return route.fulfill({ json: tvDetails });
     }
 
-    if (path.startsWith('movie/')) {
-      return route.fulfill({ json: paged([movieSummary]) });
+    if (path === 'shows/8/people') {
+      return route.fulfill({ json: { cast: [] } });
     }
 
-    return route.fulfill({ json: paged([]) });
+    if (path === 'shows/8/videos') {
+      return route.fulfill({ json: [] });
+    }
+
+    if (path === 'shows/8/seasons') {
+      return route.fulfill({ json: tvSeasons });
+    }
+
+    if (path === 'shows/8/comments/likes') {
+      return route.fulfill({
+        json: commentsTv,
+        headers: pagedHeaders(1, 1, commentsTv.length),
+      });
+    }
+
+    if (path === 'people/5') {
+      return route.fulfill({ json: personDto });
+    }
+
+    if (path === 'people/5/movies') {
+      return route.fulfill({
+        json: { cast: [{ character: 'Paul Atreides', movie: movieSummary }], crew: {} },
+      });
+    }
+
+    if (path === 'people/5/shows') {
+      return route.fulfill({
+        json: { cast: [{ character: 'Rol', show: tvDetails }], crew: {} },
+      });
+    }
+
+    if (path === 'movies/popular') {
+      return route.fulfill({ json: [movieSummary], headers: pagedHeaders(1, 1, 1) });
+    }
+
+    if (path === 'movies/anticipated') {
+      return route.fulfill({ json: [], headers: pagedHeaders(1, 0, 0) });
+    }
+
+    if (path === 'shows/popular') {
+      return route.fulfill({ json: [], headers: pagedHeaders(1, 0, 0) });
+    }
+
+    if (path === 'movies/trending') {
+      return route.fulfill({ json: [{ watchers: 50, movie: movieSummary }] });
+    }
+
+    if (path === 'shows/trending') {
+      return route.fulfill({ json: [] });
+    }
+
+    if (path === 'search/movie' || path === 'search/show') {
+      return route.fulfill({ json: [], headers: pagedHeaders(1, 0, 0) });
+    }
+
+    return route.fulfill({ json: [], headers: pagedHeaders(1, 0, 0) });
   });
 }
 
 test('home renders data from the API', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/home');
 
   await expect(page.getByRole('heading', { name: 'Dune' }).first()).toBeVisible();
@@ -228,16 +303,36 @@ test('home renders data from the API', async ({ page }) => {
 });
 
 test('details page shows the shared page skeleton while loading', async ({ page }) => {
-  await page.route('**/api/tmdb/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('https://media.trakt.tv/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('**/api/trakt/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
-    if (path === 'movie/438631') {
+    if (path === 'search/tmdb/438631') {
+      return route.fulfill({ json: [{ type: 'movie', movie: movieSummary }] });
+    }
+
+    if (path === 'movies/7') {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       return route.fulfill({ json: movieDetails });
     }
 
+    if (path === 'movies/7/people') {
+      return route.fulfill({ json: { cast: [] } });
+    }
+
+    if (path === 'movies/7/videos') {
+      return route.fulfill({ json: [] });
+    }
+
     return route.fulfill({
-      json: { page: 1, total_pages: 1, total_results: 0, results: [] },
+      json: [],
+      headers: pagedHeaders(1, 0, 0),
     });
   });
 
@@ -247,11 +342,11 @@ test('details page shows the shared page skeleton while loading', async ({ page 
 });
 
 test('details page renders metadata, tabs and the trailer dialog', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/movies-details/438631');
 
   await expect(page.getByRole('heading', { name: 'Dune' })).toBeVisible();
-  await expect(page.getByText('Ciencia ficción')).toBeVisible();
+  await expect(page.getByText('Science Fiction')).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Sinopsis' })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Tráilers' }).click();
@@ -261,30 +356,30 @@ test('details page renders metadata, tabs and the trailer dialog', async ({ page
 });
 
 test('poster deck opens the still viewer with keyboard navigation', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/movies-details/438631');
 
-  const deck = page.getByRole('button', { name: 'Ver 3 fotos de Dune' });
+  const deck = page.getByRole('button', { name: 'Ver 2 fotos de Dune' });
 
   await expect(deck).toBeVisible();
-  await expect(page.locator('.poster-deck__badge')).toContainText('3 fotos');
+  await expect(page.locator('.poster-deck__badge')).toContainText('2 fotos');
 
   await deck.click();
 
-  await expect(page.locator('.viewer__counter')).toHaveText('1 / 3');
+  await expect(page.locator('.viewer__counter')).toHaveText('1 / 2');
 
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.viewer__counter')).toHaveText('2 / 3');
+  await expect(page.locator('.viewer__counter')).toHaveText('2 / 2');
 
   await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('.viewer__counter')).toHaveText('1 / 3');
+  await expect(page.locator('.viewer__counter')).toHaveText('1 / 2');
 
   await page.keyboard.press('Escape');
   await expect(page.locator('.viewer')).toHaveCount(0);
 });
 
 test('a title without extra stills keeps a plain poster', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/series-details/84773');
 
   await expect(page.locator('.poster-deck__image')).toBeVisible();
@@ -298,7 +393,7 @@ test.describe('poster deck on mobile', () => {
   test('swiping the viewer moves to the next still without sideways page scroll', async ({
     page,
   }) => {
-    await mockTmdb(page);
+    await mockTrakt(page);
     await page.goto('/movies-details/438631');
 
     const overflow = await page.evaluate(
@@ -306,7 +401,7 @@ test.describe('poster deck on mobile', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
 
-    await page.getByRole('button', { name: 'Ver 3 fotos de Dune' }).click();
+    await page.getByRole('button', { name: 'Ver 2 fotos de Dune' }).click();
     await expect(page.locator('.viewer__stage')).toBeVisible();
 
     const box = (await page.locator('.viewer__stage').boundingBox())!;
@@ -317,12 +412,12 @@ test.describe('poster deck on mobile', () => {
     await page.mouse.move(box.x + 40, y, { steps: 6 });
     await page.mouse.up();
 
-    await expect(page.locator('.viewer__counter')).toHaveText('2 / 3');
+    await expect(page.locator('.viewer__counter')).toHaveText('2 / 2');
   });
 });
 
 test('cast panel exposes horizontal scroll controls', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/movies-details/438631');
 
   await page.getByRole('tab', { name: 'Elenco' }).click();
@@ -340,7 +435,7 @@ test('cast panel exposes horizontal scroll controls', async ({ page }) => {
 });
 
 test('the hero content navigates to the featured title', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/home');
 
   await page.getByRole('link', { name: 'Ver Dune' }).click();
@@ -349,7 +444,7 @@ test('the hero content navigates to the featured title', async ({ page }) => {
 });
 
 test('clicking a cast member opens their filmography', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/movies-details/438631');
 
   await page.getByRole('tab', { name: 'Elenco' }).click();
@@ -361,7 +456,7 @@ test('clicking a cast member opens their filmography', async ({ page }) => {
 });
 
 test('tv details use the tv endpoint', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/series-details/84773');
 
   await expect(page.getByRole('heading', { name: 'Serie Correcta' })).toBeVisible();
@@ -369,14 +464,14 @@ test('tv details use the tv endpoint', async ({ page }) => {
 });
 
 test('comments tab shows the AI summary and the reviews behind it', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.route('**/api/ai/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/ai/movies/438631/summary') {
       return route.fulfill({
         json: {
           mediaId: 438631,
-          content: 'La audiencia elogia su propuesta visual.',
+          content: 'The audience praises its visual style.',
           version: 1,
           generatedAt: '2026-12-09T13:00:00Z',
           reviewCount: 2,
@@ -392,7 +487,7 @@ test('comments tab shows the AI summary and the reviews behind it', async ({ pag
 
   await expect(page.getByText('Análisis de la comunidad')).toBeVisible();
   await expect(page.getByText('basado en 2 comentarios')).toBeVisible();
-  await expect(page.getByText('La audiencia elogia su propuesta visual.')).toBeVisible();
+  await expect(page.getByText('The audience praises its visual style.')).toBeVisible();
   await expect(page.getByText('Crítico Uno')).toBeVisible();
   await expect(page.getByText('Me pareció irregular pero memorable.')).toBeVisible();
 });
@@ -400,7 +495,7 @@ test('comments tab shows the AI summary and the reviews behind it', async ({ pag
 test('the summary block arrives after the backend finishes an async generation', async ({
   page,
 }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   let calls = 0;
   await page.route('**/api/ai/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -420,7 +515,7 @@ test('the summary block arrives after the backend finishes an async generation',
     return route.fulfill({
       json: {
         mediaId: 438631,
-        content: 'La audiencia elogia su propuesta visual.',
+        content: 'The audience praises its visual style.',
         version: 1,
         generatedAt: '2026-12-10T13:00:00Z',
         reviewCount: 2,
@@ -433,12 +528,12 @@ test('the summary block arrives after the backend finishes an async generation',
   await page.getByRole('tab', { name: 'Comentarios' }).click();
 
   await expect(page.getByText('Análisis de la comunidad')).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText('La audiencia elogia su propuesta visual.')).toBeVisible();
+  await expect(page.getByText('The audience praises its visual style.')).toBeVisible();
   expect(calls).toBe(3);
 });
 
 test('tv details summarize through the tv endpoint', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   const aiPaths: string[] = [];
   await page.route('**/api/ai/**', (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -447,7 +542,7 @@ test('tv details summarize through the tv endpoint', async ({ page }) => {
       return route.fulfill({
         json: {
           mediaId: 84773,
-          content: 'La serie convence a la audiencia.',
+          content: 'The series wins over the audience.',
           version: 1,
           generatedAt: '2026-12-10T13:00:00Z',
           reviewCount: 1,
@@ -461,12 +556,12 @@ test('tv details summarize through the tv endpoint', async ({ page }) => {
   await page.goto('/series-details/84773');
   await page.getByRole('tab', { name: 'Comentarios' }).click();
 
-  await expect(page.getByText('La serie convence a la audiencia.')).toBeVisible();
+  await expect(page.getByText('The series wins over the audience.')).toBeVisible();
   expect(aiPaths).toEqual(['/api/ai/tv/84773/summary']);
 });
 
 test('back button returns to the previous page from details', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/home');
 
   await page.getByRole('link', { name: 'Dune' }).first().click();
@@ -477,7 +572,7 @@ test('back button returns to the previous page from details', async ({ page }) =
 });
 
 test('back button returns to the details page from a person profile', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.goto('/movies-details/438631');
 
   await page.getByRole('tab', { name: 'Elenco' }).click();
@@ -489,30 +584,30 @@ test('back button returns to the details page from a person profile', async ({ p
 });
 
 test('the analysis renders its sections with expandable sources', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.route('**/api/ai/**', (route) =>
     route.fulfill({
       json: {
         mediaId: 438631,
-        content: 'Recepción positiva con reparos.',
+        content: 'Positive reception with reservations.',
         version: 3,
         generatedAt: '2026-12-10T13:00:00Z',
         reviewCount: 9,
         model: 'gemini-3.5-flash-lite',
         highlights: [
           {
-            text: 'La banda sonora es lo más elogiado.',
-            sources: [{ author: 'Ana', excerpt: 'Música brillante.' }],
+            text: 'The soundtrack is the most praised.',
+            sources: [{ author: 'Ana', excerpt: 'Brilliant music.' }],
           },
         ],
         criticisms: [
           {
-            text: 'El ritmo decae en el segundo acto.',
-            sources: [{ author: 'Beto', excerpt: 'Demasiado larga.' }],
+            text: 'Pacing drops in the second act.',
+            sources: [{ author: 'Beto', excerpt: 'Too long.' }],
           },
         ],
         divided: [],
-        sources: ['tmdb'],
+        sources: ['trakt'],
       },
     }),
   );
@@ -525,13 +620,13 @@ test('the analysis renders its sections with expandable sources', async ({ page 
   await expect(page.getByText('Opiniones divididas')).toHaveCount(0);
 
   await page.getByText('1 fuente').first().click();
-  await expect(page.getByText('Música brillante.')).toBeVisible();
+  await expect(page.getByText('Brilliant music.')).toBeVisible();
 });
 
 test('a title without reviews shows the empty-state message, not a hidden block', async ({
   page,
 }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.route('**/api/ai/**', (route) =>
     route.fulfill({
       status: 404,
@@ -549,12 +644,12 @@ test('a title without reviews shows the empty-state message, not a hidden block'
 });
 
 test('the analysis credits Trakt when it provided the reviews', async ({ page }) => {
-  await mockTmdb(page);
+  await mockTrakt(page);
   await page.route('**/api/ai/**', (route) =>
     route.fulfill({
       json: {
         mediaId: 438631,
-        content: 'Recepción positiva con reparos.',
+        content: 'Positive reception with reservations.',
         version: 1,
         generatedAt: '2026-12-10T13:00:00Z',
         reviewCount: 4,

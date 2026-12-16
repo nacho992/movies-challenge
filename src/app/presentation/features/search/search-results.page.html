@@ -1,11 +1,19 @@
 <section class="container page">
   <div class="page__head">
     <div>
-      <button type="button" class="btn btn--ghost btn--sm" (click)="goBack()">← Regresar</button>
-      <h1>Resultados para “{{ q().trim() }}”</h1>
+      <button type="button" class="btn btn--ghost btn--sm" (click)="goBack()">
+        ← {{ i18n.t('common.back') }}
+      </button>
+      <h1>{{ i18n.t('search.resultsFor', { query: q().trim() }) }}</h1>
     </div>
     @if (feed.items().length) {
-      <p class="text-muted">{{ totalResults() }} títulos encontrados</p>
+      <p class="text-muted">
+        {{
+          i18n.t(totalResults() === 1 ? 'search.resultsCountOne' : 'search.resultsCount', {
+            count: totalResults(),
+          })
+        }}
+      </p>
     }
   </div>
 
@@ -32,18 +40,18 @@
 
   @if (feed.error(); as error) {
     <app-empty-state
-      title="No pudimos buscar"
+      [title]="i18n.t('search.errorTitle')"
       [message]="error"
-      actionLabel="Reintentar"
+      [actionLabel]="i18n.t('common.retry')"
       (action)="feed.loadNext()"
     />
   }
 
   @if (feed.done() && !feed.items().length && !feed.loading() && !feed.error()) {
     <app-empty-state
-      title="Sin resultados"
-      message="Probá con otro título o revisá la ortografía."
-      actionLabel="Volver al inicio"
+      [title]="i18n.t('common.noResults')"
+      [message]="i18n.t('search.emptyMessage')"
+      [actionLabel]="i18n.t('search.backHome')"
       (action)="goBack()"
     />
   }

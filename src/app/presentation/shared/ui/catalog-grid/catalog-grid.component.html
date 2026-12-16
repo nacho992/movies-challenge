@@ -2,7 +2,13 @@
   <div class="page__head">
     <h1>{{ title() }}</h1>
     @if (feed().items().length) {
-      <p class="text-muted">{{ feed().items().length }} títulos cargados</p>
+      <p class="text-muted">
+        {{
+          i18n.t(feed().items().length === 1 ? 'catalog.loadedCountOne' : 'catalog.loadedCount', {
+            count: feed().items().length,
+          })
+        }}
+      </p>
     }
   </div>
 
@@ -29,15 +35,18 @@
 
   @if (feed().error(); as error) {
     <app-empty-state
-      title="No pudimos cargar la lista"
+      [title]="i18n.t('catalog.errorTitle')"
       [message]="error"
-      actionLabel="Reintentar"
+      [actionLabel]="i18n.t('common.retry')"
       (action)="feed().loadNext()"
     />
   }
 
   @if (feed().done() && !feed().items().length && !feed().loading() && !feed().error()) {
-    <app-empty-state title="Sin resultados" message="No hay contenido para esta categoría." />
+    <app-empty-state
+      [title]="i18n.t('common.noResults')"
+      [message]="i18n.t('catalog.emptyMessage')"
+    />
   }
 </section>
 

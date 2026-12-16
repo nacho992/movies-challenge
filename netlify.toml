@@ -6,7 +6,8 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# The /api/tmdb/* route is handled by netlify/functions/tmdb.ts (config.path).
+# The /api/trakt/*, /api/lookup/* and /api/ai/* routes are handled by their Netlify
+# Functions (config.path) in netlify/functions/.
 [[redirects]]
   from = "/*"
   to = "/index.html"

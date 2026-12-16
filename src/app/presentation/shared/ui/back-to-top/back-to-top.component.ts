@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
+
+import { I18nService } from '../../../../application/i18n/i18n.service';
 
 @Component({
   selector: 'app-back-to-top',
@@ -12,7 +14,7 @@ import { fromEvent } from 'rxjs';
     @if (visible()) {
       <button type="button" class="btn btn--primary btn--icon" (click)="scrollTop()">
         <span aria-hidden="true">↑</span>
-        <span class="visually-hidden">Volver arriba</span>
+        <span class="visually-hidden">{{ i18n.t('common.backToTop') }}</span>
       </button>
     }
   `,
@@ -35,6 +37,7 @@ import { fromEvent } from 'rxjs';
   ],
 })
 export class BackToTopComponent {
+  protected readonly i18n = inject(I18nService);
   readonly visible = signal(false);
 
   constructor() {

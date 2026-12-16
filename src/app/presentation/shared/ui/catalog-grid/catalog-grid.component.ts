@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
+import { I18nService } from '../../../../application/i18n/i18n.service';
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { PagedFeed } from '../../util/paged-feed';
 import { BackToTopComponent } from '../back-to-top/back-to-top.component';
@@ -27,6 +28,8 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
   styleUrl: './catalog-grid.component.scss',
 })
 export class CatalogGridComponent {
+  protected readonly i18n = inject(I18nService);
+
   /** Heading shown in the head row. */
   readonly title = input.required<string>();
 

@@ -1,65 +1,95 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
+import { expect, test } from './fixtures';
 
-const pagedAt = (page: number, totalPages: number, results: unknown[]) => ({
-  page,
-  total_pages: totalPages,
-  total_results: results.length,
-  results,
+const pageHeaders = (page: number, totalPages: number, totalItems: number) => ({
+  'x-pagination-page': String(page),
+  'x-pagination-page-count': String(totalPages),
+  'x-pagination-item-count': String(totalItems),
+  'x-pagination-limit': '20',
 });
 
-const paged = (results: unknown[]) => pagedAt(1, 1, results);
-
 const moviePopular = {
-  id: 1,
   title: 'Peli Popular',
-  original_title: 'Peli Popular',
+  year: 2020,
+  ids: { trakt: 101, slug: 'peli-popular', tmdb: 1 },
   overview: 'Sinopsis de prueba.',
-  poster_path: '/movie-popular.jpg',
-  backdrop_path: null,
-  release_date: '2020-01-01',
-  vote_average: 7,
-  vote_count: 1,
-  popularity: 10,
-  genre_ids: [],
-  adult: false,
+  released: '2020-01-01',
+  rating: 7,
+  votes: 1,
+  genres: ['drama'],
+  language: 'en',
+  country: 'us',
+  images: {
+    poster: ['https://media.trakt.tv/images/movie-popular.jpg'],
+  },
 };
 
-const movieTop = { ...moviePopular, id: 2, title: 'Peli Top' };
+const movieUpcoming = {
+  ...moviePopular,
+  ids: { trakt: 102, slug: 'peli-proxima', tmdb: 2 },
+  title: 'Peli Próxima',
+};
 
 const tvPopular = {
-  id: 3,
-  name: 'Serie Popular',
-  original_name: 'Serie Popular',
+  title: 'Serie Popular',
+  year: 2020,
+  ids: { trakt: 103, slug: 'serie-popular', tmdb: 3 },
   overview: 'Sinopsis de prueba.',
-  poster_path: '/tv-popular.jpg',
-  backdrop_path: null,
-  first_air_date: '2020-01-01',
-  vote_average: 7,
-  vote_count: 1,
-  popularity: 10,
-  genre_ids: [],
+  first_aired: '2020-01-01',
+  rating: 7,
+  votes: 1,
+  genres: ['drama'],
+  language: 'en',
+  country: 'us',
+  images: {
+    poster: ['https://media.trakt.tv/images/tv-popular.jpg'],
+  },
 };
 
-const tvTop = { ...tvPopular, id: 4, name: 'Serie Top' };
-const tvAiring = { ...tvPopular, id: 5, name: 'Serie Airing' };
+const tvTrending = {
+  ...tvPopular,
+  ids: { trakt: 104, slug: 'serie-tendencia', tmdb: 4 },
+  title: 'Serie en Tendencia',
+};
+
+async function fulfillPage(
+  route: Route,
+  page: number,
+  totalPages: number,
+  items: readonly unknown[],
+): Promise<void> {
+  await route.fulfill({
+    json: items,
+    headers: pageHeaders(page, totalPages, items.length),
+  });
+}
+
+async function mockImages(page: Page): Promise<void> {
+  await page.route('https://media.trakt.tv/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+}
 
 async function mockLists(page: Page): Promise<void> {
-  await page.route('**/api/tmdb/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+  await mockImages(page);
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
     switch (path) {
-      case 'movie/popular':
-        return route.fulfill({ json: paged([moviePopular]) });
-      case 'movie/top_rated':
-        return route.fulfill({ json: paged([movieTop]) });
-      case 'tv/popular':
-        return route.fulfill({ json: paged([tvPopular]) });
-      case 'tv/top_rated':
-        return route.fulfill({ json: paged([tvTop]) });
-      case 'tv/airing_today':
-        return route.fulfill({ json: paged([tvAiring]) });
+      case 'movies/popular':
+        return fulfillPage(route, 1, 1, [moviePopular]);
+      case 'movies/anticipated':
+        return fulfillPage(route, 1, 1, [movieUpcoming]);
+      case 'shows/popular':
+        return fulfillPage(route, 1, 1, [tvPopular]);
+      case 'shows/trending':
+        return fulfillPage(route, 1, 1, [{ watchers: 12, show: tvTrending }]);
       default:
-        return route.fulfill({ json: paged([]) });
+        return fulfillPage(route, 1, 0, []);
     }
   });
 }
@@ -71,34 +101,48 @@ test('movie and tv list routes use their own endpoints', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Peli Popular' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Serie Popular' })).toBeHidden();
 
-  await page.goto('/movies/top-rate');
-  await expect(page.getByRole('link', { name: 'Peli Top' })).toBeVisible();
+  await page.goto('/movies/upcoming');
+  await expect(page.getByRole('link', { name: 'Peli Próxima' })).toBeVisible();
 
   await page.goto('/tv-series/popular');
   await expect(page.getByRole('link', { name: 'Serie Popular' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Peli Popular' })).toBeHidden();
 
+  await page.goto('/tv-series/trending');
+  await expect(page.getByRole('link', { name: 'Serie en Tendencia' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Serie Popular' })).toBeHidden();
+
+  // Removed sections redirect to the surviving list for their media type.
+  await page.goto('/movies/top-rate');
+  await expect(page).toHaveURL(/\/movies\/popular$/);
+  await expect(page.getByRole('link', { name: 'Peli Popular' })).toBeVisible();
+
   await page.goto('/tv-series/top-rate');
-  await expect(page.getByRole('link', { name: 'Serie Top' })).toBeVisible();
+  await expect(page).toHaveURL(/\/tv-series\/popular$/);
 
   await page.goto('/tv-series/airing-today');
-  await expect(page.getByRole('link', { name: 'Serie Airing' })).toBeVisible();
+  await expect(page).toHaveURL(/\/tv-series\/popular$/);
 });
 
 test('grids drop titles without a synopsis', async ({ page }) => {
-  await page.route('**/api/tmdb/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/tmdb/', '');
+  await mockImages(page);
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
-    if (path === 'movie/popular') {
-      return route.fulfill({
-        json: paged([
-          moviePopular,
-          { ...moviePopular, id: 9, title: 'Peli Sin Sinopsis', overview: '' },
-        ]),
-      });
+    if (path === 'movies/popular') {
+      return fulfillPage(route, 1, 1, [
+        moviePopular,
+        {
+          ...moviePopular,
+          ids: { trakt: 109, slug: 'peli-sin-sinopsis', tmdb: 9 },
+          title: 'Peli Sin Sinopsis',
+          overview: '',
+        },
+      ]);
     }
 
-    return route.fulfill({ json: paged([]) });
+    return fulfillPage(route, 1, 0, []);
   });
 
   await page.goto('/movies/popular');
@@ -108,27 +152,33 @@ test('grids drop titles without a synopsis', async ({ page }) => {
 });
 
 test('grid loads the second page when the sentinel scrolls into view', async ({ page }) => {
-  const movieSecondPage = { ...moviePopular, id: 999, title: 'Peli Página Dos' };
+  const movieSecondPage = {
+    ...moviePopular,
+    ids: { trakt: 1999, slug: 'peli-pagina-dos', tmdb: 999 },
+    title: 'Peli Página Dos',
+  };
   // Enough cards to push the sentinel below the fold, so the second page only
   // arrives after scrolling.
   const firstPage = Array.from({ length: 24 }, (_, i) => ({
     ...moviePopular,
-    id: 100 + i,
+    ids: { trakt: 1100 + i, slug: `peli-primera-${i}`, tmdb: 100 + i },
     title: `Peli Primera Página ${i + 1}`,
   }));
 
-  await page.route('**/api/tmdb/**', (route) => {
+  await mockImages(page);
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', (route) => {
     const url = new URL(route.request().url());
-    const path = url.pathname.replace('/api/tmdb/', '');
+    const path = url.pathname.replace('/api/trakt/', '');
     const pageNo = Number(url.searchParams.get('page') ?? '1');
 
-    if (path === 'movie/popular') {
-      return route.fulfill({
-        json: pageNo >= 2 ? pagedAt(2, 2, [movieSecondPage]) : pagedAt(1, 2, firstPage),
-      });
+    if (path === 'movies/popular') {
+      return pageNo >= 2
+        ? fulfillPage(route, 2, 2, [movieSecondPage])
+        : fulfillPage(route, 1, 2, firstPage);
     }
 
-    return route.fulfill({ json: paged([]) });
+    return fulfillPage(route, 1, 0, []);
   });
 
   await page.goto('/movies/popular');
@@ -143,26 +193,65 @@ test('grid loads the second page when the sentinel scrolls into view', async ({ 
   await expect(page.getByRole('link', { name: 'Peli Página Dos' })).toBeVisible();
 });
 
+test('search page renders merged movie and show results from Trakt', async ({ page }) => {
+  await mockImages(page);
+  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/trakt/**', (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
+
+    if (path === 'search/movie') {
+      return route.fulfill({
+        json: [
+          {
+            type: 'movie',
+            score: 90,
+            movie: { ...moviePopular, title: 'Duna' },
+          },
+        ],
+        headers: pageHeaders(1, 1, 1),
+      });
+    }
+
+    if (path === 'search/show') {
+      return route.fulfill({
+        json: [
+          {
+            type: 'show',
+            score: 80,
+            show: { ...tvPopular, title: 'Duna Serie' },
+          },
+        ],
+        headers: pageHeaders(1, 1, 1),
+      });
+    }
+
+    return fulfillPage(route, 1, 0, []);
+  });
+
+  await page.goto('/search-result?q=duna');
+
+  await expect(page.getByRole('link', { name: 'Duna', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Duna Serie', exact: true })).toBeVisible();
+});
+
 test('nav popover links load the right movie and tv lists', async ({ page }) => {
   await mockLists(page);
   await page.goto('/movies/popular');
   await expect(page.getByRole('link', { name: 'Peli Popular' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Películas' }).click();
-  await page
-    .getByRole('menu', { name: 'Películas' })
-    .getByRole('menuitem', { name: 'Mejor calificadas' })
-    .click();
+  const moviesMenu = page.getByRole('menu', { name: 'Películas' });
+  await expect(moviesMenu.getByRole('menuitem')).toHaveText(['Populares', 'Próximos estrenos']);
 
-  await expect(page).toHaveURL(/\/movies\/top-rate$/);
-  await expect(page.getByRole('link', { name: 'Peli Top' })).toBeVisible();
+  await moviesMenu.getByRole('menuitem', { name: 'Próximos estrenos' }).click();
+  await expect(page).toHaveURL(/\/movies\/upcoming$/);
+  await expect(page.getByRole('link', { name: 'Peli Próxima' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Series' }).click();
-  await page
-    .getByRole('menu', { name: 'Series' })
-    .getByRole('menuitem', { name: 'Populares' })
-    .click();
+  const seriesMenu = page.getByRole('menu', { name: 'Series' });
+  await expect(seriesMenu.getByRole('menuitem')).toHaveText(['Populares', 'Tendencias']);
+  await seriesMenu.getByRole('menuitem', { name: 'Tendencias' }).click();
 
-  await expect(page).toHaveURL(/\/tv-series\/popular$/);
-  await expect(page.getByRole('link', { name: 'Serie Popular' })).toBeVisible();
+  await expect(page).toHaveURL(/\/tv-series\/trending$/);
+  await expect(page.getByRole('link', { name: 'Serie en Tendencia' })).toBeVisible();
 });

@@ -12,7 +12,7 @@
   gap: var(--space-1);
   width: fit-content;
   max-width: 100%;
-  padding: var(--space-1);
+  padding: 0.2rem;
   @include glass(var(--glass-bg-soft), var(--glass-blur));
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
@@ -24,11 +24,16 @@
 
 .tabs__tab {
   @include interactive;
-  padding: var(--space-2) var(--space-4);
+  padding: 0.45rem 0.85rem;
   border-radius: var(--radius-pill);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
 
   &:hover {
     color: var(--color-text);
