@@ -56,8 +56,8 @@ export class DetailsPage {
   }));
 
   readonly details = rxResource({
-    params: () => this.reference(),
-    stream: ({ params }) => this.getMediaDetails.execute(params.type, params.id),
+    params: () => ({ ...this.reference(), language: this.i18n.language() }),
+    stream: ({ params }) => this.getMediaDetails.execute(params.type, params.id, params.language),
   });
 
   readonly media = computed<MediaDetails | null>(() =>

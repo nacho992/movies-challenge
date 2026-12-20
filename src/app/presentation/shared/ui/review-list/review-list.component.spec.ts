@@ -167,6 +167,84 @@ describe('ReviewListComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.review-list__translate')).toHaveLength(0);
   });
 
+  it('translates Spanish reviews to English and leaves English unchanged in English UI', async () => {
+    const translate = vi.fn(async (text: string) => `EN:${text}`);
+    const native: NativeTranslatorApi = {
+      availability: vi.fn(async () => 'available' as const),
+      create: vi.fn(async () => ({ translate })),
+    };
+    const fixture = render(
+      [
+        review({ id: 'en', content: 'Loved it.' }),
+        review({ id: 'es', content: 'Me encantó la película 😍' }),
+      ],
+      native,
+    );
+    TestBed.inject(I18nService).setLanguage('en');
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const contents = Array.from(
+      fixture.nativeElement.querySelectorAll('.review-list__content') as NodeListOf<HTMLElement>,
+    ).map((node) => node.textContent?.trim());
+    expect(contents).toEqual(['Loved it.', 'EN:Me encantó la película 😍']);
+    expect(translate).toHaveBeenCalledTimes(1);
+    expect(translate).toHaveBeenCalledWith('Me encantó la película');
+  });
+
+  it('does not translate Portuguese reviews or offer them a translate button', async () => {
+    const translate = vi.fn(async (text: string) => `ES:${text}`);
+    const native: NativeTranslatorApi = {
+      availability: vi.fn(async () => 'available' as const),
+      create: vi.fn(async () => ({ translate })),
+    };
+    const reviews = [
+      ...Array.from({ length: 5 }, (_, index) =>
+        review({ id: `r${index}`, content: `Loved it ${index}` }),
+      ),
+      review({ id: 'pt', content: 'Muito bom, gostei do filme!' }),
+    ];
+    const fixture = render(reviews, native);
+    TestBed.inject(I18nService).setLanguage('es');
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const contents = Array.from(
+      fixture.nativeElement.querySelectorAll('.review-list__content') as NodeListOf<HTMLElement>,
+    ).map((node) => node.textContent?.trim());
+    expect(contents[5]).toBe('Muito bom, gostei do filme!');
+    expect(translate).not.toHaveBeenCalledWith('Muito bom, gostei do filme!');
+    expect(fixture.nativeElement.querySelectorAll('.review-list__translate')).toHaveLength(0);
+  });
+
+  it('does not translate Spanish reviews or show them a translate button', async () => {
+    const translate = vi.fn(async (text: string) => `ES:${text}`);
+    const native: NativeTranslatorApi = {
+      availability: vi.fn(async () => 'available' as const),
+      create: vi.fn(async () => ({ translate })),
+    };
+    const reviews = [
+      ...Array.from({ length: 5 }, (_, index) =>
+        review({ id: `r${index}`, content: `Loved it ${index}` }),
+      ),
+      review({ id: 'r5', content: 'Me encantó la película 😍' }),
+    ];
+    const fixture = render(reviews, native);
+    TestBed.inject(I18nService).setLanguage('es');
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const contents = Array.from(
+      fixture.nativeElement.querySelectorAll('.review-list__content') as NodeListOf<HTMLElement>,
+    ).map((node) => node.textContent?.trim());
+    expect(contents[5]).toBe('Me encantó la película 😍');
+    expect(translate).not.toHaveBeenCalledWith('Me encantó la película 😍');
+    expect(fixture.nativeElement.querySelectorAll('.review-list__translate')).toHaveLength(0);
+  });
+
   it('hides the toggle when long text fits inside the clamp', () => {
     const content = `${'x'.repeat(400)} NO_OVERFLOW`;
     const fixture = render([review({ content })]);

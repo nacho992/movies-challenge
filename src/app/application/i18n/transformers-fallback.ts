@@ -1,3 +1,4 @@
+import { translatePreservingSpecialText } from './translation-text';
 import {
   translationPairKey,
   type TranslationLanguage,
@@ -123,15 +124,17 @@ export function createFallbackTranslationEngine(
       }
 
       const pipeline = await getPipeline(from, to);
-      const output = await pipeline(text);
-      const item = Array.isArray(output) ? output[0] : output;
-      const translated = item?.translation_text;
+      return translatePreservingSpecialText(text, async (chunk) => {
+        const output = await pipeline(chunk);
+        const item = Array.isArray(output) ? output[0] : output;
+        const translated = item?.translation_text;
 
-      if (typeof translated !== 'string' || translated.length === 0) {
-        throw new Error('Translation pipeline returned an empty result');
-      }
+        if (typeof translated !== 'string' || translated.length === 0) {
+          throw new Error('Translation pipeline returned an empty result');
+        }
 
-      return translated;
+        return translated;
+      });
     },
   };
 }

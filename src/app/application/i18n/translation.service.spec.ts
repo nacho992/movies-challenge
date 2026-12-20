@@ -298,6 +298,30 @@ describe('TranslationService', () => {
     expect(service.isPending('Hello', 'en', 'es')).toBe(false);
   });
 
+  it('does not send Spanish comments through the en->es engine', async () => {
+    const { api } = createNative('available');
+    const { service, workerFactory } = setup({ native: api });
+
+    expect(service.needsTranslation('Me encantó la película 😍')).toBe(false);
+    expect(service.needsTranslation('Loved it.')).toBe(true);
+    expect(await service.translate('Me encantó la película 😍', 'en', 'es')).toBe(
+      'Me encantó la película 😍',
+    );
+
+    expect(api.availability).not.toHaveBeenCalled();
+    expect(api.create).not.toHaveBeenCalled();
+    expect(workerFactory).not.toHaveBeenCalled();
+  });
+
+  it('preserves emojis and special characters while translating English text', async () => {
+    const translate = vi.fn(async (text: string) => `ES:${text}`);
+    const { api } = createNative('available', translate);
+    const { service } = setup({ native: api });
+
+    expect(await service.translate('I loved it 😍🔥', 'en', 'es')).toBe('ES:I loved it 😍🔥');
+    expect(translate).toHaveBeenCalledWith('I loved it');
+  });
+
   it('supports the es-en pair through the worker lazily', async () => {
     const worker = new FakeWorker();
     const { service } = setup({ native: undefined, worker });
@@ -313,6 +337,42 @@ describe('TranslationService', () => {
     expect(worker.posted[1]).toMatchObject({ text: 'Adiós', from: 'es', to: 'en' });
     worker.respond({ type: 'result', id: worker.posted[1].id, text: 'Goodbye' });
     expect(await second).toBe('Goodbye');
+  });
+
+  it('auto-detects the source direction from the active UI language', async () => {
+    const translate = vi.fn(async (text: string) => `EN:${text}`);
+    const { api } = createNative('available', translate);
+    const { service } = setup({ native: api });
+    const i18n = TestBed.inject(I18nService);
+
+    i18n.setLanguage('en');
+    expect(await service.translateForUi('Me encantó la película 😍')).toBe(
+      'EN:Me encantó la película 😍',
+    );
+    expect(translate).toHaveBeenCalledWith('Me encantó la película');
+    expect(await service.translateForUi('Loved it.')).toBe('Loved it.');
+    expect(translate).toHaveBeenCalledTimes(1);
+
+    translate.mockImplementation(async (text: string) => `ES:${text}`);
+    i18n.setLanguage('es');
+    expect(await service.translateForUi('Loved it.')).toBe('ES:Loved it.');
+    expect(await service.translateForUi('Me encantó la película 😍')).toBe(
+      'Me encantó la película 😍',
+    );
+    expect(translate).toHaveBeenCalledTimes(2);
+  });
+
+  it('never translates Portuguese or other non-en/es comments', async () => {
+    const { api } = createNative('available');
+    const { service, workerFactory } = setup({ native: api });
+
+    expect(service.needsTranslation('Muito bom, gostei do filme!', 'auto', 'en')).toBe(false);
+    expect(await service.translate('Muito bom, gostei do filme!', 'auto', 'en')).toBe(
+      'Muito bom, gostei do filme!',
+    );
+
+    expect(api.availability).not.toHaveBeenCalled();
+    expect(workerFactory).not.toHaveBeenCalled();
   });
 
   it('exposes cached translations synchronously and bumps the revision after caching', async () => {

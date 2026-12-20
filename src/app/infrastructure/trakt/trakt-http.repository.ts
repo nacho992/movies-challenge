@@ -12,7 +12,6 @@ import {
 } from 'rxjs';
 
 import {
-  type MediaDetails,
   type MediaSummary,
   type MediaType,
   type Paged,
@@ -25,12 +24,8 @@ import { MovieRepository } from '../../domain/ports/movie.repository';
 import { PersonRepository } from '../../domain/ports/person.repository';
 import { SearchRepository } from '../../domain/ports/search.repository';
 import { TvRepository } from '../../domain/ports/tv.repository';
-import {
-  TMDB_LOOKUP_API_BASE,
-  TRAKT_API_BASE,
-  TRAKT_DEFAULT_LIMIT,
-  TRAKT_EXTENDED,
-} from './trakt.constants';
+import { TMDB_LOOKUP_API_BASE } from '../tmdb/tmdb.constants';
+import { TRAKT_API_BASE, TRAKT_DEFAULT_LIMIT, TRAKT_EXTENDED } from './trakt.constants';
 import type {
   TmdbLookupFindResponseDto,
   TmdbLookupSearchResponseDto,
@@ -39,29 +34,24 @@ import type {
   TraktCommentDto,
   TraktMediaDto,
   TraktMovieDto,
-  TraktPeopleDto,
   TraktPersonCreditDto,
   TraktPersonCreditsDto,
   TraktPersonDto,
   TraktSearchResultDto,
   TraktSearchTarget,
-  TraktSeasonDto,
   TraktShowDto,
   TraktTrendingItemDto,
   TraktVideoDto,
-  TmdbImagesDto,
 } from './trakt.dto';
 import {
   dedupeTraktPersonCredits,
   extractTraktId,
-  mapTraktMovieDetails,
+  isAllowedReviewLanguage,
   mapTraktPersonCredit,
   mapTraktPersonDetails,
   mapTraktReviews,
-  mapTraktShowDetails,
   mapTraktSummary,
   mapTraktVideos,
-  mapTmdbImages,
   traktTmdbId,
   type TraktPaginationMeta,
 } from './trakt.mapper';
@@ -81,8 +71,9 @@ const LOOKUP_CACHE_MAX_ENTRIES = 100;
  * Trakt catalog/person/review adapter behind the existing repository ports.
  *
  * TMDB ids remain the canonical identity (S1): every item is read from
- * `ids.tmdb`, and detail/person/review/video routes resolve a TMDB id through
- * `/search/tmdb/{id}?type=...` to get the Trakt id first.
+ * `ids.tmdb`, and person/review/video routes resolve a TMDB id through
+ * `/search/tmdb/{id}?type=...` to get the Trakt id first. Movie/TV details live
+ * in `TmdbHttpRepository`.
  *
  * When a list/search/trending/credit item omits `ids.tmdb` (S7), the missing id
  * is resolved asynchronously through the server-side `/api/lookup` proxy:
@@ -127,63 +118,6 @@ export class TraktHttpRepository
       const item = raw as TraktTrendingItemDto;
       return item.show ?? (item as unknown as TraktShowDto);
     });
-  }
-
-  getDetails(id: number): Observable<MediaDetails> {
-    return this.resolveTraktId('movie', id).pipe(
-      switchMap((traktId) =>
-        forkJoin({
-          details: this.body<TraktMovieDto>(`movies/${traktId}`, {
-            extended: TRAKT_EXTENDED,
-          }),
-          people: this.body<TraktPeopleDto>(`movies/${traktId}/people`, {
-            extended: TRAKT_EXTENDED,
-          }),
-          videos: this.body<readonly TraktVideoDto[]>(`movies/${traktId}/videos`),
-          tmdbImages: this.lookupJson<TmdbImagesDto>(`movie/${id}/images`, {
-            include_image_language: 'es,en,null',
-          }),
-        }).pipe(
-          map(({ details, people, videos, tmdbImages }) => {
-            const mapped = mapTraktMovieDetails(details, people, videos, id);
-            if (!mapped) {
-              throw new Error(`Trakt movie ${traktId} has no TMDB id`);
-            }
-            return { ...mapped, images: mapTmdbImages(tmdbImages) };
-          }),
-        ),
-      ),
-    );
-  }
-
-  getTvDetails(id: number): Observable<MediaDetails> {
-    return this.resolveTraktId('tv', id).pipe(
-      switchMap((traktId) =>
-        forkJoin({
-          details: this.body<TraktShowDto>(`shows/${traktId}`, {
-            extended: TRAKT_EXTENDED,
-          }),
-          people: this.body<TraktPeopleDto>(`shows/${traktId}/people`, {
-            extended: TRAKT_EXTENDED,
-          }),
-          videos: this.body<readonly TraktVideoDto[]>(`shows/${traktId}/videos`),
-          seasons: this.body<readonly TraktSeasonDto[]>(`shows/${traktId}/seasons`, {
-            extended: 'full',
-          }),
-          tmdbImages: this.lookupJson<TmdbImagesDto>(`tv/${id}/images`, {
-            include_image_language: 'es,en,null',
-          }),
-        }).pipe(
-          map(({ details, people, videos, seasons, tmdbImages }) => {
-            const mapped = mapTraktShowDetails(details, { people, videos, seasons }, id);
-            if (!mapped) {
-              throw new Error(`Trakt show ${traktId} has no TMDB id`);
-            }
-            return { ...mapped, images: mapTmdbImages(tmdbImages) };
-          }),
-        ),
-      ),
-    );
   }
 
   search(query: string, page: number): Observable<Paged<MediaSummary>> {
@@ -306,20 +240,32 @@ export class TraktHttpRepository
 
   getReviews(type: MediaType, id: number, page: number): Observable<Paged<MediaReview>> {
     return this.resolveTraktId(type, id).pipe(
-      switchMap((traktId) =>
-        this.request<readonly TraktCommentDto[]>(
-          `${mediaSegment(type)}/${traktId}/comments/likes`,
-          { page, limit: TRAKT_DEFAULT_LIMIT },
-        ).pipe(
-          map((response) => {
-            const dtos = response.body ?? [];
+      switchMap((traktId) => {
+        const path = `${mediaSegment(type)}/${traktId}/comments/likes`;
+        const params = { page, limit: TRAKT_DEFAULT_LIMIT };
+
+        // Trakt only accepts one language per request (language=en,es -> 400),
+        // so fetch English and Spanish in parallel and merge the two pages.
+        return forkJoin({
+          en: this.request<readonly TraktCommentDto[]>(path, { ...params, language: 'en' }),
+          es: this.request<readonly TraktCommentDto[]>(path, { ...params, language: 'es' }),
+        }).pipe(
+          map(({ en, es: esResponse }) => {
+            const enDtos = en.body ?? [];
+            const esDtos = esResponse.body ?? [];
+            const enMeta = this.paginationMeta(en.headers, page, enDtos.length);
+            const esMeta = this.paginationMeta(esResponse.headers, page, esDtos.length);
+            const merged = mergeReviewDtos([...enDtos, ...esDtos]);
+
             return {
-              ...this.paginationMeta(response.headers, page, dtos.length),
-              items: mapTraktReviews(dtos),
+              page: Math.max(enMeta.page, esMeta.page),
+              totalPages: Math.max(enMeta.totalPages, esMeta.totalPages),
+              totalResults: enMeta.totalResults + esMeta.totalResults,
+              items: mapTraktReviews(merged),
             };
           }),
-        ),
-      ),
+        );
+      }),
     );
   }
 
@@ -601,6 +547,31 @@ export class TraktHttpRepository
 
 function mediaSegment(type: MediaType): string {
   return type === 'movie' ? 'movies' : 'shows';
+}
+
+function mergeReviewDtos(dtos: readonly TraktCommentDto[]): TraktCommentDto[] {
+  const unique = new Map<string, TraktCommentDto>();
+
+  for (const dto of dtos) {
+    if (!isAllowedReviewLanguage(dto.language)) {
+      continue;
+    }
+    const key =
+      dto.id === undefined || dto.id === null
+        ? `${dto.comment ?? ''}|${dto.created_at ?? ''}|${dto.user?.username ?? ''}`
+        : String(dto.id);
+    if (!unique.has(key)) {
+      unique.set(key, dto);
+    }
+  }
+
+  return [...unique.values()].sort((a, b) => {
+    const likesDelta = (b.likes ?? 0) - (a.likes ?? 0);
+    if (likesDelta !== 0) {
+      return likesDelta;
+    }
+    return (b.created_at ?? '').localeCompare(a.created_at ?? '');
+  });
 }
 
 function headerNumber(headers: HttpHeaders, name: string): number | null {

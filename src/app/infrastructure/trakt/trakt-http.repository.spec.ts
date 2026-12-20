@@ -10,7 +10,6 @@ import type {
   TraktPersonDto,
   TraktSearchResultDto,
   TraktShowDto,
-  TraktVideoDto,
 } from './trakt.dto';
 
 const paginationHeaders = (page: number, totalPages: number, totalItems: number) => ({
@@ -258,131 +257,7 @@ describe('TraktHttpRepository', () => {
     });
   });
 
-  it('composes movie details from lookup, details, people and videos', () => {
-    let result: unknown;
-    repository.getDetails(438631).subscribe((value) => (result = value));
-
-    const lookup = http.expectOne(
-      (req) =>
-        req.url.endsWith('/api/trakt/search/tmdb/438631') && req.params.get('type') === 'movie',
-    );
-    lookup.flush([{ type: 'movie', movie }]);
-
-    const details = http.expectOne(
-      (req) =>
-        req.url.endsWith('/api/trakt/movies/7') && req.params.get('extended') === 'full,images',
-    );
-    const people = http.expectOne((req) => req.url.endsWith('/api/trakt/movies/7/people'));
-    const videos = http.expectOne((req) => req.url.endsWith('/api/trakt/movies/7/videos'));
-    const images = http.expectOne(
-      (req) =>
-        req.url.endsWith('/api/lookup/movie/438631/images') &&
-        req.params.get('include_image_language') === 'es,en,null',
-    );
-
-    details.flush(movie);
-    images.flush({
-      backdrops: [
-        {
-          file_path: '/tmdb-backdrop.jpg',
-          width: 1920,
-          height: 1080,
-          iso_639_1: null,
-          vote_average: 9,
-        },
-      ],
-      posters: [{ file_path: '/tmdb-poster.jpg', width: 1000, height: 1500, vote_average: 8 }],
-    });
-    people.flush({
-      cast: [
-        {
-          character: 'Chani',
-          person: {
-            name: 'Zendaya',
-            ids: { trakt: 10, tmdb: 20 },
-            images: { headshot: ['media.trakt.tv/images/people/zendaya.jpg'] },
-          },
-        },
-      ],
-    });
-    const videoList: TraktVideoDto[] = [
-      {
-        id: 'v1',
-        title: 'Trailer',
-        url: 'https://www.youtube.com/watch?v=abc123',
-        type: 'trailer',
-        official: true,
-        language: 'es',
-      },
-    ];
-    videos.flush(videoList);
-
-    expect(result).toMatchObject({
-      id: 438631,
-      type: 'movie',
-      title: 'Dune',
-      runtimeMinutes: 155,
-      genres: [{ name: 'Science Fiction' }],
-      cast: [{ id: 20, name: 'Zendaya', character: 'Chani' }],
-      videos: [{ key: 'abc123', site: 'YouTube', type: 'Trailer', language: 'es' }],
-      images: [{ path: '/tmdb-backdrop.jpg', width: 1920, height: 1080 }],
-    });
-  });
-
-  it('composes show details including seasons', () => {
-    let result: unknown;
-    repository.getTvDetails(84773).subscribe((value) => (result = value));
-
-    http
-      .expectOne(
-        (req) =>
-          req.url.endsWith('/api/trakt/search/tmdb/84773') && req.params.get('type') === 'show',
-      )
-      .flush([{ type: 'show', show }]);
-
-    http
-      .expectOne(
-        (req) =>
-          req.url.endsWith('/api/trakt/shows/8') && req.params.get('extended') === 'full,images',
-      )
-      .flush(show);
-    http.expectOne((req) => req.url.endsWith('/api/trakt/shows/8/people')).flush({ cast: [] });
-    http.expectOne((req) => req.url.endsWith('/api/trakt/shows/8/videos')).flush([]);
-    http
-      .expectOne(
-        (req) =>
-          req.url.endsWith('/api/trakt/shows/8/seasons') && req.params.get('extended') === 'full',
-      )
-      .flush([
-        { number: 1, episodes: [{ number: 1 }, { number: 2 }] },
-        { number: 2, episode_count: 3 },
-      ]);
-    http
-      .expectOne((req) => req.url.endsWith('/api/lookup/tv/84773/images'))
-      .flush({
-        backdrops: [
-          {
-            file_path: '/tmdb-show-backdrop.jpg',
-            width: 1920,
-            height: 1080,
-            iso_639_1: null,
-            vote_average: 8,
-          },
-        ],
-        posters: [],
-      });
-
-    expect(result).toMatchObject({
-      id: 84773,
-      type: 'tv',
-      seasons: 2,
-      episodes: 5,
-      endDate: '2025-03-21',
-      images: [{ path: '/tmdb-show-backdrop.jpg' }],
-    });
-  });
-
-  it('fetches reviews via likes comments with spoiler filtering and pagination', () => {
+  it('fetches English and Spanish reviews in parallel, merges, filters others and paginates', () => {
     let result: unknown;
     repository.getReviews('movie', 438631, 2).subscribe((value) => (result = value));
 
@@ -393,16 +268,56 @@ describe('TraktHttpRepository', () => {
       )
       .flush([{ type: 'movie', movie }]);
 
-    const comments: TraktCommentDto[] = [
+    const enComments: TraktCommentDto[] = [
       {
         id: 11,
         comment: 'Loved it.',
         spoiler: false,
+        likes: 10,
+        language: 'en',
         created_at: '2024-01-02T03:04:05Z',
         user: { username: 'alice' },
       },
-      { id: 12, comment: 'Spoiler!', spoiler: true, user: { username: 'bob' } },
-      { id: 13, comment: ' ', spoiler: false, user: { username: 'carol' } },
+      { id: 12, comment: 'Spoiler!', spoiler: true, language: 'en', user: { username: 'bob' } },
+      { id: 13, comment: ' ', spoiler: false, language: 'en', user: { username: 'carol' } },
+      {
+        id: 17,
+        comment: 'Não deveria aparecer.',
+        spoiler: false,
+        likes: 99,
+        language: 'pt',
+        created_at: '2024-01-03T03:04:05Z',
+        user: { username: 'portuguese' },
+      },
+    ];
+    const esComments: TraktCommentDto[] = [
+      {
+        id: 15,
+        comment: 'Me encantó.',
+        spoiler: false,
+        likes: 20,
+        language: 'es',
+        created_at: '2024-01-04T03:04:05Z',
+        user: { username: 'ana' },
+      },
+      {
+        id: 11,
+        comment: 'Loved it. (duplicate)',
+        spoiler: false,
+        likes: 10,
+        language: 'en',
+        created_at: '2024-01-02T03:04:05Z',
+        user: { username: 'alice' },
+      },
+      {
+        id: 16,
+        comment: 'Comentario en español.',
+        spoiler: false,
+        likes: 5,
+        language: 'es',
+        created_at: '2024-01-01T03:04:05Z',
+        user: { username: 'luis' },
+      },
     ];
 
     http
@@ -410,20 +325,46 @@ describe('TraktHttpRepository', () => {
         (req) =>
           req.url.endsWith('/api/trakt/movies/7/comments/likes') &&
           req.params.get('page') === '2' &&
-          req.params.get('limit') === '20',
+          req.params.get('limit') === '20' &&
+          req.params.get('language') === 'en',
       )
-      .flush(comments, paginationHeaders(2, 4, 80));
+      .flush(enComments, paginationHeaders(2, 4, 80));
+    http
+      .expectOne(
+        (req) =>
+          req.url.endsWith('/api/trakt/movies/7/comments/likes') &&
+          req.params.get('page') === '2' &&
+          req.params.get('limit') === '20' &&
+          req.params.get('language') === 'es',
+      )
+      .flush(esComments, paginationHeaders(2, 2, 3));
 
     expect(result).toEqual({
       page: 2,
       totalPages: 4,
-      totalResults: 80,
+      totalResults: 83,
       items: [
+        {
+          id: '15',
+          author: 'ana',
+          content: 'Me encantó.',
+          createdAt: '2024-01-04T03:04:05Z',
+          rating: null,
+          avatarPath: null,
+        },
         {
           id: '11',
           author: 'alice',
           content: 'Loved it.',
           createdAt: '2024-01-02T03:04:05Z',
+          rating: null,
+          avatarPath: null,
+        },
+        {
+          id: '16',
+          author: 'luis',
+          content: 'Comentario en español.',
+          createdAt: '2024-01-01T03:04:05Z',
           rating: null,
           avatarPath: null,
         },
@@ -837,32 +778,6 @@ describe('TraktHttpRepository', () => {
     lookup.flush({ results: [{ id: 888, title: 'Cached Film', release_date: '2019-05-01' }] });
 
     expect(result).toMatchObject({ items: [{ id: 888 }, { id: 888 }] });
-  });
-
-  it('reuses the starting TMDB id for details when the Trakt payload omits it', () => {
-    let result: unknown;
-    repository.getDetails(438631).subscribe((value) => (result = value));
-
-    http
-      .expectOne(
-        (req) =>
-          req.url.endsWith('/api/trakt/search/tmdb/438631') && req.params.get('type') === 'movie',
-      )
-      .flush([{ type: 'movie', movie }]);
-
-    http
-      .expectOne((req) => req.url.endsWith('/api/trakt/movies/7'))
-      .flush({ ...movie, ids: { trakt: 7, slug: 'dune-2021' } });
-    http.expectOne((req) => req.url.endsWith('/api/trakt/movies/7/people')).flush({ cast: [] });
-    http.expectOne((req) => req.url.endsWith('/api/trakt/movies/7/videos')).flush([]);
-    http
-      .expectOne((req) => req.url.endsWith('/api/lookup/movie/438631/images'))
-      .flush({ backdrops: [], posters: [] });
-
-    expect(result).toMatchObject({ id: 438631, type: 'movie', title: 'Dune' });
-    http.expectNone(
-      (req) => req.url.includes('/api/lookup/search') || req.url.includes('/api/lookup/find'),
-    );
   });
 
   it('reuses the starting TMDB id for person details when omitted', () => {

@@ -1,9 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 
 import type { MediaType } from '../../domain/models/media.model';
+import {
+  MediaDetailsRepository,
+  type MediaDetailsLanguage,
+} from '../../domain/ports/media-details.repository';
 import { MediaRepository } from '../../domain/ports/media.repository';
-import { MovieRepository } from '../../domain/ports/movie.repository';
-import { TvRepository } from '../../domain/ports/tv.repository';
 
 @Injectable({ providedIn: 'root' })
 export class GetTrending {
@@ -16,11 +18,19 @@ export class GetTrending {
 
 @Injectable({ providedIn: 'root' })
 export class GetMediaDetails {
-  private readonly movies = inject(MovieRepository);
-  private readonly tv = inject(TvRepository);
+  private readonly details = inject(MediaDetailsRepository);
 
-  execute(type: MediaType, id: number) {
-    return type === 'movie' ? this.movies.getDetails(id) : this.tv.getTvDetails(id);
+  execute(type: MediaType, id: number, language: MediaDetailsLanguage) {
+    return this.details.getDetails(type, id, language);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class GetMediaOverview {
+  private readonly details = inject(MediaDetailsRepository);
+
+  execute(type: MediaType, id: number, language: MediaDetailsLanguage) {
+    return this.details.getOverview(type, id, language);
   }
 }
 

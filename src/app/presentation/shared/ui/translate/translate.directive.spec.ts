@@ -23,7 +23,7 @@ import { TranslateDirective } from './translate.directive';
   `,
 })
 class HostComponent {
-  readonly text = signal('Dune');
+  readonly text = signal('The movie');
 }
 
 async function flushMicrotasks(): Promise<void> {
@@ -92,8 +92,8 @@ describe('TranslateDirective', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(text('.first')).toBe('Dune');
-    expect(text('.second')).toBe('Dune');
+    expect(text('.first')).toBe('The movie');
+    expect(text('.second')).toBe('The movie');
     expect(native.translate).not.toHaveBeenCalled();
     expect(native.api.availability).not.toHaveBeenCalled();
   });
@@ -104,23 +104,23 @@ describe('TranslateDirective', () => {
     i18n.setLanguage('es');
 
     fixture.detectChanges();
-    expect(text('.first')).toBe('Dune');
+    expect(text('.first')).toBe('The movie');
 
     await flushMicrotasks();
     fixture.detectChanges();
     expect(native.translate).toHaveBeenCalledTimes(1);
-    expect(native.translate).toHaveBeenCalledWith('Dune');
-    expect(text('.first')).toBe('Dune');
+    expect(native.translate).toHaveBeenCalledWith('The movie');
+    expect(text('.first')).toBe('The movie');
     const first = (fixture.nativeElement as HTMLElement).querySelector('.first');
     expect(first?.classList.contains('is-translating')).toBe(true);
     expect(first?.getAttribute('aria-busy')).toBe('true');
 
-    native.resolve('Duna');
+    native.resolve('La película');
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(text('.first')).toBe('Duna');
-    expect(text('.second')).toBe('Duna');
+    expect(text('.first')).toBe('La película');
+    expect(text('.second')).toBe('La película');
     expect(first?.classList.contains('is-translating')).toBe(false);
     expect(first?.getAttribute('aria-busy')).toBeNull();
   });
@@ -132,20 +132,20 @@ describe('TranslateDirective', () => {
 
     fixture.detectChanges();
     await flushMicrotasks();
-    native.resolve('Duna');
+    native.resolve('La película');
     await flushMicrotasks();
     fixture.detectChanges();
-    expect(text('.first')).toBe('Duna');
+    expect(text('.first')).toBe('La película');
 
     i18n.setLanguage('en');
     fixture.detectChanges();
-    expect(text('.first')).toBe('Dune');
-    expect(text('.second')).toBe('Dune');
+    expect(text('.first')).toBe('The movie');
+    expect(text('.second')).toBe('The movie');
 
     i18n.setLanguage('es');
     fixture.detectChanges();
-    expect(text('.first')).toBe('Duna');
-    expect(text('.second')).toBe('Duna');
+    expect(text('.first')).toBe('La película');
+    expect(text('.second')).toBe('La película');
     expect(native.translate).toHaveBeenCalledTimes(1);
   });
 
@@ -164,8 +164,8 @@ describe('TranslateDirective', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(text('.first')).toBe('Dune');
-    expect(text('.second')).toBe('Dune');
+    expect(text('.first')).toBe('The movie');
+    expect(text('.second')).toBe('The movie');
     expect(translate).toHaveBeenCalledTimes(1);
   });
 
@@ -182,7 +182,8 @@ describe('TranslateDirective', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(text('.first')).toBe('Dune');
+    expect(text('.first')).toBe('The movie');
+    expect(text('.second')).toBe('The movie');
     expect(translate).toHaveBeenCalledTimes(1);
   });
 });

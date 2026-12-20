@@ -17,7 +17,6 @@ describe('tv use cases', () => {
   const repository = {
     getPopularTv: vi.fn(() => of(paged)),
     getTrendingTv: vi.fn(() => of(paged)),
-    getTvDetails: vi.fn(),
   } as unknown as TvRepository;
 
   beforeEach(() => {

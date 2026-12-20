@@ -1,31 +1,17 @@
-import type {
-  CastMember,
-  Genre,
-  MediaDetails,
-  MediaImage,
-  MediaSummary,
-  MediaType,
-  Paged,
-  Video,
-} from '../../domain/models/media.model';
+import type { MediaSummary, MediaType, Paged, Video } from '../../domain/models/media.model';
 import type { PersonCredit, PersonDetails } from '../../domain/models/person.model';
 import type { MediaReview } from '../../domain/models/review.model';
 import type {
-  TraktCastDto,
   TraktCommentDto,
   TraktMediaDto,
   TraktMovieDto,
-  TraktPeopleDto,
   TraktPersonCreditDto,
   TraktPersonDto,
   TraktSearchResultDto,
   TraktSearchTarget,
-  TraktSeasonDto,
   TraktShowDto,
   TraktTrendingItemDto,
   TraktVideoDto,
-  TmdbImageDto,
-  TmdbImagesDto,
 } from './trakt.dto';
 
 function stringOrNull(value: string | null | undefined): string | null {
@@ -69,78 +55,6 @@ function resolvedTmdbId(
 ): number | null {
   return traktTmdbId(ids) ?? positiveTmdbId(fallbackId);
 }
-
-/** Trakt returns genre slugs; map the known vocabulary to display names. */
-const TRAKT_GENRE_NAMES: Readonly<Record<string, string>> = {
-  action: 'Action',
-  adventure: 'Adventure',
-  animation: 'Animation',
-  anime: 'Anime',
-  biography: 'Biography',
-  comedy: 'Comedy',
-  crime: 'Crime',
-  documentary: 'Documentary',
-  drama: 'Drama',
-  family: 'Family',
-  fantasy: 'Fantasy',
-  history: 'History',
-  holiday: 'Holiday',
-  horror: 'Horror',
-  indie: 'Indie',
-  music: 'Music',
-  musical: 'Musical',
-  mystery: 'Mystery',
-  romance: 'Romance',
-  'science-fiction': 'Science Fiction',
-  short: 'Short',
-  sport: 'Sport',
-  thriller: 'Thriller',
-  war: 'War',
-  western: 'Western',
-  news: 'News',
-  reality: 'Reality',
-  'talk-show': 'Talk Show',
-  soap: 'Soap',
-};
-
-function genreName(slug: string): string {
-  const normalized = slug.trim().toLowerCase();
-  return (
-    TRAKT_GENRE_NAMES[normalized] ??
-    normalized
-      .split('-')
-      .filter(Boolean)
-      .map((word) => word[0].toUpperCase() + word.slice(1))
-      .join(' ')
-  );
-}
-
-function genreId(slug: string): number {
-  let hash = 0;
-  for (const char of slug.toLowerCase()) {
-    hash = (hash * 31 + char.charCodeAt(0)) | 0;
-  }
-  return Math.abs(hash);
-}
-
-export function mapTraktGenres(slugs: readonly string[] | null | undefined): readonly Genre[] {
-  const seen = new Set<string>();
-  const genres: Genre[] = [];
-
-  for (const raw of slugs ?? []) {
-    const slug = raw.trim().toLowerCase();
-    if (!slug || seen.has(slug)) {
-      continue;
-    }
-    seen.add(slug);
-    genres.push({ id: genreId(slug), name: genreName(slug) });
-  }
-
-  return genres;
-}
-
-/** Keeps detail galleries light and the payload predictable. */
-const MAX_IMAGES = 12;
 
 function firstImage(paths: readonly string[] | null | undefined): string | null {
   for (const path of paths ?? []) {
@@ -345,107 +259,6 @@ export function dedupeTraktPersonCredits(
   });
 }
 
-export function mapTraktCast(
-  cast: readonly TraktCastDto[] | null | undefined,
-): readonly CastMember[] {
-  const members: CastMember[] = [];
-
-  for (const [index, member] of (cast ?? []).entries()) {
-    const person = member.person;
-    const id = person ? traktTmdbId(person.ids) : null;
-    const profilePath = firstImage(person?.images?.headshot);
-
-    // Route identity is the TMDB person id; T7 will resolve items missing it.
-    if (!person || id === null || !profilePath) {
-      continue;
-    }
-
-    members.push({
-      id,
-      name: person.name ?? '',
-      character: member.character ?? member.characters?.[0] ?? '',
-      profilePath,
-      order: index,
-    });
-  }
-
-  return members;
-}
-
-/** Backdrops below this width look soft in the full-screen 16:9 viewer. */
-const MIN_GALLERY_WIDTH = 1280;
-
-/**
- * Maps TMDB gallery backdrops only: horizontal, high-resolution stills. Posters
- * stay out of the 16:9 viewer (they get cropped), and textless stills are
- * preferred so language variants of the same artwork do not duplicate.
- */
-export function mapTmdbImages(images: TmdbImagesDto | null | undefined): readonly MediaImage[] {
-  const seen = new Set<string>();
-  const stills: MediaImage[] = [];
-
-  const candidates = (images?.backdrops ?? []).filter(isGalleryBackdrop);
-  const textless = candidates.filter((dto) => stringOrNull(dto.iso_639_1) === null);
-  const selected = textless.length > 0 ? textless : pickSingleLanguageBackdrops(candidates);
-  const ordered = [...selected].sort(
-    (a, b) =>
-      numberOr(b.vote_average, 0) - numberOr(a.vote_average, 0) ||
-      numberOr(b.width, 0) - numberOr(a.width, 0),
-  );
-
-  for (const dto of ordered) {
-    const path = stringOrNull(dto.file_path);
-    if (!path || seen.has(path)) {
-      continue;
-    }
-    seen.add(path);
-    stills.push({
-      path,
-      width: numberOr(dto.width, 0),
-      height: numberOr(dto.height, 0),
-      language: stringOrNull(dto.iso_639_1),
-      voteAverage: numberOr(dto.vote_average, 0),
-    });
-  }
-
-  return stills.slice(0, MAX_IMAGES);
-}
-
-function isGalleryBackdrop(dto: TmdbImageDto): boolean {
-  const width = numberOr(dto.width, 0);
-  const height = numberOr(dto.height, 0);
-
-  return width >= MIN_GALLERY_WIDTH && height > 0 && width > height;
-}
-
-/** Without textless art, keep one language group so localized copies do not repeat. */
-function pickSingleLanguageBackdrops(candidates: readonly TmdbImageDto[]): readonly TmdbImageDto[] {
-  const groups = new Map<string, TmdbImageDto[]>();
-
-  for (const dto of candidates) {
-    const language = stringOrNull(dto.iso_639_1) ?? 'und';
-    const group = groups.get(language);
-    if (group) {
-      group.push(dto);
-    } else {
-      groups.set(language, [dto]);
-    }
-  }
-
-  const english = groups.get('en');
-  if (english?.length) {
-    return english;
-  }
-
-  let largest: TmdbImageDto[] = [];
-  for (const group of groups.values()) {
-    if (group.length > largest.length) {
-      largest = group;
-    }
-  }
-  return largest;
-}
-
 export function mapTraktVideos(
   videos: readonly TraktVideoDto[] | null | undefined,
 ): readonly Video[] {
@@ -496,10 +309,18 @@ function normalizeVideoType(type: string | null | undefined): string {
   return value[0].toUpperCase() + value.slice(1).toLowerCase();
 }
 
+export function isAllowedReviewLanguage(language: string | null | undefined): boolean {
+  if (!language) {
+    return true;
+  }
+  const normalized = language.trim().toLowerCase();
+  return normalized.startsWith('en') || normalized.startsWith('es');
+}
+
 export function mapTraktReview(dto: TraktCommentDto): MediaReview | null {
   const content = dto.comment ?? '';
 
-  if (dto.spoiler === true || !content.trim()) {
+  if (dto.spoiler === true || !content.trim() || !isAllowedReviewLanguage(dto.language)) {
     return null;
   }
 
@@ -526,115 +347,6 @@ export function mapTraktReviews(
   }
 
   return reviews;
-}
-
-function seasonTotals(
-  seasons: readonly TraktSeasonDto[] | null | undefined,
-  fallbackEpisodes: number | null | undefined,
-): { seasons: number | null; episodes: number | null } {
-  if (!seasons) {
-    return {
-      seasons: null,
-      episodes:
-        typeof fallbackEpisodes === 'number' && Number.isFinite(fallbackEpisodes)
-          ? fallbackEpisodes
-          : null,
-    };
-  }
-
-  const episodeCount = seasons.reduce((total, season) => {
-    if (season.episodes && season.episodes.length > 0) {
-      return total + season.episodes.length;
-    }
-    return total + numberOr(season.episode_count ?? season.aired_episodes, 0);
-  }, 0);
-
-  return {
-    seasons: seasons.length,
-    episodes:
-      episodeCount > 0
-        ? episodeCount
-        : typeof fallbackEpisodes === 'number' && Number.isFinite(fallbackEpisodes)
-          ? fallbackEpisodes
-          : null,
-  };
-}
-
-export function mapTraktMovieDetails(
-  dto: TraktMovieDto,
-  people?: TraktPeopleDto | null,
-  videos?: readonly TraktVideoDto[] | null,
-  fallbackId?: number | null,
-): MediaDetails | null {
-  const summary = mapTraktMovieSummary(dto, fallbackId);
-
-  if (!summary) {
-    return null;
-  }
-
-  return {
-    id: summary.id,
-    type: 'movie',
-    title: summary.title,
-    overview: summary.overview,
-    posterPath: summary.posterPath,
-    backdropPath: summary.backdropPath,
-    images: [],
-    cast: mapTraktCast(people?.cast),
-    videos: mapTraktVideos(videos),
-    voteAverage: summary.voteAverage,
-    voteCount: summary.voteCount,
-    genres: mapTraktGenres(dto.genres),
-    releaseDate: summary.releaseDate,
-    endDate: null,
-    runtimeMinutes:
-      typeof dto.runtime === 'number' && Number.isFinite(dto.runtime) ? dto.runtime : null,
-    seasons: null,
-    episodes: null,
-    status: stringOrNull(dto.status),
-    tagline: stringOrNull(dto.tagline),
-  };
-}
-
-export function mapTraktShowDetails(
-  dto: TraktShowDto,
-  extras: {
-    people?: TraktPeopleDto | null;
-    videos?: readonly TraktVideoDto[] | null;
-    seasons?: readonly TraktSeasonDto[] | null;
-  } = {},
-  fallbackId?: number | null,
-): MediaDetails | null {
-  const summary = mapTraktShowSummary(dto, fallbackId);
-
-  if (!summary) {
-    return null;
-  }
-
-  const totals = seasonTotals(extras.seasons, dto.aired_episodes);
-
-  return {
-    id: summary.id,
-    type: 'tv',
-    title: summary.title,
-    overview: summary.overview,
-    posterPath: summary.posterPath,
-    backdropPath: summary.backdropPath,
-    images: [],
-    cast: mapTraktCast(extras.people?.cast),
-    videos: mapTraktVideos(extras.videos),
-    voteAverage: summary.voteAverage,
-    voteCount: summary.voteCount,
-    genres: mapTraktGenres(dto.genres),
-    releaseDate: summary.releaseDate,
-    endDate: stringOrNull(dto.last_aired),
-    runtimeMinutes:
-      typeof dto.runtime === 'number' && Number.isFinite(dto.runtime) ? dto.runtime : null,
-    seasons: totals.seasons,
-    episodes: totals.episodes,
-    status: stringOrNull(dto.status),
-    tagline: stringOrNull(dto.tagline),
-  };
 }
 
 export function extractTraktId(

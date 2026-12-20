@@ -48,7 +48,7 @@ function createFakeTransformers() {
 }
 
 describe('createFallbackTranslationEngine', () => {
-  it('pins exact model revisions and q8/wasm settings, loading es-en only when used', async () => {
+  it('pins both model revisions and q8/wasm settings, loading es-en only when used', async () => {
     const fake = createFakeTransformers();
     const statuses: Array<{ pair: string; status: string; progress?: number | null }> = [];
     const engine = createFallbackTranslationEngine(

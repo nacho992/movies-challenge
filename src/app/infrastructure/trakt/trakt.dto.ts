@@ -72,20 +72,6 @@ export interface TraktAnticipatedItemDto {
   show?: TraktShowDto | null;
 }
 
-export interface TraktEpisodeDto {
-  number?: number | null;
-  season?: number | null;
-  ids?: TraktIdsDto;
-}
-
-export interface TraktSeasonDto {
-  number?: number | null;
-  ids?: TraktIdsDto;
-  episode_count?: number | null;
-  aired_episodes?: number | null;
-  episodes?: TraktEpisodeDto[] | null;
-}
-
 export interface TraktPersonDto {
   name: string;
   ids: TraktIdsDto;
@@ -96,17 +82,6 @@ export interface TraktPersonDto {
   gender?: string | null;
   known_for_department?: string | null;
   images?: TraktImagesDto | null;
-}
-
-export interface TraktCastDto {
-  character?: string | null;
-  characters?: string[] | null;
-  person?: TraktPersonDto | null;
-}
-
-export interface TraktPeopleDto {
-  cast?: TraktCastDto[] | null;
-  crew?: unknown[] | null;
 }
 
 export interface TraktPersonCreditDto {
@@ -160,6 +135,7 @@ export interface TraktCommentDto {
   likes?: number | null;
   replies?: number | null;
   rating?: number | null;
+  language?: string | null;
   user?: TraktCommentUserDto | null;
 }
 
@@ -181,18 +157,4 @@ export interface TmdbLookupFindResponseDto {
 
 export interface TmdbLookupSearchResponseDto {
   results?: readonly TmdbLookupSearchResultDto[] | null;
-}
-
-/** Restricted TMDB images payload used only to enrich detail galleries. */
-export interface TmdbImageDto {
-  file_path?: string | null;
-  width?: number | null;
-  height?: number | null;
-  iso_639_1?: string | null;
-  vote_average?: number | null;
-}
-
-export interface TmdbImagesDto {
-  backdrops?: readonly TmdbImageDto[] | null;
-  posters?: readonly TmdbImageDto[] | null;
 }

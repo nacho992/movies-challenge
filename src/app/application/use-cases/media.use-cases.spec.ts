@@ -3,9 +3,8 @@ import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MediaDetails } from '../../domain/models/media.model';
-import { MovieRepository } from '../../domain/ports/movie.repository';
-import { TvRepository } from '../../domain/ports/tv.repository';
-import { GetMediaDetails } from './media.use-cases';
+import { MediaDetailsRepository } from '../../domain/ports/media-details.repository';
+import { GetMediaDetails, GetMediaOverview } from './media.use-cases';
 
 function details(id: number, type: 'movie' | 'tv'): MediaDetails {
   return {
@@ -32,41 +31,40 @@ function details(id: number, type: 'movie' | 'tv'): MediaDetails {
 }
 
 describe('GetMediaDetails', () => {
-  const movies = {
-    getDetails: vi.fn((id: number) => of(details(id, 'movie'))),
-  } as unknown as MovieRepository;
-
-  const tv = {
-    getTvDetails: vi.fn((id: number) => of(details(id, 'tv'))),
-  } as unknown as TvRepository;
+  const repository = {
+    getDetails: vi.fn((type: 'movie' | 'tv', id: number) => of(details(id, type))),
+    getOverview: vi.fn(() => of('Overview')),
+  } as unknown as MediaDetailsRepository;
 
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      providers: [
-        { provide: MovieRepository, useValue: movies },
-        { provide: TvRepository, useValue: tv },
-      ],
+      providers: [{ provide: MediaDetailsRepository, useValue: repository }],
     });
   });
 
-  it('routes tv ids to getTvDetails', async () => {
+  it('forwards tv details with the active language', async () => {
     const useCase = TestBed.inject(GetMediaDetails);
 
-    const result = await firstValueFrom(useCase.execute('tv', 84773));
+    const result = await firstValueFrom(useCase.execute('tv', 84773, 'es'));
 
     expect(result).toMatchObject({ id: 84773, type: 'tv' });
-    expect(tv.getTvDetails).toHaveBeenCalledWith(84773);
-    expect(movies.getDetails).not.toHaveBeenCalled();
+    expect(repository.getDetails).toHaveBeenCalledWith('tv', 84773, 'es');
   });
 
-  it('routes movie ids to getDetails', async () => {
+  it('forwards movie details with the active language', async () => {
     const useCase = TestBed.inject(GetMediaDetails);
 
-    const result = await firstValueFrom(useCase.execute('movie', 438631));
+    const result = await firstValueFrom(useCase.execute('movie', 438631, 'en'));
 
     expect(result).toMatchObject({ id: 438631, type: 'movie' });
-    expect(movies.getDetails).toHaveBeenCalledWith(438631);
-    expect(tv.getTvDetails).not.toHaveBeenCalled();
+    expect(repository.getDetails).toHaveBeenCalledWith('movie', 438631, 'en');
+  });
+
+  it('forwards localized overview lookups', async () => {
+    const useCase = TestBed.inject(GetMediaOverview);
+
+    await expect(firstValueFrom(useCase.execute('tv', 1396, 'es'))).resolves.toBe('Overview');
+    expect(repository.getOverview).toHaveBeenCalledWith('tv', 1396, 'es');
   });
 });

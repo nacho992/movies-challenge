@@ -1,7 +1,7 @@
 import { Directive, input } from '@angular/core';
 
 import { injectUiTranslation } from '../../../../application/i18n/ui-translation';
-import type { TranslationLanguage } from '../../../../application/i18n/translation.worker.protocol';
+import type { TranslationSourceLanguage } from '../../../../application/i18n/translation.worker.protocol';
 
 /**
  * Exposes an English-first translated signal for dynamic Trakt metadata.
@@ -19,7 +19,7 @@ import type { TranslationLanguage } from '../../../../application/i18n/translati
 })
 export class TranslateDirective {
   readonly appTranslate = input.required<string>();
-  readonly appTranslateFrom = input<TranslationLanguage>('en');
+  readonly appTranslateFrom = input<TranslationSourceLanguage>('en');
   readonly appTranslateEnabled = input(true);
 
   private readonly translateText = injectUiTranslation();

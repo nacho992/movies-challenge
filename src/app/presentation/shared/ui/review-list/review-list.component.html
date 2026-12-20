@@ -16,6 +16,7 @@
       <div
         class="review-list__body"
         [appTranslate]="review.content"
+        [appTranslateFrom]="autoSource"
         [appTranslateEnabled]="shouldTranslate(review, index)"
         #contentT="appTranslate"
       >

@@ -1,11 +1,12 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 
 import { I18nService } from './i18n.service';
+import { resolveTranslationSource, translatePreservingSpecialText } from './translation-text';
 import {
-  isSupportedTranslation,
   translationPairKey,
   type TranslationLanguage,
   type TranslationPairKey,
+  type TranslationSourceLanguage,
   type TranslationWorkerRequest,
   type TranslationWorkerResponse,
 } from './translation.worker.protocol';
@@ -130,10 +131,15 @@ export class TranslationService {
 
   async translate(
     text: string,
-    from: TranslationLanguage = 'en',
+    from: TranslationSourceLanguage = 'en',
     to: TranslationLanguage = 'es',
   ): Promise<string> {
-    if (!text || !text.trim() || from === to || !isSupportedTranslation(from, to)) {
+    if (!text || !text.trim()) {
+      return text;
+    }
+
+    const source = resolveTranslationSource(text, from, to);
+    if (source === null) {
       return text;
     }
 
@@ -150,7 +156,7 @@ export class TranslationService {
 
     this.setPending(key, true);
     const epoch = this.cancellationEpoch;
-    const promise = this.performTranslation(text, from, to, epoch)
+    const promise = this.performTranslation(text, source, to, epoch)
       .then((translated) => {
         if (epoch !== this.cancellationEpoch) {
           return text;
@@ -192,39 +198,47 @@ export class TranslationService {
   /** Synchronous cache peek for the given pair; returns undefined when not translated yet. */
   peek(
     text: string,
-    from: TranslationLanguage = 'en',
+    from: TranslationSourceLanguage = 'en',
     to: TranslationLanguage = 'es',
   ): string | undefined {
-    if (!text || !text.trim() || from === to || !isSupportedTranslation(from, to)) {
+    if (!text || !text.trim() || resolveTranslationSource(text, from, to) === null) {
       return text;
     }
     return this.cache.get(`${to}|${text}`);
   }
 
   /** Synchronous cache peek for the active UI language. */
-  peekForUi(text: string, from: TranslationLanguage = 'en'): string | undefined {
+  peekForUi(text: string, from: TranslationSourceLanguage = 'en'): string | undefined {
     return this.peek(text, from, this.i18n.language());
   }
 
   /** True while this exact text is pending translation to the target language. */
   isPending(
     text: string,
-    from: TranslationLanguage = 'en',
+    from: TranslationSourceLanguage = 'en',
     to: TranslationLanguage = 'es',
   ): boolean {
-    if (!text || !text.trim() || from === to || !isSupportedTranslation(from, to)) {
+    if (!this.needsTranslation(text, from, to)) {
       return false;
     }
     return this.pendingKeys().has(`${to}|${text}`);
   }
 
-  /** Translates dynamic source text to the active UI language (English-first). */
-  async translateForUi(text: string, from: TranslationLanguage = 'en'): Promise<string> {
-    const to = this.i18n.language();
-    if (from === to) {
-      return text;
+  /** True when text should be translated for the requested pair/direction. */
+  needsTranslation(
+    text: string,
+    from: TranslationSourceLanguage = 'en',
+    to: TranslationLanguage = 'es',
+  ): boolean {
+    if (!text || !text.trim()) {
+      return false;
     }
-    return this.translate(text, from, to);
+    return resolveTranslationSource(text, from, to) !== null;
+  }
+
+  /** Translates dynamic source text to the active UI language. */
+  async translateForUi(text: string, from: TranslationSourceLanguage = 'auto'): Promise<string> {
+    return this.translate(text, from, this.i18n.language());
   }
 
   private async performTranslation(
@@ -271,7 +285,12 @@ export class TranslationService {
         return null;
       }
 
-      const result = await this.withTimeout(Promise.resolve(translator.translate(text)), pair);
+      const result = await this.withTimeout(
+        translatePreservingSpecialText(text, (chunk) =>
+          Promise.resolve(translator.translate(chunk)),
+        ),
+        pair,
+      );
       return typeof result === 'string' && result.trim().length > 0 ? result : null;
     } catch {
       this.nativeTranslators.delete(pair);

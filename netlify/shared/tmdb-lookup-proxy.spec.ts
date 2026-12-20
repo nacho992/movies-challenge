@@ -42,9 +42,11 @@ describe('createTmdbLookupProxy', () => {
     '/api/lookup/search/movie/extra',
     '/api/lookup/search/person',
     '/api/lookup/search/multi',
-    '/api/lookup/movie/438631',
+    '/api/lookup/movie/438631/extra',
     '/api/lookup/movie/438631/images/extra',
+    '/api/lookup/movie/0',
     '/api/lookup/movie/0/images',
+    '/api/lookup/tv/abc',
     '/api/lookup/person/1/images',
     '/api/lookup/configuration',
     'https://evil.example/find/tt1160419',
@@ -74,6 +76,8 @@ describe('createTmdbLookupProxy', () => {
     ['search/tv', 'search/tv'],
     ['/api/lookup/movie/438631/images', 'movie/438631/images'],
     ['tv/84773/images', 'tv/84773/images'],
+    ['/api/lookup/movie/438631', 'movie/438631'],
+    ['/api/lookup/tv/84773', 'tv/84773'],
   ])('sanitizes allowed path %j to %j', async (pathname, expectedPath) => {
     const fetchMock = vi.fn().mockResolvedValue(upstream({}));
     vi.stubGlobal('fetch', fetchMock);
@@ -128,6 +132,47 @@ describe('createTmdbLookupProxy', () => {
       'https://api.themoviedb.org/3/search/movie?query=Dune&year=2021&include_adult=false&language=en-US&api_key=server-api-key',
     );
     expect(init.headers).toEqual({ Accept: 'application/json' });
+  });
+
+  it('keeps only the details allowlist and sanitizes its values', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(upstream({}));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const proxy = createTmdbLookupProxy(() => ({ apiKey: 'server-api-key' }));
+    await proxy(
+      '/api/lookup/movie/438631',
+      '?language=es-MX&append_to_response=credits,videos,images,account_states' +
+        '&include_image_language=es,en,null&include_video_language=es,en,null' +
+        '&api_key=evil&redirect=evil',
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsed = new URL(url);
+    expect(`${parsed.origin}${parsed.pathname}`).toBe('https://api.themoviedb.org/3/movie/438631');
+    expect(parsed.searchParams.get('language')).toBe('es-MX');
+    expect(parsed.searchParams.get('append_to_response')).toBe('credits,videos,images');
+    expect(parsed.searchParams.get('include_image_language')).toBe('es,en,null');
+    expect(parsed.searchParams.get('include_video_language')).toBe('es,en,null');
+    expect(parsed.searchParams.get('api_key')).toBe('server-api-key');
+    expect(parsed.searchParams.has('redirect')).toBe(false);
+  });
+
+  it('drops invalid detail parameter values', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(upstream({}));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const proxy = createTmdbLookupProxy(() => ({ apiKey: 'server-api-key' }));
+    await proxy(
+      '/api/lookup/tv/1396',
+      '?language=../../evil&append_to_response=account_states&include_image_language=es,invalid',
+    );
+
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsed = new URL(url);
+    expect(parsed.searchParams.has('language')).toBe(false);
+    expect(parsed.searchParams.has('append_to_response')).toBe(false);
+    expect(parsed.searchParams.get('include_image_language')).toBe('es');
   });
 
   it('uses longer cache for find lookups and shorter cache for searches', async () => {

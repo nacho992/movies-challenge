@@ -59,11 +59,12 @@
               </div>
               <div
                 class="hero__overview-wrap"
-                [appTranslate]="slide.media.overview"
+                [appTranslate]="overviewSource()"
+                [appTranslateEnabled]="overviewTranslateEnabled()"
                 #overviewT="appTranslate"
               >
                 <p class="hero__overview">
-                  {{ overviewT.translated() }}
+                  {{ localizedOverview() ?? overviewT.translated() }}
                 </p>
               </div>
 

@@ -35,6 +35,7 @@ export class ReviewListComponent {
   protected readonly i18n = inject(I18nService);
   private readonly translation = inject(TranslationService);
   readonly reviews = input.required<readonly MediaReview[]>();
+  protected readonly autoSource = 'auto' as const;
   readonly hasMore = input(false);
   readonly loading = input(false);
   readonly loadMore = output<void>();
@@ -84,7 +85,7 @@ export class ReviewListComponent {
     return (
       index >= AUTO_TRANSLATE_LIMIT &&
       !this.manualTranslations().has(review.id) &&
-      this.i18n.language() !== 'en'
+      this.translation.needsTranslation(review.content, 'auto', this.i18n.language())
     );
   }
 

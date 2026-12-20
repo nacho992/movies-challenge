@@ -16,6 +16,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { routes } from './app.routes';
+import { MediaDetailsRepository } from './domain/ports/media-details.repository';
 import { MediaRepository } from './domain/ports/media.repository';
 import { MovieRepository } from './domain/ports/movie.repository';
 import { PersonRepository } from './domain/ports/person.repository';
@@ -25,6 +26,7 @@ import { SearchRepository } from './domain/ports/search.repository';
 import { TvRepository } from './domain/ports/tv.repository';
 import { AiHttpRepository } from './infrastructure/ai/ai-http.repository';
 import { LocalSearchHistoryRepository } from './infrastructure/storage/local-search-history.repository';
+import { TmdbHttpRepository } from './infrastructure/tmdb/tmdb-http.repository';
 import { TraktHttpRepository } from './infrastructure/trakt/trakt-http.repository';
 
 export const appConfig: ApplicationConfig = {
@@ -42,11 +44,12 @@ export const appConfig: ApplicationConfig = {
       registrationStrategy: 'registerWhenStable:30000',
     }),
     importProvidersFrom(OverlayModule, DialogModule),
-    { provide: MovieRepository, useClass: TraktHttpRepository },
-    { provide: TvRepository, useClass: TraktHttpRepository },
-    { provide: SearchRepository, useClass: TraktHttpRepository },
-    { provide: MediaRepository, useClass: TraktHttpRepository },
-    { provide: PersonRepository, useClass: TraktHttpRepository },
+    { provide: MovieRepository, useExisting: TraktHttpRepository },
+    { provide: TvRepository, useExisting: TraktHttpRepository },
+    { provide: SearchRepository, useExisting: TraktHttpRepository },
+    { provide: MediaRepository, useExisting: TraktHttpRepository },
+    { provide: PersonRepository, useExisting: TraktHttpRepository },
+    { provide: MediaDetailsRepository, useExisting: TmdbHttpRepository },
     { provide: ReviewSummaryRepository, useClass: AiHttpRepository },
     { provide: SearchHistoryRepository, useClass: LocalSearchHistoryRepository },
   ],

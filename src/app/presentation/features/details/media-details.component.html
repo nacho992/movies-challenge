@@ -30,9 +30,7 @@
         <h1 class="details__title">{{ details().title }}</h1>
 
         @if (details().tagline) {
-          <p class="details__tagline" [class.is-translating]="translatedTagline.pending()">
-            {{ translatedTagline() }}
-          </p>
+          <p class="details__tagline">{{ details().tagline }}</p>
         }
 
         <ul class="details__meta">
@@ -83,17 +81,14 @@
 
         <ul class="details__genres">
           @for (genre of details().genres; track genre.id) {
-            <li [appTranslate]="genre.name" #genreT="appTranslate">{{ genreT.translated() }}</li>
+            <li>{{ genre.name }}</li>
           }
         </ul>
 
         <app-tabs [active]="tab()" (activeChange)="tab.set($event)">
           <ng-template appTab="synopsis" [label]="i18n.t('details.tabSynopsis')">
-            <p
-              class="prose"
-              [class.is-translating]="details().overview && translatedOverview.pending()"
-            >
-              {{ details().overview ? translatedOverview() : i18n.t('details.noOverview') }}
+            <p class="prose">
+              {{ details().overview ? details().overview : i18n.t('details.noOverview') }}
             </p>
           </ng-template>
 

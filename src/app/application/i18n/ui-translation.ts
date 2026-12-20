@@ -2,7 +2,7 @@ import { computed, effect, inject, type Signal } from '@angular/core';
 
 import { I18nService } from './i18n.service';
 import { TranslationService } from './translation.service';
-import type { TranslationLanguage } from './translation.worker.protocol';
+import type { TranslationSourceLanguage } from './translation.worker.protocol';
 
 export type TranslationSource = Signal<string> | (() => string);
 
@@ -21,7 +21,7 @@ export interface UiTranslationSignal extends Signal<string> {
  */
 export function injectUiTranslation(): (
   source: TranslationSource,
-  from?: TranslationLanguage | (() => TranslationLanguage),
+  from?: TranslationSourceLanguage | (() => TranslationSourceLanguage),
   enabled?: () => boolean,
 ) => UiTranslationSignal {
   const translation = inject(TranslationService);
@@ -29,7 +29,7 @@ export function injectUiTranslation(): (
 
   return (source, from = 'en', enabled) => {
     const read = () => source();
-    const readFrom = (): TranslationLanguage => (typeof from === 'function' ? from() : from);
+    const readFrom = (): TranslationSourceLanguage => (typeof from === 'function' ? from() : from);
     const readEnabled = () => (enabled ? enabled() : true);
 
     const pending = computed(() => {
@@ -60,7 +60,10 @@ export function injectUiTranslation(): (
       const text = read();
       const fromLanguage = readFrom();
       const to = i18n.language();
-      if (to === fromLanguage || !text || !text.trim()) {
+      if (!text || !text.trim()) {
+        return;
+      }
+      if (fromLanguage !== 'auto' && to === fromLanguage) {
         return;
       }
       if (translation.peek(text, fromLanguage, to) !== undefined) {

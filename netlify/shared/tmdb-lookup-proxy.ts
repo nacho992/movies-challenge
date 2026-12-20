@@ -3,7 +3,7 @@
  *
  * Keeps TMDB credentials on the server while allowing only the minimal
  * paths needed to resolve a missing TMDB id from an IMDB id or a title/year
- * search. Used by the Trakt repository fallback when `ids.tmdb` is missing.
+ * search, plus localized movie/TV details and gallery images.
  */
 
 export interface TmdbLookupProxyResult {
@@ -32,7 +32,12 @@ const ALLOWED_PARAMS = {
   movie: ['query', 'year', 'primary_release_year', 'include_adult', 'language', 'page'],
   tv: ['query', 'year', 'first_air_date_year', 'include_adult', 'language', 'page'],
   images: ['include_image_language', 'language'],
+  details: ['language', 'append_to_response', 'include_image_language', 'include_video_language'],
 } as const;
+
+const DETAIL_APPEND_FIELDS: readonly string[] = ['credits', 'videos', 'images'];
+const DETAIL_LANGUAGE_PATTERN = /^[a-z]{2}(?:-[A-Z]{2})?$/;
+const IMAGE_LANGUAGE_PATTERN = /^(?:[a-z]{2}|null)$/;
 
 export function createTmdbLookupProxy(
   getCredentials: () => TmdbLookupCredentials,
@@ -62,18 +67,25 @@ export function createTmdbLookupProxy(
     incoming.delete('api_key');
     incoming.delete('access_token');
 
+    const isDetailPath = /^(?:movie|tv)\/[1-9]\d*$/.test(path);
     const allowed: readonly string[] = path.startsWith('find/')
       ? ALLOWED_PARAMS.find
-      : path.endsWith('/images')
-        ? ALLOWED_PARAMS.images
-        : path.endsWith('/movie')
-          ? ALLOWED_PARAMS.movie
-          : ALLOWED_PARAMS.tv;
+      : isDetailPath
+        ? ALLOWED_PARAMS.details
+        : path.endsWith('/images')
+          ? ALLOWED_PARAMS.images
+          : path === 'search/movie'
+            ? ALLOWED_PARAMS.movie
+            : ALLOWED_PARAMS.tv;
     const params = new URLSearchParams();
 
     for (const [key, value] of incoming) {
-      if (allowed.includes(key)) {
-        params.append(key, value);
+      if (!allowed.includes(key)) {
+        continue;
+      }
+      const sanitized = isDetailPath ? sanitizeDetailParam(key, value) : value;
+      if (sanitized !== null) {
+        params.append(key, sanitized);
       }
     }
 
@@ -164,7 +176,36 @@ function sanitizePath(pathname: string): string {
     return rest;
   }
 
+  if (/^(movie|tv)\/[1-9]\d*$/.test(rest)) {
+    return rest;
+  }
+
   return '';
+}
+
+function sanitizeDetailParam(key: string, value: string): string | null {
+  if (key === 'language') {
+    const trimmed = value.trim();
+    return DETAIL_LANGUAGE_PATTERN.test(trimmed) ? trimmed : null;
+  }
+
+  if (key === 'append_to_response') {
+    const tokens = value
+      .split(',')
+      .map((token) => token.trim())
+      .filter((token) => DETAIL_APPEND_FIELDS.includes(token));
+    return tokens.length > 0 ? [...new Set(tokens)].join(',') : null;
+  }
+
+  if (key === 'include_image_language' || key === 'include_video_language') {
+    const tokens = value
+      .split(',')
+      .map((token) => token.trim())
+      .filter((token) => IMAGE_LANGUAGE_PATTERN.test(token));
+    return tokens.length > 0 ? [...new Set(tokens)].join(',') : null;
+  }
+
+  return null;
 }
 
 function json(status: number, payload: unknown): TmdbLookupProxyResult {

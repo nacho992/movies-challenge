@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '../../../application/i18n/i18n.service';
-import { injectUiTranslation } from '../../../application/i18n/ui-translation';
 import type { CastMember, MediaDetails, Video } from '../../../domain/models/media.model';
 import type { MediaReview, ReviewSummary } from '../../../domain/models/review.model';
 import { Flip, prefersReducedMotion } from '../../shared/anim/gsap';
@@ -29,7 +28,6 @@ import { ReviewSummaryComponent } from '../../shared/ui/review-summary/review-su
 import { TabItemDirective } from '../../shared/ui/tabs/tab-item.directive';
 import { TabsComponent } from '../../shared/ui/tabs/tabs.component';
 import { TrailerDialogComponent } from '../../shared/ui/trailer-dialog/trailer-dialog.component';
-import { TranslateDirective } from '../../shared/ui/translate/translate.directive';
 import { backdropImageUrl, imageSrcSet, imageUrl } from '../../shared/util/image-url';
 
 @Component({
@@ -48,7 +46,6 @@ import { backdropImageUrl, imageSrcSet, imageUrl } from '../../shared/util/image
     ReviewSummaryComponent,
     ReviewListComponent,
     PosterDeckComponent,
-    TranslateDirective,
   ],
   templateUrl: './media-details.component.html',
   styleUrl: './media-details.component.scss',
@@ -70,10 +67,6 @@ export class MediaDetailsViewComponent {
 
   /** Activated tab — a model so DetailsPage can defer work until it opens. */
   readonly tab = model('synopsis');
-
-  private readonly translateText = injectUiTranslation();
-  readonly translatedTagline = this.translateText(() => this.details().tagline ?? '');
-  readonly translatedOverview = this.translateText(() => this.details().overview);
 
   protected readonly reviewSkeletons = [0, 1, 2];
 

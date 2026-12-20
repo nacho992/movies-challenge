@@ -10,9 +10,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 
 import { I18nService } from '../../../../application/i18n/i18n.service';
+import { GetMediaOverview } from '../../../../application/use-cases/media.use-cases';
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { prefersReducedMotion } from '../../../shared/anim/gsap';
 import { RatingBadgeComponent } from '../../../shared/ui/rating-badge/rating-badge.component';
@@ -62,6 +65,7 @@ export class WelcomeHeroComponent {
   readonly items = input<readonly MediaSummary[]>([]);
   readonly loading = input(false);
   protected readonly i18n = inject(I18nService);
+  private readonly getMediaOverview = inject(GetMediaOverview);
 
   readonly index = signal(0);
   readonly paused = signal(false);
@@ -76,6 +80,55 @@ export class WelcomeHeroComponent {
   private readonly current = computed(
     () => this.items()[this.index() % Math.max(this.items().length, 1)] ?? null,
   );
+
+  /** Localized synopsis for the visible slide only; English UI stays on Trakt's overview. */
+  private readonly overviewResource = rxResource({
+    params: () => {
+      const item = this.current();
+      if (!item || this.i18n.language() !== 'es') {
+        return null;
+      }
+      return {
+        key: heroMediaKey(item),
+        type: item.type,
+        id: item.id,
+        language: 'es' as const,
+      };
+    },
+    stream: ({ params }) =>
+      this.getMediaOverview
+        .execute(params!.type, params!.id, params!.language)
+        .pipe(map((overview) => ({ key: params!.key, overview }))),
+  });
+
+  protected readonly localizedOverview = computed<string | null>(() => {
+    const item = this.current();
+    if (!item || this.i18n.language() !== 'es' || !this.overviewResource.hasValue()) {
+      return null;
+    }
+    const result = this.overviewResource.value();
+    if (!result || result.key !== heroMediaKey(item)) {
+      return null;
+    }
+    const overview = result.overview?.trim();
+    return overview ? overview : null;
+  });
+
+  protected readonly overviewSource = computed(
+    () => this.localizedOverview() ?? this.current()?.overview ?? '',
+  );
+
+  /**
+   * Automatic translation is only a fallback: while Spanish TMDB is loading we
+   * keep the base overview, and once localized text exists the translator stays off.
+   */
+  protected readonly overviewTranslateEnabled = computed(() => {
+    const item = this.current();
+    if (!item || this.i18n.language() !== 'es' || this.localizedOverview() !== null) {
+      return false;
+    }
+    return !this.overviewResource.isLoading();
+  });
 
   protected readonly slides = computed<readonly HeroSlide[]>(() => {
     const item = this.current();
@@ -304,4 +357,8 @@ export class WelcomeHeroComponent {
       easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
     });
   }
+}
+
+function heroMediaKey(item: Pick<MediaSummary, 'type' | 'id'>): string {
+  return `${item.type}:${item.id}`;
 }
