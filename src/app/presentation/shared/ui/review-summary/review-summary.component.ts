@@ -30,6 +30,11 @@ export class ReviewSummaryComponent {
   protected readonly i18n = inject(I18nService);
   readonly summary = input.required<ReviewSummary>();
 
+  /** The backend already localized the summary; only translate legacy fallbacks. */
+  protected readonly needsTranslation = computed(
+    () => this.summary().language !== this.i18n.language(),
+  );
+
   /** Honest provenance caption: Trakt only appears when it contributed. */
   protected readonly sourcesLabel = computed(() => {
     const sources = this.summary().sources;

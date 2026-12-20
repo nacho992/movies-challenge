@@ -2,7 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, of, type Observable } from 'rxjs';
 
 import type { MediaType, Paged } from '../../domain/models/media.model';
-import type { MediaReview, ReviewSummaryState } from '../../domain/models/review.model';
+import type {
+  MediaReview,
+  ReviewSummaryState,
+  SummaryLanguage,
+} from '../../domain/models/review.model';
 import { MediaRepository } from '../../domain/ports/media.repository';
 import { ReviewSummaryRepository } from '../../domain/ports/review-summary.repository';
 
@@ -29,7 +33,11 @@ export class GetReviewSummary {
    * `summary_generation_overloaded`) are NOT failures: they pass through as
    * 'empty' / 'overloaded' so the UI can say so instead of hiding.
    */
-  execute(type: MediaType, id: number): Observable<ReviewSummaryState | null> {
-    return this.repository.getSummary(type, id).pipe(catchError(() => of(null)));
+  execute(
+    type: MediaType,
+    id: number,
+    language: SummaryLanguage,
+  ): Observable<ReviewSummaryState | null> {
+    return this.repository.getSummary(type, id, language).pipe(catchError(() => of(null)));
   }
 }

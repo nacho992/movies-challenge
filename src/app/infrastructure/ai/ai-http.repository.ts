@@ -4,7 +4,11 @@ import { catchError, of, switchMap, throwError, timer, type Observable } from 'r
 
 import type { AnalysisItem, AnalysisSource } from '../../domain/models/review.model';
 import type { MediaType } from '../../domain/models/media.model';
-import type { ReviewSummary, ReviewSummaryState } from '../../domain/models/review.model';
+import type {
+  ReviewSummary,
+  ReviewSummaryState,
+  SummaryLanguage,
+} from '../../domain/models/review.model';
 import { ReviewSummaryRepository } from '../../domain/ports/review-summary.repository';
 
 /** Wire shape of movies-backend's summary response. */
@@ -20,6 +24,7 @@ interface AnalysisItemDto {
 
 interface ReviewSummaryDto {
   mediaId: number;
+  language?: SummaryLanguage;
   content: string;
   version: number;
   generatedAt: string;
@@ -62,8 +67,12 @@ const OVERLOADED_DETAIL = 'summary_generation_overloaded';
 export class AiHttpRepository implements ReviewSummaryRepository {
   private readonly http = inject(HttpClient);
 
-  getSummary(type: MediaType, id: number): Observable<ReviewSummaryState> {
-    const url = `${AI_API_BASE}/${KIND_SEGMENT[type]}/${id}/summary`;
+  getSummary(
+    type: MediaType,
+    id: number,
+    language: SummaryLanguage,
+  ): Observable<ReviewSummaryState> {
+    const url = `${AI_API_BASE}/${KIND_SEGMENT[type]}/${id}/summary?language=${language}`;
     return this.poll(url, 1).pipe(
       // 404 is a product answer ("no material yet"), and 503
       // summary_generation_overloaded is a temporary capacity answer: both
@@ -118,6 +127,7 @@ function retryAfterMs(header: string | null): number {
 function mapSummary(dto: ReviewSummaryDto): ReviewSummary {
   return {
     mediaId: dto.mediaId,
+    language: dto.language ?? 'en',
     content: dto.content,
     version: dto.version,
     generatedAt: dto.generatedAt,

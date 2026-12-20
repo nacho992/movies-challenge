@@ -10,6 +10,7 @@ import { GetMovieReviews, GetReviewSummary } from './review.use-cases';
 
 const summary: ReviewSummary = {
   mediaId: 550,
+  language: 'es',
   content: 'Resumen en español.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',
@@ -28,10 +29,12 @@ describe('GetReviewSummary', () => {
       providers: [{ provide: ReviewSummaryRepository, useValue: port }],
     });
 
-    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute('movie', 550));
+    const result = await firstValueFrom(
+      TestBed.inject(GetReviewSummary).execute('movie', 550, 'es'),
+    );
 
     expect(result).toEqual(summary);
-    expect(port.getSummary).toHaveBeenCalledWith('movie', 550);
+    expect(port.getSummary).toHaveBeenCalledWith('movie', 550, 'es');
   });
 
   it("passes the backend's explicit 'empty' answer through", async () => {
@@ -42,7 +45,9 @@ describe('GetReviewSummary', () => {
       providers: [{ provide: ReviewSummaryRepository, useValue: port }],
     });
 
-    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute('movie', 550));
+    const result = await firstValueFrom(
+      TestBed.inject(GetReviewSummary).execute('movie', 550, 'es'),
+    );
 
     // Absence of material is a product state the UI must show — not null.
     expect(result).toBe('empty');
@@ -56,7 +61,9 @@ describe('GetReviewSummary', () => {
       providers: [{ provide: ReviewSummaryRepository, useValue: port }],
     });
 
-    const result = await firstValueFrom(TestBed.inject(GetReviewSummary).execute('movie', 550));
+    const result = await firstValueFrom(
+      TestBed.inject(GetReviewSummary).execute('movie', 550, 'es'),
+    );
 
     expect(result).toBeNull(); // silent degradation: no throw, no toast, no block
   });

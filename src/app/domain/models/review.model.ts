@@ -21,9 +21,14 @@ export interface AnalysisItem {
   sources: readonly AnalysisSource[];
 }
 
+/** Supported languages for stored AI summaries. */
+export type SummaryLanguage = 'en' | 'es';
+
 /** AI-generated analysis of a title's reviews, built by movies-backend. */
 export interface ReviewSummary {
   mediaId: number;
+  /** Actual language of the content; legacy versions fall back to English. */
+  language: SummaryLanguage;
   /** The conclusion — kept as the legacy prose field. */
   content: string;
   version: number;

@@ -13,6 +13,7 @@ import { ReviewSummaryComponent } from './review-summary.component';
 
 const legacySummary: ReviewSummary = {
   mediaId: 550,
+  language: 'en',
   content: 'Audience opinions are divided, though praise dominates.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',
@@ -151,6 +152,45 @@ describe('ReviewSummaryComponent', () => {
     expect(text).toContain('ES:Pacing drops in the second act.');
     expect(text).toContain('ES:Too long.');
     expect(text).toContain('ES:Audience opinions are divided, though praise dominates.');
+  });
+
+  it('shows a summary already in the active language without invoking the translator', async () => {
+    const translate = vi.fn(async (text: string) => `TRANSLATED:${text}`);
+    const create = vi.fn(async () => ({ translate }));
+    const translator: NativeTranslatorApi = {
+      availability: vi.fn(async () => 'available' as const),
+      create,
+    };
+    const spanishSummary: ReviewSummary = {
+      ...structuredSummary,
+      language: 'es',
+      content: 'La recepción es positiva.',
+      highlights: [
+        {
+          text: 'La banda sonora es lo más elogiado.',
+          sources: [{ author: 'Ana', excerpt: 'La música es brillante.' }],
+        },
+      ],
+      criticisms: [
+        {
+          text: 'El ritmo decae en el segundo acto.',
+          sources: [{ author: 'Beto', excerpt: 'Demasiado larga.' }],
+        },
+      ],
+    };
+
+    const { fixture, element } = render(spanishSummary, 'es', translator);
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const text = element.textContent ?? '';
+    expect(text).toContain('La banda sonora es lo más elogiado.');
+    expect(text).toContain('La música es brillante.');
+    expect(text).toContain('El ritmo decae en el segundo acto.');
+    expect(text).toContain('La recepción es positiva.');
+    expect(text).not.toContain('TRANSLATED:');
+    expect(create).not.toHaveBeenCalled();
+    expect(translate).not.toHaveBeenCalled();
   });
 });
 

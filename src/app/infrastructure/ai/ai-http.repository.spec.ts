@@ -6,11 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AiHttpRepository, SUMMARY_POLL_ATTEMPTS } from './ai-http.repository';
 
-const SUMMARY_URL = '/api/ai/movies/550/summary';
-const TV_SUMMARY_URL = '/api/ai/tv/550/summary';
+const SUMMARY_URL = '/api/ai/movies/550/summary?language=es';
+const TV_SUMMARY_URL = '/api/ai/tv/550/summary?language=es';
 
 const summaryDto = {
   mediaId: 550,
+  language: 'es',
   content: 'Resumen en español.',
   version: 1,
   generatedAt: '2026-12-09T13:00:00Z',
@@ -42,7 +43,7 @@ describe('AiHttpRepository', () => {
   });
 
   it('requests the summary from the ai backend and maps the payload', async () => {
-    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
     http
       .expectOne((request) => request.url === SUMMARY_URL && request.method === 'GET')
       .flush(summaryDto);
@@ -54,7 +55,7 @@ describe('AiHttpRepository', () => {
   it('polls while the backend reports the generation as pending', async () => {
     vi.useFakeTimers();
 
-    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
 
     http.expectOne(SUMMARY_URL).flush(pendingBody, {
       status: 202,
@@ -81,7 +82,7 @@ describe('AiHttpRepository', () => {
   it('falls back to the default cadence when Retry-After is missing or junk', async () => {
     vi.useFakeTimers();
 
-    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
 
     http.expectOne(SUMMARY_URL).flush(pendingBody, { status: 202, statusText: 'Accepted' });
     await vi.advanceTimersByTimeAsync(1999);
@@ -97,7 +98,7 @@ describe('AiHttpRepository', () => {
     vi.useFakeTimers();
 
     // Catch the rejection immediately: it may happen mid-timer-advance.
-    const settled = firstValueFrom(repository.getSummary('movie', 550)).then(
+    const settled = firstValueFrom(repository.getSummary('movie', 550, 'es')).then(
       () => ({ ok: true as const }),
       (error: unknown) => ({ ok: false as const, error }),
     );
@@ -119,7 +120,7 @@ describe('AiHttpRepository', () => {
   });
 
   it('maps the structured sections and their sources', async () => {
-    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
     http.expectOne(SUMMARY_URL).flush({
       ...summaryDto,
       version: 3,
@@ -146,8 +147,27 @@ describe('AiHttpRepository', () => {
     expect(result.criticisms).toEqual([]);
   });
 
+  it('sends the requested language and maps the served language', async () => {
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'en'));
+    const request = http.expectOne('/api/ai/movies/550/summary?language=en');
+    request.flush({ ...summaryDto, language: 'en', content: 'English summary.' });
+
+    await expect(pending).resolves.toMatchObject({
+      language: 'en',
+      content: 'English summary.',
+    });
+  });
+
+  it('defaults legacy payloads without language to English', async () => {
+    const legacyDto = { ...summaryDto, language: undefined };
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
+    http.expectOne(SUMMARY_URL).flush({ ...legacyDto, content: 'English summary.' });
+
+    await expect(pending).resolves.toMatchObject({ language: 'en' });
+  });
+
   it('maps a 404 to the explicit empty state (no material is not an error)', async () => {
-    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
     http
       .expectOne(SUMMARY_URL)
       .flush({ detail: 'no_reviews_for_media' }, { status: 404, statusText: 'Not Found' });
@@ -156,7 +176,7 @@ describe('AiHttpRepository', () => {
   });
 
   it('keeps technical failures as errors for the silent degradation', async () => {
-    const settled = firstValueFrom(repository.getSummary('movie', 550)).then(
+    const settled = firstValueFrom(repository.getSummary('movie', 550, 'es')).then(
       () => 'resolved',
       (error: unknown) => error,
     );
@@ -171,7 +191,7 @@ describe('AiHttpRepository', () => {
   });
 
   it('maps a 503 summary_generation_overloaded to the high-demand state', async () => {
-    const pending = firstValueFrom(repository.getSummary('movie', 550));
+    const pending = firstValueFrom(repository.getSummary('movie', 550, 'es'));
     http
       .expectOne(SUMMARY_URL)
       .flush(
@@ -183,7 +203,7 @@ describe('AiHttpRepository', () => {
   });
 
   it('hits the tv route when the title is a series', async () => {
-    const pending = firstValueFrom(repository.getSummary('tv', 550));
+    const pending = firstValueFrom(repository.getSummary('tv', 550, 'es'));
     http.expectOne(TV_SUMMARY_URL).flush(summaryDto);
 
     await expect(pending).resolves.toEqual(summaryDto);

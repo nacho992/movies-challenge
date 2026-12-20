@@ -85,8 +85,10 @@ export class DetailsPage {
    * keep the resource idle (and cancel an in-flight poll on navigation).
    */
   readonly summary = rxResource({
-    params: () => (this.tab() === 'reviews' ? this.reference() : null),
-    stream: ({ params }) => this.getReviewSummary.execute(params!.type, params!.id),
+    params: () =>
+      this.tab() === 'reviews' ? { ...this.reference(), language: this.i18n.language() } : null,
+    stream: ({ params }) =>
+      this.getReviewSummary.execute(params!.type, params!.id, params!.language),
   });
 
   readonly reviewSummary = computed<ReviewSummary | null>(() => {

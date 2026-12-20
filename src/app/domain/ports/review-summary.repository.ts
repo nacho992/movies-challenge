@@ -1,7 +1,7 @@
 import type { Observable } from 'rxjs';
 
 import type { MediaType } from '../models/media.model';
-import type { ReviewSummaryState } from '../models/review.model';
+import type { ReviewSummaryState, SummaryLanguage } from '../models/review.model';
 
 /**
  * Driven port: AI-generated review analysis (movies-backend).
@@ -15,5 +15,9 @@ import type { ReviewSummaryState } from '../models/review.model';
  * part of it — the use case degrades those to null.
  */
 export abstract class ReviewSummaryRepository {
-  abstract getSummary(type: MediaType, id: number): Observable<ReviewSummaryState>;
+  abstract getSummary(
+    type: MediaType,
+    id: number,
+    language: SummaryLanguage,
+  ): Observable<ReviewSummaryState>;
 }

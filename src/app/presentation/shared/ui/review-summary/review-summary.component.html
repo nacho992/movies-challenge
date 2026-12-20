@@ -15,7 +15,13 @@
         <ul class="review-summary__items">
           @for (item of section.items; track $index) {
             <li class="review-summary__item">
-              <p class="review-summary__item-text" [appTranslate]="item.text" #itemT="appTranslate">
+              <p
+                class="review-summary__item-text"
+                [appTranslate]="item.text"
+                [appTranslateFrom]="summary().language"
+                [appTranslateEnabled]="needsTranslation()"
+                #itemT="appTranslate"
+              >
                 {{ itemT.translated() }}
               </p>
 
@@ -33,6 +39,8 @@
                       <li
                         class="review-summary__source"
                         [appTranslate]="source.excerpt"
+                        [appTranslateFrom]="summary().language"
+                        [appTranslateEnabled]="needsTranslation()"
                         #sourceT="appTranslate"
                       >
                         <strong>{{ source.author }}</strong>: “{{ sourceT.translated() }}”
@@ -55,13 +63,21 @@
       <p
         class="review-summary__content"
         [appTranslate]="summary().content"
+        [appTranslateFrom]="summary().language"
+        [appTranslateEnabled]="needsTranslation()"
         #conclusionT="appTranslate"
       >
         {{ conclusionT.translated() }}
       </p>
     </section>
   } @else {
-    <p class="review-summary__content" [appTranslate]="summary().content" #legacyT="appTranslate">
+    <p
+      class="review-summary__content"
+      [appTranslate]="summary().content"
+      [appTranslateFrom]="summary().language"
+      [appTranslateEnabled]="needsTranslation()"
+      #legacyT="appTranslate"
+    >
       {{ legacyT.translated() }}
     </p>
   }
