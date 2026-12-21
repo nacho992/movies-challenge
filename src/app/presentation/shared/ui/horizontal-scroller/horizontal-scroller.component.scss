@@ -13,12 +13,23 @@
   gap: var(--space-4);
   padding-block: var(--space-2) var(--space-3);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scroll-padding-inline: var(--container-pad);
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.horizontal-scroller__track::-webkit-scrollbar {
+  display: none;
 }
 
 .horizontal-scroller__track--snap {
   scroll-snap-type: x mandatory;
+}
+
+@media (max-width: 767px) {
+  .horizontal-scroller__track--snap {
+    scroll-snap-type: x proximity;
+  }
 }
 
 .horizontal-scroller__nav {
@@ -26,28 +37,28 @@
 }
 
 .horizontal-scroller--fade-end .horizontal-scroller__track {
-  mask-image: linear-gradient(to right, #000, #000 calc(100% - 2.5rem), transparent);
-  -webkit-mask-image: linear-gradient(to right, #000, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, #000, #000 calc(100% - 3.5rem), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000, #000 calc(100% - 3.5rem), transparent);
 }
 
 .horizontal-scroller--fade-start .horizontal-scroller__track {
-  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+  mask-image: linear-gradient(to right, transparent, #000 3.5rem);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3.5rem);
 }
 
 .horizontal-scroller--fade-start.horizontal-scroller--fade-end .horizontal-scroller__track {
   mask-image: linear-gradient(
     to right,
     transparent,
-    #000 2.5rem,
-    #000 calc(100% - 2.5rem),
+    #000 3.5rem,
+    #000 calc(100% - 3.5rem),
     transparent
   );
   -webkit-mask-image: linear-gradient(
     to right,
     transparent,
-    #000 2.5rem,
-    #000 calc(100% - 2.5rem),
+    #000 3.5rem,
+    #000 calc(100% - 3.5rem),
     transparent
   );
 }

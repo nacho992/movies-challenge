@@ -20,6 +20,7 @@
           [routerLink]="slide.route"
           [attr.aria-label]="i18n.t('hero.viewTitle', { title: slide.media.title })"
           draggable="false"
+          (click)="setPosterTransition($event)"
         ></a>
 
         <div

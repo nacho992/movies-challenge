@@ -217,6 +217,16 @@ export class WelcomeHeroComponent {
     });
   }
 
+  setPosterTransition(event: MouseEvent): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const hero = (event.currentTarget as HTMLElement | null)?.closest('.hero');
+    hero
+      ?.querySelector<HTMLElement>('.hero__media')
+      ?.style.setProperty('view-transition-name', 'media-poster');
+  }
+
   onPointerDown(event: PointerEvent): void {
     // Left button only. Accepts touch, pen and mouse: Chrome DevTools device
     // mode reports mouse pointer events, so rejecting mouse breaks mobile QA.

@@ -3,7 +3,12 @@
   [class.media-card--slide]="variant() === 'slide'"
   [class.media-card--ranked]="rank() !== null"
 >
-  <a class="media-card__link" [routerLink]="route()" [attr.aria-label]="media().title">
+  <a
+    class="media-card__link"
+    [routerLink]="route()"
+    [attr.aria-label]="media().title"
+    (click)="setPosterTransition($event)"
+  >
     <div class="media-card__art">
       @if (rank(); as position) {
         <span

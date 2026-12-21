@@ -32,4 +32,14 @@ export class MediaCardComponent {
   );
 
   readonly year = computed(() => this.media().releaseDate?.slice(0, 4) ?? '');
+
+  setPosterTransition(event: MouseEvent): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const poster = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
+      '.media-card__poster',
+    );
+    poster?.style.setProperty('view-transition-name', 'media-poster');
+  }
 }

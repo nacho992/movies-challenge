@@ -57,8 +57,18 @@
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
+  animation: hero-kenburns 8s linear both;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+@keyframes hero-kenburns {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.06);
+  }
 }
 
 /*
@@ -69,13 +79,16 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--color-bg-rgb) / 0) 62%,
-    rgb(var(--color-bg-rgb) / 0.5) 82%,
-    rgb(var(--color-bg-rgb) / 0.82) 93%,
-    var(--color-bg) 100%
-  );
+  background:
+    radial-gradient(60rem 32rem at 82% -8%, rgb(255 255 255 / 0.1), transparent 65%),
+    radial-gradient(48rem 26rem at 8% 92%, rgb(170 15 228 / 0.12), transparent 68%),
+    linear-gradient(
+      180deg,
+      rgb(var(--color-bg-rgb) / 0) 62%,
+      rgb(var(--color-bg-rgb) / 0.5) 82%,
+      rgb(var(--color-bg-rgb) / 0.82) 93%,
+      var(--color-bg) 100%
+    );
 }
 
 .hero__skeleton {
@@ -273,6 +286,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero__image {
+    animation: none;
+  }
+
   .hero__cta,
   .hero__cta::before,
   .hero__cta-icon {

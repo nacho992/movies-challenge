@@ -3,10 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterRenderEffect,
   computed,
   contentChildren,
   inject,
+  input,
   model,
+  signal,
+  viewChild,
 } from '@angular/core';
 
 import { TabItemDirective } from './tab-item.directive';
@@ -19,8 +23,15 @@ let nextTabsInstance = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
   template: `
-    <div class="tabs">
-      <div class="tabs__list" role="tablist">
+    <div class="tabs" [class.tabs--sticky]="stickyNav()">
+      <div class="tabs__list" role="tablist" #list>
+        <span
+          class="tabs__indicator"
+          aria-hidden="true"
+          [class.tabs__indicator--visible]="indicator().visible"
+          [style.width.px]="indicator().width"
+          [style.transform]="'translateX(' + indicator().left + 'px)'"
+        ></span>
         @for (tab of tabs(); track tab.id()) {
           <button
             type="button"
@@ -39,15 +50,17 @@ let nextTabsInstance = 0;
       </div>
 
       @if (activeTemplate(); as template) {
-        <div
-          class="tabs__panel"
-          role="tabpanel"
-          [id]="panelId(active())"
-          [attr.aria-labelledby]="tabId(active())"
-          tabindex="0"
-        >
-          <ng-container [ngTemplateOutlet]="template" />
-        </div>
+        @for (entry of [active()]; track entry) {
+          <div
+            class="tabs__panel"
+            role="tabpanel"
+            [id]="panelId(active())"
+            [attr.aria-labelledby]="tabId(active())"
+            tabindex="0"
+          >
+            <ng-container [ngTemplateOutlet]="template" />
+          </div>
+        }
       }
     </div>
   `,
@@ -61,13 +74,54 @@ let nextTabsInstance = 0;
 })
 export class TabsComponent {
   readonly active = model.required<string>();
+  readonly stickyNav = input(false);
 
   protected readonly tabs = contentChildren(TabItemDirective);
 
+  protected readonly indicator = signal({ left: 0, width: 0, visible: false });
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly listRef = viewChild<ElementRef<HTMLElement>>('list');
 
   /** Instance-unique prefix so two instances with the same tab ids never collide. */
   private readonly instanceId = `tabs-${++nextTabsInstance}`;
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const list = this.listRef()?.nativeElement;
+      this.tabs();
+      this.active();
+      if (!list) {
+        return;
+      }
+
+      const update = () => {
+        const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+        if (!active) {
+          this.indicator.set({ left: 0, width: 0, visible: false });
+          return;
+        }
+        const listRect = list.getBoundingClientRect();
+        const tabRect = active.getBoundingClientRect();
+        this.indicator.set({
+          left: tabRect.left - listRect.left - list.clientLeft,
+          width: tabRect.width,
+          visible: tabRect.width > 0,
+        });
+      };
+
+      update();
+      window.addEventListener('resize', update);
+      onCleanup(() => window.removeEventListener('resize', update));
+
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(update);
+      observer.observe(list);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 
   protected readonly activeTemplate = computed(
     () => this.tabs().find((tab) => tab.id() === this.active())?.template,

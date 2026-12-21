@@ -7,7 +7,8 @@
 .details {
   position: relative;
   min-height: 100dvh;
-  overflow: hidden;
+  /* clip (not hidden) keeps the backdrop contained without disabling sticky columns. */
+  overflow-x: clip;
 }
 
 /*
@@ -17,7 +18,7 @@
 .details__backdrop {
   position: absolute;
   inset: 0 0 auto 0;
-  height: clamp(15rem, 58vw, 22rem);
+  height: clamp(15rem, 60vw, 23rem);
   overflow: hidden;
   pointer-events: none;
   @include fade-mask($opaque-end: 58%, $out: 100%);
@@ -35,9 +36,10 @@
 .details__scrim {
   position: absolute;
   inset: 0 0 auto 0;
-  height: clamp(15rem, 58vw, 22rem);
+  height: clamp(15rem, 60vw, 23rem);
   pointer-events: none;
   background:
+    radial-gradient(40rem 24rem at 80% 10%, rgb(170 15 228 / 0.14), transparent 65%),
     linear-gradient(180deg, rgb(var(--color-bg-rgb) / 0.42) 0%, rgb(var(--color-bg-rgb) / 0) 36%),
     linear-gradient(0deg, var(--color-bg) 0%, rgb(var(--color-bg-rgb) / 0) 42%);
 }
@@ -59,6 +61,10 @@
 .details__poster {
   width: 100%;
   align-self: start;
+  view-transition-name: media-poster;
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .details__title {
@@ -92,10 +98,16 @@
 }
 
 .details__rating {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  width: fit-content;
   margin-top: var(--space-4);
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  @include glass(var(--glass-bg-soft));
+  box-shadow: var(--glass-sheen);
 }
 
 .details__score {
@@ -111,10 +123,19 @@
 
 .details__genres li {
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
+  @include glass(var(--glass-bg-soft));
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+
+.details__genres li:hover {
+  border-color: rgb(255 255 255 / 0.24);
+  color: var(--color-text);
 }
 
 .details__reviews-loading {
@@ -179,10 +200,29 @@
   }
 }
 
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .details__backdrop-image {
+      animation: details-backdrop-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60rem;
+    }
+  }
+}
+
+@keyframes details-backdrop-drift {
+  from {
+    transform: scale(1.06) translateY(0);
+  }
+  to {
+    transform: scale(1.09) translateY(2rem);
+  }
+}
+
 @include media-up($bp-md) {
   .details__backdrop,
   .details__scrim {
-    height: min(78dvh, 46rem);
+    height: min(82dvh, 50rem);
   }
 
   .details__backdrop {
@@ -192,6 +232,7 @@
   /* Horizontal scrim protects the poster and title column, not the whole image. */
   .details__scrim {
     background:
+      radial-gradient(48rem 28rem at 78% 8%, rgb(170 15 228 / 0.14), transparent 62%),
       linear-gradient(
         90deg,
         rgb(var(--color-bg-rgb) / 0.92) 0%,
@@ -207,6 +248,20 @@
         var(--color-bg) 86%
       );
   }
+
+  .details__poster {
+    position: sticky;
+    top: var(--space-5);
+    border-radius: var(--radius-md);
+    box-shadow:
+      0 20px 45px rgb(0 0 0 / 0.45),
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 0 34px rgb(170 15 228 / 0.16);
+  }
+
+  .details__poster:hover {
+    transform: translateY(-2px);
+  }
 }
 
 @include media-down($bp-md) {
@@ -216,6 +271,7 @@
   }
 
   .details__poster {
+    position: static;
     max-width: 14rem;
   }
 }

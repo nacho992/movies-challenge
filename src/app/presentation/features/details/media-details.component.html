@@ -85,7 +85,7 @@
           }
         </ul>
 
-        <app-tabs [active]="tab()" (activeChange)="tab.set($event)">
+        <app-tabs [active]="tab()" [stickyNav]="true" (activeChange)="tab.set($event)">
           <ng-template appTab="synopsis" [label]="i18n.t('details.tabSynopsis')">
             <p class="prose">
               {{ details().overview ? details().overview : i18n.t('details.noOverview') }}
