@@ -107,13 +107,14 @@
 }
 
 /*
- * The "small background" the copy was always meant to have: it only covers
- * the text block and feathers into the still, instead of washing the hero.
+ * The scrim pads the copy and runs unbroken up to the hero's top edge so it
+ * continues behind the floating nav bar instead of ending in a feathered cut.
  */
 .hero__text::before {
   content: '';
   position: absolute;
-  inset: -4.5rem -9rem -8rem -8rem;
+  /* -100vmax clears the hero height; the hero's overflow clips the excess. */
+  inset: -100vmax -9rem -8rem -8rem;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
@@ -124,11 +125,10 @@
     rgb(var(--color-bg-rgb) / 0.28) 88%,
     rgb(var(--color-bg-rgb) / 0) 100%
   );
-  /* Feather every edge so the pad never reads as a rectangle. */
+  /* Opaque from the top edge (clipped by the hero); feather left and bottom only. */
   @include fade-mask(
-    $in: 0%,
-    $opaque-start: 20%,
-    $opaque-end: 90%,
+    $opaque-start: 0%,
+    $opaque-end: calc(100% - 8rem),
     $out: 100%,
     $cross-direction: 90deg,
     $cross-opaque-start: 12%,

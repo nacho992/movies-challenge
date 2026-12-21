@@ -12,6 +12,7 @@ import {
 } from 'rxjs';
 
 import {
+  type MediaRating,
   type MediaSummary,
   type MediaType,
   type Paged,
@@ -235,6 +236,21 @@ export class TraktHttpRepository
           map(mapTraktVideos),
         ),
       ),
+    );
+  }
+
+  getRating(type: MediaType, id: number): Observable<MediaRating> {
+    return this.resolveTraktId(type, id).pipe(
+      switchMap((traktId) =>
+        this.body<TraktMovieDto | TraktShowDto>(`${mediaSegment(type)}/${traktId}`, {
+          extended: TRAKT_EXTENDED,
+        }),
+      ),
+      map((dto) => ({
+        rating: typeof dto.rating === 'number' && Number.isFinite(dto.rating) ? dto.rating : 0,
+        votes: typeof dto.votes === 'number' && Number.isFinite(dto.votes) ? dto.votes : 0,
+      })),
+      catchError(() => of({ rating: 0, votes: 0 })),
     );
   }
 

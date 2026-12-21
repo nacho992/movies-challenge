@@ -7,8 +7,9 @@ import {
   MediaDetailsRepository,
   type MediaDetailsLanguage,
 } from '../../domain/ports/media-details.repository';
+import { PersonProfileRepository } from '../../domain/ports/person-profile.repository';
 import { TMDB_LOOKUP_API_BASE } from './tmdb.constants';
-import type { TmdbMovieDetailsDto, TmdbTvDetailsDto } from './tmdb.dto';
+import type { TmdbMovieDetailsDto, TmdbPersonDto, TmdbTvDetailsDto } from './tmdb.dto';
 import { mapTmdbMovieDetails, mapTmdbTvDetails } from './tmdb.mapper';
 
 type QueryParams = Record<string, string | number | boolean>;
@@ -29,7 +30,7 @@ const DETAIL_APPEND = 'credits,videos,images';
  * Spanish UI and `en-US` the English one.
  */
 @Injectable({ providedIn: 'root' })
-export class TmdbHttpRepository implements MediaDetailsRepository {
+export class TmdbHttpRepository implements MediaDetailsRepository, PersonProfileRepository {
   private readonly http = inject(HttpClient);
 
   /** Shares in-flight and recent responses to dedupe repeated detail requests. */
@@ -81,6 +82,20 @@ export class TmdbHttpRepository implements MediaDetailsRepository {
       map((dto) => {
         const overview = dto.overview?.trim();
         return overview ? overview : null;
+      }),
+      catchError(() => of(null)),
+    );
+  }
+
+  getBiography(id: number, language: MediaDetailsLanguage): Observable<string | null> {
+    const params: QueryParams = {
+      language: language === 'es' ? 'es-MX' : 'en-US',
+    };
+
+    return this.request<TmdbPersonDto>(`person/${id}`, params).pipe(
+      map((dto) => {
+        const biography = dto.biography?.trim();
+        return biography ? biography : null;
       }),
       catchError(() => of(null)),
     );

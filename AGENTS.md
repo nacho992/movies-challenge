@@ -2,7 +2,8 @@
 
 Operating manual for AI agents working on **movies-challenge**: an Angular 22 Movies & TV
 explorer (standalone, zoneless, signals) fed by Trakt through serverless proxies. TMDB stays
-server-side only for the `/api/lookup` missing-id fallback + detail gallery images and as fallback
+server-side only for the `/api/lookup` missing-id fallback, detail gallery images and the Spanish
+person biography, and as fallback
 comments provider in `movies-backend`. `README.md` is the human-facing deep dive (stack, migration notes, deploy
 details); this file is the short version every session loads. Keep both in sync when the
 architecture changes.
@@ -60,7 +61,12 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 - Trakt DTOs are `snake_case` and never leave `infrastructure`; the UI only sees camelCase
   domain models. Mappers own the conversion.
 - TMDB ids remain the canonical route/backend/DB identity (`ids.tmdb`); `/api/lookup` resolves
-  items that omit it and serves the restricted TMDB image gallery endpoints for details.
+  items that omit it, serves the restricted TMDB image gallery endpoints for details and the
+  Spanish `person/{id}` biography (automatic client translation is only a Spanish fallback
+  when TMDB has no Spanish biography).
+- Rating and vote count always come from Trakt (`MediaRepository.getRating`), including on the
+  details page; localized TMDB details only supply localized metadata. Never render the TMDB
+  vote fields.
 
 ## Conventions
 

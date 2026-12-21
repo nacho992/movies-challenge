@@ -13,7 +13,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { I18nService } from '../../../application/i18n/i18n.service';
-import { GetMediaDetails } from '../../../application/use-cases/media.use-cases';
+import { GetMediaDetails, GetMediaRating } from '../../../application/use-cases/media.use-cases';
 import { GetMovieReviews, GetReviewSummary } from '../../../application/use-cases/review.use-cases';
 import type {
   CastMember,
@@ -41,6 +41,7 @@ import { MediaDetailsViewComponent } from './media-details.component';
 })
 export class DetailsPage {
   private readonly getMediaDetails = inject(GetMediaDetails);
+  private readonly getMediaRating = inject(GetMediaRating);
   private readonly getMovieReviews = inject(GetMovieReviews);
   private readonly getReviewSummary = inject(GetReviewSummary);
   private readonly toast = inject(ToastService);
@@ -60,9 +61,20 @@ export class DetailsPage {
     stream: ({ params }) => this.getMediaDetails.execute(params.type, params.id, params.language),
   });
 
-  readonly media = computed<MediaDetails | null>(() =>
-    this.details.hasValue() ? this.details.value()! : null,
-  );
+  /** Trakt score and votes; never the localized TMDB values. */
+  readonly rating = rxResource({
+    params: () => this.reference(),
+    stream: ({ params }) => this.getMediaRating.execute(params.type, params.id),
+  });
+
+  readonly media = computed<MediaDetails | null>(() => {
+    if (!this.details.hasValue() || !this.rating.hasValue()) {
+      return null;
+    }
+    const item = this.details.value()!;
+    const rating = this.rating.value();
+    return { ...item, voteAverage: rating.rating, voteCount: rating.votes };
+  });
 
   /** Cast and trailers arrive inside the details response (append_to_response). */
   readonly cast = computed<readonly CastMember[]>(() => this.media()?.cast ?? []);

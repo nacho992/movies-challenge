@@ -19,6 +19,7 @@ import { routes } from './app.routes';
 import { MediaDetailsRepository } from './domain/ports/media-details.repository';
 import { MediaRepository } from './domain/ports/media.repository';
 import { MovieRepository } from './domain/ports/movie.repository';
+import { PersonProfileRepository } from './domain/ports/person-profile.repository';
 import { PersonRepository } from './domain/ports/person.repository';
 import { ReviewSummaryRepository } from './domain/ports/review-summary.repository';
 import { SearchHistoryRepository } from './domain/ports/search-history.repository';
@@ -49,6 +50,7 @@ export const appConfig: ApplicationConfig = {
     { provide: SearchRepository, useExisting: TraktHttpRepository },
     { provide: MediaRepository, useExisting: TraktHttpRepository },
     { provide: PersonRepository, useExisting: TraktHttpRepository },
+    { provide: PersonProfileRepository, useExisting: TmdbHttpRepository },
     { provide: MediaDetailsRepository, useExisting: TmdbHttpRepository },
     { provide: ReviewSummaryRepository, useClass: AiHttpRepository },
     { provide: SearchHistoryRepository, useClass: LocalSearchHistoryRepository },

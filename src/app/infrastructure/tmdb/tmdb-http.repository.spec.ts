@@ -170,6 +170,33 @@ describe('TmdbHttpRepository', () => {
     expect(failed).toBeNull();
   });
 
+  it('fetches a localized person biography and returns null when unavailable', () => {
+    let result: unknown;
+    repository.getBiography(287, 'es').subscribe((value) => (result = value));
+    http
+      .expectOne(
+        (req) =>
+          req.url.endsWith('/api/lookup/person/287') && req.params.get('language') === 'es-MX',
+      )
+      .flush({ biography: '  Biografía en español  ' });
+    expect(result).toBe('Biografía en español');
+
+    let empty: unknown;
+    repository.getBiography(288, 'es').subscribe((value) => (empty = value));
+    http.expectOne((req) => req.url.endsWith('/api/lookup/person/288')).flush({ biography: '   ' });
+    expect(empty).toBeNull();
+
+    let failed: unknown;
+    repository.getBiography(289, 'en').subscribe((value) => (failed = value));
+    http
+      .expectOne(
+        (req) =>
+          req.url.endsWith('/api/lookup/person/289') && req.params.get('language') === 'en-US',
+      )
+      .flush({ status_message: 'not found' }, { status: 404, statusText: 'Not Found' });
+    expect(failed).toBeNull();
+  });
+
   it('caches details per language and clears a failed response from the cache', () => {
     let first: unknown;
     let second: unknown;

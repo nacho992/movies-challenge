@@ -78,6 +78,8 @@ describe('createTmdbLookupProxy', () => {
     ['tv/84773/images', 'tv/84773/images'],
     ['/api/lookup/movie/438631', 'movie/438631'],
     ['/api/lookup/tv/84773', 'tv/84773'],
+    ['/api/lookup/person/287', 'person/287'],
+    ['person/287', 'person/287'],
   ])('sanitizes allowed path %j to %j', async (pathname, expectedPath) => {
     const fetchMock = vi.fn().mockResolvedValue(upstream({}));
     vi.stubGlobal('fetch', fetchMock);
@@ -156,6 +158,25 @@ describe('createTmdbLookupProxy', () => {
     expect(parsed.searchParams.get('include_video_language')).toBe('es,en,null');
     expect(parsed.searchParams.get('api_key')).toBe('server-api-key');
     expect(parsed.searchParams.has('redirect')).toBe(false);
+  });
+
+  it('allows only the language param for person lookups', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(upstream({}));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const proxy = createTmdbLookupProxy(() => ({ apiKey: 'server-api-key' }));
+    await proxy(
+      '/api/lookup/person/287',
+      '?language=es-MX&append_to_response=credits&api_key=evil&redirect=evil',
+    );
+
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsed = new URL(url);
+    expect(`${parsed.origin}${parsed.pathname}`).toBe('https://api.themoviedb.org/3/person/287');
+    expect(parsed.searchParams.get('language')).toBe('es-MX');
+    expect(parsed.searchParams.has('append_to_response')).toBe(false);
+    expect(parsed.searchParams.has('redirect')).toBe(false);
+    expect(parsed.searchParams.get('api_key')).toBe('server-api-key');
   });
 
   it('drops invalid detail parameter values', async () => {

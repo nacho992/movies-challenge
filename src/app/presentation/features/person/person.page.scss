@@ -163,6 +163,14 @@
   background: rgb(255 255 255 / 0.04);
 }
 
+.person-known-for {
+  margin-top: var(--space-8);
+}
+
+.person-known-for__grid {
+  gap: var(--space-6) var(--space-5);
+}
+
 .person-filmography {
   margin-top: var(--space-8);
 }

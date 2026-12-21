@@ -25,18 +25,31 @@
           @if (person.placeOfBirth) {
             <li>{{ person.placeOfBirth }}</li>
           }
+          @if (ageLabel(); as age) {
+            <li>{{ age }}</li>
+          }
           @if (person.deathday) {
             <li>
               <span class="person-header__meta-label">{{ i18n.t('person.died') }}</span>
               {{ person.deathday | date }}
             </li>
           }
+          @if (activityLabel(); as activity) {
+            <li>{{ activity }}</li>
+          }
+          @if (movieCount() > 0) {
+            <li>{{ i18n.t('person.moviesCount', { count: movieCount() }) }}</li>
+          }
+          @if (seriesCount() > 0) {
+            <li>{{ i18n.t('person.seriesCount', { count: seriesCount() }) }}</li>
+          }
         </ul>
 
-        @if (person.biography) {
+        @if (biography(); as text) {
           <div
             class="person-header__bio-wrap"
-            [appTranslate]="person.biography"
+            [appTranslate]="text"
+            [appTranslateEnabled]="biographyTranslateEnabled()"
             #bioT="appTranslate"
           >
             <p class="person-header__bio" [class.person-header__bio--expanded]="bioExpanded()">
@@ -54,6 +67,17 @@
         }
       </div>
     </header>
+
+    @if (knownFor().length) {
+      <section class="person-known-for">
+        <h2 class="section-title">{{ i18n.t('person.knownFor') }}</h2>
+        <div class="grid person-known-for__grid">
+          @for (credit of knownFor(); track credit.media.type + ':' + credit.media.id) {
+            <app-media-card [media]="credit.media" />
+          }
+        </div>
+      </section>
+    }
 
     <section class="person-filmography">
       <h2 class="section-title">{{ i18n.t('person.filmography') }}</h2>

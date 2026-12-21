@@ -44,6 +44,10 @@ export interface TmdbImagesDto {
   posters?: readonly TmdbImageDto[] | null;
 }
 
+export interface TmdbPersonDto {
+  biography?: string | null;
+}
+
 export interface TmdbDetailsBaseDto {
   id?: number | null;
   overview?: string | null;

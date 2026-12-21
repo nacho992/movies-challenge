@@ -42,3 +42,12 @@ export class GetVideos {
     return this.repository.getVideos(type, id, language);
   }
 }
+
+@Injectable({ providedIn: 'root' })
+export class GetMediaRating {
+  private readonly repository = inject(MediaRepository);
+
+  execute(type: MediaType, id: number) {
+    return this.repository.getRating(type, id);
+  }
+}

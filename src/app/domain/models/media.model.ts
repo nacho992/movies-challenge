@@ -30,6 +30,12 @@ export interface MediaSummary {
   adult: boolean;
 }
 
+/** Community score for one title; always sourced from Trakt. */
+export interface MediaRating {
+  rating: number;
+  votes: number;
+}
+
 /** A still offered by the provider; backdrops and posters share the shape. */
 export interface MediaImage {
   path: string;

@@ -14,10 +14,6 @@
     [reviewsHasMore]="reviewsFeed.hasMore()"
     (loadMoreReviews)="reviewsFeed.loadNext()"
   />
-} @else if (details.isLoading()) {
-  <section class="container page">
-    <app-page-skeleton />
-  </section>
 } @else if (details.error()) {
   <section class="container page">
     <app-empty-state
@@ -26,5 +22,9 @@
       [actionLabel]="i18n.t('common.goBack')"
       (action)="goBack()"
     />
+  </section>
+} @else {
+  <section class="container page">
+    <app-page-skeleton />
   </section>
 }

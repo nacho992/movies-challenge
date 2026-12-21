@@ -3,8 +3,9 @@
 Movies and TV explorer built with **Angular 22**, a **hexagonal architecture**, and an in-house
 **SCSS design system**. Catalog data comes from [Trakt](https://trakt.tv/), proxied by Netlify
 Functions so the API credentials never reach the browser. TMDB stays server-side: the
-`/api/lookup/*` proxy resolves a missing Trakt `ids.tmdb` and enriches detail galleries with TMDB
-images, and `movies-backend` keeps TMDB as the fallback comments provider.
+`/api/lookup/*` proxy resolves a missing Trakt `ids.tmdb`, enriches detail galleries with TMDB
+images and serves the Spanish person biography, and `movies-backend` keeps TMDB as the fallback
+comments provider.
 
 Features: home feed with a clickable hero carousel, movie/TV grids with infinite scroll, details
 with cast and trailers, search with history, i18n (English/Spanish) with client-side translation of
@@ -108,8 +109,9 @@ Set `TRAKT_CLIENT_ID` in Netlify → **Site configuration → Environment variab
 
 `netlify/functions/lookup.ts` delegates to `netlify/shared/tmdb-lookup-proxy.ts`. It is restricted
 to the minimal TMDB endpoints needed to resolve a missing Trakt `ids.tmdb` (`find` by IMDB id and
-`search/movie` or `search/tv` by title/year) and to enrich details with TMDB images
-(`movie/{id}/images`, `tv/{id}/images`). It:
+`search/movie` or `search/tv` by title/year), to enrich details with TMDB images
+(`movie/{id}/images`, `tv/{id}/images`) and to serve the localized Spanish person biography
+(`person/{id}?language=es-MX`; only `language` is accepted for that path). It:
 
 - uses `TMDB_TOKEN` as `Authorization: Bearer` when present, otherwise `TMDB_API_KEY` as `?api_key=`,
 - strips client-supplied credentials and arbitrary upstream query params,

@@ -3,7 +3,7 @@
  *
  * Keeps TMDB credentials on the server while allowing only the minimal
  * paths needed to resolve a missing TMDB id from an IMDB id or a title/year
- * search, plus localized movie/TV details and gallery images.
+ * search, plus localized movie/TV/person metadata and gallery images.
  */
 
 export interface TmdbLookupProxyResult {
@@ -33,6 +33,7 @@ const ALLOWED_PARAMS = {
   tv: ['query', 'year', 'first_air_date_year', 'include_adult', 'language', 'page'],
   images: ['include_image_language', 'language'],
   details: ['language', 'append_to_response', 'include_image_language', 'include_video_language'],
+  person: ['language'],
 } as const;
 
 const DETAIL_APPEND_FIELDS: readonly string[] = ['credits', 'videos', 'images'];
@@ -68,22 +69,25 @@ export function createTmdbLookupProxy(
     incoming.delete('access_token');
 
     const isDetailPath = /^(?:movie|tv)\/[1-9]\d*$/.test(path);
+    const isPersonPath = /^person\/[1-9]\d*$/.test(path);
     const allowed: readonly string[] = path.startsWith('find/')
       ? ALLOWED_PARAMS.find
       : isDetailPath
         ? ALLOWED_PARAMS.details
-        : path.endsWith('/images')
-          ? ALLOWED_PARAMS.images
-          : path === 'search/movie'
-            ? ALLOWED_PARAMS.movie
-            : ALLOWED_PARAMS.tv;
+        : isPersonPath
+          ? ALLOWED_PARAMS.person
+          : path.endsWith('/images')
+            ? ALLOWED_PARAMS.images
+            : path === 'search/movie'
+              ? ALLOWED_PARAMS.movie
+              : ALLOWED_PARAMS.tv;
     const params = new URLSearchParams();
 
     for (const [key, value] of incoming) {
       if (!allowed.includes(key)) {
         continue;
       }
-      const sanitized = isDetailPath ? sanitizeDetailParam(key, value) : value;
+      const sanitized = isDetailPath || isPersonPath ? sanitizeDetailParam(key, value) : value;
       if (sanitized !== null) {
         params.append(key, sanitized);
       }
@@ -177,6 +181,10 @@ function sanitizePath(pathname: string): string {
   }
 
   if (/^(movie|tv)\/[1-9]\d*$/.test(rest)) {
+    return rest;
+  }
+
+  if (/^person\/[1-9]\d*$/.test(rest)) {
     return rest;
   }
 

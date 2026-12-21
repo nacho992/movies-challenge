@@ -405,6 +405,36 @@ describe('TraktHttpRepository', () => {
     expect(result).toMatchObject([{ id: 'es', key: 'es-key', language: 'es' }]);
   });
 
+  it('reads the rating and votes from Trakt for details', () => {
+    let result: unknown;
+    repository.getRating('movie', 438631).subscribe((value) => (result = value));
+
+    http
+      .expectOne(
+        (req) =>
+          req.url.endsWith('/api/trakt/search/tmdb/438631') && req.params.get('type') === 'movie',
+      )
+      .flush([{ type: 'movie', movie }]);
+
+    http
+      .expectOne(
+        (req) =>
+          req.url.endsWith('/api/trakt/movies/7') && req.params.get('extended') === 'full,images',
+      )
+      .flush(movie);
+
+    expect(result).toEqual({ rating: 8.2, votes: 1234 });
+  });
+
+  it('falls back to zero when the Trakt rating cannot be fetched', () => {
+    let result: unknown;
+    repository.getRating('tv', 999).subscribe((value) => (result = value));
+
+    http.expectOne((req) => req.url.endsWith('/api/trakt/search/tmdb/999')).flush([]);
+
+    expect(result).toEqual({ rating: 0, votes: 0 });
+  });
+
   it('fetches person details and deduped movie/show credits', () => {
     let detailsResult: unknown;
     repository.getPersonDetails(1190668).subscribe((value) => (detailsResult = value));

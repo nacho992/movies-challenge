@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MediaDetails } from '../../domain/models/media.model';
 import { MediaDetailsRepository } from '../../domain/ports/media-details.repository';
-import { GetMediaDetails, GetMediaOverview } from './media.use-cases';
+import { MediaRepository } from '../../domain/ports/media.repository';
+import { GetMediaDetails, GetMediaOverview, GetMediaRating } from './media.use-cases';
 
 function details(id: number, type: 'movie' | 'tv'): MediaDetails {
   return {
@@ -66,5 +67,23 @@ describe('GetMediaDetails', () => {
 
     await expect(firstValueFrom(useCase.execute('tv', 1396, 'es'))).resolves.toBe('Overview');
     expect(repository.getOverview).toHaveBeenCalledWith('tv', 1396, 'es');
+  });
+});
+
+describe('GetMediaRating', () => {
+  it('forwards type and id to the Trakt-backed media repository', async () => {
+    const repository = {
+      getRating: vi.fn(() => of({ rating: 8.2, votes: 1234 })),
+    } as unknown as MediaRepository;
+    TestBed.configureTestingModule({
+      providers: [{ provide: MediaRepository, useValue: repository }],
+    });
+    const useCase = TestBed.inject(GetMediaRating);
+
+    await expect(firstValueFrom(useCase.execute('movie', 438631))).resolves.toEqual({
+      rating: 8.2,
+      votes: 1234,
+    });
+    expect(repository.getRating).toHaveBeenCalledWith('movie', 438631);
   });
 });
