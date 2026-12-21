@@ -418,6 +418,21 @@
     margin-top: var(--space-5);
   }
 
+  /* Keep the scrim around the copy only: the mobile still stays bright. */
+  .hero__text::before {
+    inset: -3rem -2rem -9rem -2rem;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--color-bg-rgb) / 0.15) 0%,
+      rgb(var(--color-bg-rgb) / 0.72) 14%,
+      rgb(var(--color-bg-rgb) / 0.92) 34%,
+      var(--color-bg) 68%
+    );
+    @include fade-mask($in: 0%, $opaque-start: 14%);
+    mask-composite: add;
+    -webkit-mask-composite: source-over;
+  }
+
   /* Seven slots become five on phones; the middle one is still the active dot. */
   .hero__dots--wide > :first-child,
   .hero__dots--wide > :last-child {

@@ -1,7 +1,7 @@
 @if (loading()) {
   <app-horizontal-scroller [showNav]="false">
     @for (item of skeletons; track item) {
-      <div class="slides-row__item">
+      <div class="slides-row__item" [class.slides-row__item--ranked]="ranked()">
         <div class="skeleton skeleton--card"></div>
       </div>
     }
@@ -9,7 +9,7 @@
 } @else if (items().length) {
   <app-horizontal-scroller>
     @for (item of items(); track item.type + ':' + item.id; let index = $index) {
-      <div class="slides-row__item">
+      <div class="slides-row__item" [class.slides-row__item--ranked]="ranked()">
         <app-media-card [media]="item" variant="slide" [rank]="ranked() ? index + 1 : null" />
       </div>
     }

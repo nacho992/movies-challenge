@@ -146,4 +146,22 @@ describe('MediaCardComponent', () => {
 
     expect(card.classList).toContain('media-card--slide');
   });
+
+  it('renders the ranking numeral to the left of the poster, outside its clip', () => {
+    const fixture = render();
+    fixture.componentRef.setInput('rank', 3);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('.media-card');
+    const rank = fixture.nativeElement.querySelector('.media-card__rank');
+    expect(card.classList).toContain('media-card--ranked');
+    expect(rank?.textContent?.trim()).toBe('3');
+    expect(rank.classList).not.toContain('media-card__rank--double');
+    expect(fixture.nativeElement.querySelector('.media-card__art .media-card__rank')).toBe(rank);
+    expect(fixture.nativeElement.querySelector('.media-card__poster .media-card__rank')).toBeNull();
+
+    fixture.componentRef.setInput('rank', 10);
+    fixture.detectChanges();
+    expect(rank?.classList).toContain('media-card__rank--double');
+  });
 });

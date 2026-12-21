@@ -1,11 +1,22 @@
-<article class="media-card" [class.media-card--slide]="variant() === 'slide'">
+<article
+  class="media-card"
+  [class.media-card--slide]="variant() === 'slide'"
+  [class.media-card--ranked]="rank() !== null"
+>
   <a class="media-card__link" [routerLink]="route()" [attr.aria-label]="media().title">
-    <div class="media-card__poster">
-      <img [src]="poster()" [alt]="media().title" loading="lazy" />
+    <div class="media-card__art">
       @if (rank(); as position) {
-        <span class="media-card__rank" aria-hidden="true">{{ position }}</span>
+        <span
+          class="media-card__rank"
+          [class.media-card__rank--double]="position >= 10"
+          aria-hidden="true"
+          >{{ position }}</span
+        >
       }
-      <app-rating-badge class="media-card__rating" [value]="media().voteAverage" />
+      <div class="media-card__poster">
+        <img [src]="poster()" [alt]="media().title" loading="lazy" />
+        <app-rating-badge class="media-card__rating" [value]="media().voteAverage" />
+      </div>
     </div>
 
     <div class="media-card__body">
