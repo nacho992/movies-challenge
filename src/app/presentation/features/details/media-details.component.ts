@@ -28,6 +28,7 @@ import { ReviewSummaryComponent } from '../../shared/ui/review-summary/review-su
 import { TabItemDirective } from '../../shared/ui/tabs/tab-item.directive';
 import { TabsComponent } from '../../shared/ui/tabs/tabs.component';
 import { TrailerDialogComponent } from '../../shared/ui/trailer-dialog/trailer-dialog.component';
+import { VideoCardComponent } from '../../shared/ui/video-card/video-card.component';
 import { backdropImageUrl, imageSrcSet, imageUrl } from '../../shared/util/image-url';
 
 @Component({
@@ -43,6 +44,7 @@ import { backdropImageUrl, imageSrcSet, imageUrl } from '../../shared/util/image
     TabItemDirective,
     PersonCardComponent,
     HorizontalScrollerComponent,
+    VideoCardComponent,
     ReviewSummaryComponent,
     ReviewListComponent,
     PosterDeckComponent,
@@ -101,6 +103,11 @@ export class MediaDetailsViewComponent {
       width: 'min(960px, 94vw)',
       maxWidth: '94vw',
     });
+  }
+
+  /** Details trailers reuse the home card visual; YouTube provides the still. */
+  protected trailerThumbnail(video: Video): string {
+    return `https://img.youtube.com/vi/${encodeURIComponent(video.key)}/hqdefault.jpg`;
   }
 
   /** Morphs the poster card into the first still and opens the viewer. */

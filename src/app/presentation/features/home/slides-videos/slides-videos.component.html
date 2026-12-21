@@ -1,36 +1,23 @@
 @if (loading()) {
-  <div class="video-row" aria-hidden="true">
+  <app-horizontal-scroller [showNav]="false" aria-hidden="true">
     @for (item of skeletons; track item) {
-      <div class="video-card video-card--skeleton skeleton"></div>
+      <div class="video-skeleton skeleton"></div>
     }
-  </div>
+  </app-horizontal-scroller>
 } @else if (visibleItems().length) {
-  <div class="video-row">
+  <app-horizontal-scroller>
     @for (item of visibleItems(); track item.type + ':' + item.id) {
-      <button
-        type="button"
-        class="video-card"
-        (click)="play(item)"
-        [disabled]="loadingId() !== null"
-        [attr.aria-label]="i18n.t('videos.watchTitle', { title: item.title })"
-      >
-        <img class="video-card__image" [src]="backdrop(item)" [alt]="item.title" loading="lazy" />
-        <span class="video-card__scrim" aria-hidden="true"></span>
-        <span class="video-card__play" aria-hidden="true">
-          {{ loadingId() === item.id ? '…' : '▶' }}
-        </span>
-        <span class="video-card__info">
-          <span class="video-card__title">{{ item.title }}</span>
-          <span class="video-card__meta">
-            {{ i18n.t(item.type === 'movie' ? 'media.movie' : 'media.tv') }}
-            @if (item.releaseDate) {
-              <span> · {{ item.releaseDate.slice(0, 4) }}</span>
-            }
-          </span>
-        </span>
-      </button>
+      <app-video-card
+        [image]="backdrop(item)"
+        [title]="item.title"
+        [meta]="meta(item)"
+        [playLabel]="i18n.t('videos.watchTitle', { title: item.title })"
+        [loading]="loadingId() === item.id"
+        [blocked]="loadingId() !== null"
+        (playVideo)="play(item)"
+      />
     }
-  </div>
+  </app-horizontal-scroller>
 } @else {
   <p class="text-muted">{{ i18n.t('videos.empty') }}</p>
 }

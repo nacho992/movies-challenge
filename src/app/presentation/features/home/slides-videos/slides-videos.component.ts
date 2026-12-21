@@ -16,13 +16,15 @@ import { GetVideos } from '../../../../application/use-cases/media.use-cases';
 import type { MediaSummary } from '../../../../domain/models/media.model';
 import { ToastService } from '../../../core/toast/toast.service';
 import { TrailerDialogComponent } from '../../../shared/ui/trailer-dialog/trailer-dialog.component';
+import { HorizontalScrollerComponent } from '../../../shared/ui/horizontal-scroller/horizontal-scroller.component';
 import { hasArtwork } from '../../../shared/util/has-artwork';
 import { backdropImageUrl } from '../../../shared/util/image-url';
+import { VideoCardComponent } from '../../../shared/ui/video-card/video-card.component';
 
 @Component({
   selector: 'app-slides-videos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [HorizontalScrollerComponent, VideoCardComponent],
   templateUrl: './slides-videos.component.html',
   styleUrl: './slides-videos.component.scss',
 })
@@ -44,6 +46,11 @@ export class SlidesVideosComponent {
 
   backdrop(item: MediaSummary): string {
     return backdropImageUrl(item.backdropPath ?? item.posterPath);
+  }
+
+  protected meta(item: MediaSummary): string {
+    const type = this.i18n.t(item.type === 'movie' ? 'media.movie' : 'media.tv');
+    return item.releaseDate ? `${type} · ${item.releaseDate.slice(0, 4)}` : type;
   }
 
   play(item: MediaSummary): void {

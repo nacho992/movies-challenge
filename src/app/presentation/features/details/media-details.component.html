@@ -94,21 +94,17 @@
 
           <ng-template appTab="trailers" [label]="i18n.t('details.tabTrailers')">
             @if (youtubeVideos().length) {
-              <ul class="details__trailers">
+              <app-horizontal-scroller>
                 @for (video of youtubeVideos(); track video.id) {
-                  <li>
-                    <button
-                      type="button"
-                      class="details__trailer"
-                      (click)="openTrailer(video)"
-                      [title]="video.name"
-                    >
-                      <span class="details__play" aria-hidden="true">▶</span>
-                      <span class="details__trailer-name">{{ video.name }}</span>
-                    </button>
-                  </li>
+                  <app-video-card
+                    [image]="trailerThumbnail(video)"
+                    [title]="video.name"
+                    [meta]="video.type"
+                    [playLabel]="i18n.t('videos.watchTitle', { title: video.name })"
+                    (playVideo)="openTrailer(video)"
+                  />
                 }
-              </ul>
+              </app-horizontal-scroller>
             } @else {
               <p class="text-muted">{{ i18n.t('details.noTrailers') }}</p>
             }

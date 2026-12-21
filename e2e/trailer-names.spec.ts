@@ -23,7 +23,47 @@ const movieDto = {
 };
 
 test('the trailers tab ellipsizes long names without breaking the layout', async ({ page }) => {
-  await page.route('**/api/lookup/**', (route) => route.fulfill({ json: {} }));
+  await page.route('https://img.youtube.com/**', (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64'),
+    }),
+  );
+  await page.route('**/api/lookup/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+
+    if (path === '/api/lookup/movie/438631') {
+      return route.fulfill({
+        json: {
+          id: 438631,
+          title: 'Dune',
+          original_title: 'Dune',
+          overview: movieDto.overview,
+          poster_path: '/poster.jpg',
+          backdrop_path: '/backdrop.jpg',
+          release_date: '2021-10-22',
+          runtime: 155,
+          credits: { cast: [] },
+          videos: {
+            results: [
+              {
+                id: 'v1',
+                key: 'abc123',
+                name: LONG_NAME,
+                site: 'YouTube',
+                type: 'Trailer',
+                official: true,
+                iso_639_1: 'es',
+              },
+            ],
+          },
+          images: { backdrops: [], posters: [] },
+        },
+      });
+    }
+
+    return route.fulfill({ json: {} });
+  });
   await page.route('**/api/trakt/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/trakt/', '');
 
@@ -57,7 +97,7 @@ test('the trailers tab ellipsizes long names without breaking the layout', async
   await page.goto('/movies-details/438631');
   await page.getByRole('tab', { name: 'Tráilers' }).click();
 
-  const name = page.locator('.details__trailer-name');
+  const name = page.locator('.video-card__title');
   await expect(name).toHaveCount(1);
 
   // The visible text must be ellipsized: the span hides overflow.
@@ -74,7 +114,7 @@ test('the trailers tab ellipsizes long names without breaking the layout', async
   expect(overflow).toBeLessThanOrEqual(1);
 
   // The play badge must stay a circle: flex may not squeeze it.
-  const playBox = await page.locator('.details__play').evaluate((el: HTMLElement) => {
+  const playBox = await page.locator('.video-card__play').evaluate((el: HTMLElement) => {
     const { width, height } = el.getBoundingClientRect();
     return { width, height };
   });

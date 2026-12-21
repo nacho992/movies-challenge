@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="video-card"
+  [attr.aria-label]="playLabel()"
+  [disabled]="blocked()"
+  (click)="playVideo.emit()"
+>
+  <img class="video-card__image" [src]="image()" [alt]="title()" loading="lazy" />
+  <span class="video-card__scrim" aria-hidden="true"></span>
+  <span class="video-card__play" aria-hidden="true">{{ loading() ? '…' : '▶' }}</span>
+  <span class="video-card__info">
+    <span class="video-card__title">{{ title() }}</span>
+    @if (meta()) {
+      <span class="video-card__meta">{{ meta() }}</span>
+    }
+  </span>
+</button>

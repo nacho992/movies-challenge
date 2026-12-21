@@ -3,59 +3,6 @@
 <section class="container section home-section">
   <header class="home-section__header">
     <div class="home-section__heading">
-      <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowPopular') }}</p>
-      <h2 class="section-title">{{ i18n.t('home.popular') }}</h2>
-    </div>
-    <div class="home-section__aside">
-      <span class="home-section__count" aria-hidden="true">{{ popularItems().length }}</span>
-      <a class="home-section__link" [routerLink]="popularRoute()">
-        {{ i18n.t('home.viewAll') }} →
-      </a>
-    </div>
-  </header>
-
-  <app-tabs [active]="popularTab()" (activeChange)="setPopularTab($event)">
-    <ng-template appTab="tv" [label]="i18n.t('home.onTv')">
-      <app-slides-row [items]="popularItems()" [loading]="popularLoading()" />
-    </ng-template>
-    <ng-template appTab="movie" [label]="i18n.t('home.inCinema')">
-      <app-slides-row [items]="popularItems()" [loading]="popularLoading()" />
-    </ng-template>
-  </app-tabs>
-</section>
-
-<section class="container section home-section">
-  <header class="home-section__header">
-    <div class="home-section__heading">
-      <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowUpcoming') }}</p>
-      <h2 class="section-title">{{ i18n.t('home.upcoming') }}</h2>
-    </div>
-    <div class="home-section__aside">
-      <span class="home-section__count" aria-hidden="true">{{ upcomingItems().length }}</span>
-      <a class="home-section__link" routerLink="/movies/upcoming">
-        {{ i18n.t('home.viewAll') }} →
-      </a>
-    </div>
-  </header>
-
-  <app-slides-row [items]="upcomingItems()" [loading]="upcoming.isLoading()" />
-</section>
-
-<section class="container section home-section">
-  <header class="home-section__header">
-    <div class="home-section__heading">
-      <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowVideos') }}</p>
-      <h2 class="section-title">{{ i18n.t('home.latest') }}</h2>
-    </div>
-    <span class="home-section__count" aria-hidden="true">{{ latestItems().length }}</span>
-  </header>
-
-  <app-slides-videos [items]="latestItems()" [loading]="trending.isLoading()" />
-</section>
-
-<section class="container section home-section">
-  <header class="home-section__header">
-    <div class="home-section__heading">
       <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowTrending') }}</p>
       <h2 class="section-title">{{ i18n.t('home.trending') }}</h2>
     </div>
@@ -101,6 +48,59 @@
     </ng-template>
     <ng-template appTab="tv" [label]="i18n.t('nav.tv')">
       <app-slides-row [items]="trendingItems()" [loading]="trending.isLoading()" [ranked]="true" />
+    </ng-template>
+  </app-tabs>
+</section>
+
+<section class="container section home-section">
+  <header class="home-section__header">
+    <div class="home-section__heading">
+      <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowUpcoming') }}</p>
+      <h2 class="section-title">{{ i18n.t('home.upcoming') }}</h2>
+    </div>
+    <div class="home-section__aside">
+      <span class="home-section__count" aria-hidden="true">{{ upcomingItems().length }}</span>
+      <a class="home-section__link" routerLink="/movies/upcoming">
+        {{ i18n.t('home.viewAll') }} →
+      </a>
+    </div>
+  </header>
+
+  <app-slides-row [items]="upcomingItems()" [loading]="upcoming.isLoading()" />
+</section>
+
+<section class="container section home-section">
+  <header class="home-section__header">
+    <div class="home-section__heading">
+      <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowVideos') }}</p>
+      <h2 class="section-title">{{ i18n.t('home.latest') }}</h2>
+    </div>
+    <span class="home-section__count" aria-hidden="true">{{ latestItems().length }}</span>
+  </header>
+
+  <app-slides-videos [items]="latestItems()" [loading]="trending.isLoading()" />
+</section>
+
+<section class="container section home-section">
+  <header class="home-section__header">
+    <div class="home-section__heading">
+      <p class="home-section__eyebrow">{{ i18n.t('home.eyebrowPopular') }}</p>
+      <h2 class="section-title">{{ i18n.t('home.popular') }}</h2>
+    </div>
+    <div class="home-section__aside">
+      <span class="home-section__count" aria-hidden="true">{{ popularItems().length }}</span>
+      <a class="home-section__link" [routerLink]="popularRoute()">
+        {{ i18n.t('home.viewAll') }} →
+      </a>
+    </div>
+  </header>
+
+  <app-tabs [active]="popularTab()" (activeChange)="setPopularTab($event)">
+    <ng-template appTab="tv" [label]="i18n.t('home.onTv')">
+      <app-slides-row [items]="popularItems()" [loading]="popularLoading()" />
+    </ng-template>
+    <ng-template appTab="movie" [label]="i18n.t('home.inCinema')">
+      <app-slides-row [items]="popularItems()" [loading]="popularLoading()" />
     </ng-template>
   </app-tabs>
 </section>

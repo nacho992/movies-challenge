@@ -224,4 +224,18 @@ describe('HomePage', () => {
 
     expect(titles).toEqual(eligible.slice(0, 8).map((item) => item.title));
   });
+
+  it('places Tendencias first and Lo más popular last', async () => {
+    const { fixture } = await render({
+      popularMovies: [mediaItem({ id: 1, title: 'Popular' })],
+      trending: [mediaItem({ id: 2, title: 'Trending' })],
+    });
+
+    const titles = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('.section-title'),
+    ).map((element) => element.textContent?.trim());
+
+    expect(titles[0]).toBe('Tendencias');
+    expect(titles.at(-1)).toBe('Lo más popular');
+  });
 });

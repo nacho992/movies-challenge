@@ -74,6 +74,9 @@ describe('SlidesVideosComponent', () => {
 
     const cards = fixture.nativeElement.querySelectorAll('.video-card');
     expect(cards.length).toBe(1);
+    expect(
+      fixture.nativeElement.querySelectorAll('app-horizontal-scroller .video-card').length,
+    ).toBe(1);
 
     const images = Array.from<HTMLImageElement>(fixture.nativeElement.querySelectorAll('img'));
     expect(images.length).toBe(1);
