@@ -86,6 +86,24 @@ print `.env`.
 | `npm run e2e`          | Playwright smoke tests (run `npx playwright install chromium` first) |
 | `npm run format`       | Prettier write                                                       |
 | `npm run format:check` | Prettier check                                                       |
+| `npm run pwa:assets`   | Regenerate PWA icons and the iOS startup-image set                   |
+
+### PWA assets
+
+PWA art is generated from vector sources; never edit the generated PNGs or the
+`pwa:splash` block in `src/index.html` by hand.
+
+- Sources: `src/assets/icons/icon.svg` (app icon, maskable mark and splash mark) and
+  `src/assets/icons/icon-maskable.svg` (art scaled into the maskable safe zone).
+- Device profiles: the `IOS_DEVICES` list in `scripts/generate-pwa-assets.mjs` covers current
+  iPhones and iPads in portrait and landscape.
+- Run `npm run pwa:assets` after changing either SVG or the device list. The script regenerates
+  `src/assets/icons/*` (72–512 `any`, maskable 192/512, `apple-touch-icon.png`), `src/assets/logo.jpg`,
+  the complete `src/assets/splash/*` set, and rewrites the `apple-touch-startup-image` links between
+  the `pwa:splash:start` / `pwa:splash:end` markers in `src/index.html`.
+- Android uses the manifest maskable icons with `background_color`; iOS only honours
+  `apple-touch-startup-image` links, which the script emits with device-width, device-height,
+  pixel ratio and orientation media queries.
 
 ## Serverless proxies
 

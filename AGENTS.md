@@ -20,6 +20,7 @@ Movies Challenge is not endorsed or certified by Trakt.
 | Lint (ESLint + angular-eslint, with templates) | `npm run lint`                                                   |
 | E2E smoke tests (Playwright, Chromium)         | `npx playwright install chromium` once, `npm run e2e`            |
 | Format                                         | `npm run format` (write) · `npm run format:check` (verify)       |
+| Regenerate PWA icons + iOS splash set          | `npm run pwa:assets`                                             |
 
 - Node 24 (`.nvmrc`).
 - Playwright starts the dev server itself (`webServer.command: npm start`) and reuses an
@@ -117,4 +118,4 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 
 ## Generated files — never edit
 
-`dist/`, `node_modules/`, `.angular/` (cache), `.netlify/`.
+`dist/`, `node_modules/`, `.angular/` (cache), `.netlify/`, the generated PWA icon PNGs, `src/assets/splash/` and the `pwa:splash` block in `src/index.html`. Edit `src/assets/icons/icon.svg` / `icon-maskable.svg` or `scripts/generate-pwa-assets.mjs` and run `npm run pwa:assets`.

@@ -13,7 +13,8 @@
     "lint": "ng lint",
     "e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "pwa:assets": "node scripts/generate-pwa-assets.mjs"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
@@ -44,6 +45,7 @@
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
+    "sharp": "^0.35.6",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.46.0",
     "vitest": "^5.1.2"
