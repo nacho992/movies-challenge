@@ -22,6 +22,8 @@ const ICON_SIZES = [72, 96, 128, 144, 152, 192, 384, 512];
 const MASKABLE_SIZES = [192, 512];
 const LOGO_SIZE = 640;
 const APPLE_TOUCH_SIZE = 180;
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
 
 /**
  * Logical CSS dimensions + DPR for current iPhones and iPads.
@@ -91,6 +93,47 @@ function splashSvg({ width, height, dpr, mark }) {
   </g>
 </svg>
 `;
+}
+
+function ogImageSvg(mark) {
+  const scale = 1.28;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
+  <defs>
+    <radialGradient id="og-glow-a" cx="30%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#aa0fe4" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#6c4bff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#1e1624" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="og-glow-b" cx="88%" cy="95%" r="55%">
+      <stop offset="0%" stop-color="#4ad4ff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#1e1624" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c26bff" />
+      <stop offset="48%" stop-color="#6c4bff" />
+      <stop offset="100%" stop-color="#4ad4ff" />
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b2052" />
+      <stop offset="100%" stop-color="#241a34" />
+    </linearGradient>
+  </defs>
+  <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="#1e1624" />
+  <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#og-glow-a)" />
+  <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#og-glow-b)" />
+  <circle cx="600" cy="315" r="184" fill="#1e1624" fill-opacity="0.35" stroke="url(#edge)" stroke-opacity="0.18" stroke-width="3" />
+  <g transform="translate(600 315) scale(${scale}) translate(-256 -254)">
+    ${mark}
+  </g>
+</svg>
+`;
+}
+
+async function generateOgImage(mark) {
+  await sharp(Buffer.from(ogImageSvg(mark)))
+    .flatten({ background: '#1e1624' })
+    .jpeg({ quality: 88 })
+    .toFile(path.join(ROOT, 'src/assets/og-image.jpg'));
 }
 
 async function renderSvg(svg, size) {
@@ -192,6 +235,7 @@ async function main() {
   const mark = splashMark(iconSvg.toString('utf8'));
 
   await generateIcons(iconSvg, maskableSvg);
+  await generateOgImage(mark);
   const { links, generated } = await generateSplash(iconSvg.toString('utf8'), mark);
   await updateIndexHtml(links);
 

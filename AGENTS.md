@@ -118,4 +118,4 @@ Dependency rule: `domain ← application ← infrastructure / presentation`.
 
 ## Generated files — never edit
 
-`dist/`, `node_modules/`, `.angular/` (cache), `.netlify/`, the generated PWA icon PNGs, `src/assets/splash/` and the `pwa:splash` block in `src/index.html`. Edit `src/assets/icons/icon.svg` / `icon-maskable.svg` or `scripts/generate-pwa-assets.mjs` and run `npm run pwa:assets`.
+`dist/`, `node_modules/`, `.angular/` (cache), `.netlify/`, the generated PWA icon/og-image PNGs/JPEGs, `src/assets/splash/` and the `pwa:splash` block in `src/index.html`. Edit `src/assets/icons/icon.svg` / `icon-maskable.svg` or `scripts/generate-pwa-assets.mjs` and run `npm run pwa:assets`.

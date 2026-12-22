@@ -99,8 +99,13 @@ PWA art is generated from vector sources; never edit the generated PNGs or the
   iPhones and iPads in portrait and landscape.
 - Run `npm run pwa:assets` after changing either SVG or the device list. The script regenerates
   `src/assets/icons/*` (72–512 `any`, maskable 192/512, `apple-touch-icon.png`), `src/assets/logo.jpg`,
-  the complete `src/assets/splash/*` set, and rewrites the `apple-touch-startup-image` links between
-  the `pwa:splash:start` / `pwa:splash:end` markers in `src/index.html`.
+  `src/assets/og-image.jpg` (1200×630 social preview), the complete `src/assets/splash/*` set, and
+  rewrites the `apple-touch-startup-image` links between the `pwa:splash:start` /
+  `pwa:splash:end` markers in `src/index.html`.
+- `src/robots.txt` is copied to the site root so social crawlers get a real allow-all robots file
+  instead of the SPA fallback HTML. The Open Graph/Twitter tags in `src/index.html` point to the
+  1200×630 `og-image.jpg`; after a metadata change, re-scrape with Facebook Sharing Debugger
+  because failed previews stay cached per URL.
 - Android uses the manifest maskable icons with `background_color`; iOS only honours
   `apple-touch-startup-image` links, which the script emits with device-width, device-height,
   pixel ratio and orientation media queries.
